@@ -1,5 +1,6 @@
 pub mod thumbs;
 
+use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
 pub const VIDEO_EXTENSIONS: &[&str] = &["mp4", "webm", "mkv", "avi", "mov"];
@@ -8,6 +9,7 @@ pub const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp"];
 pub fn is_supported_wallpaper_ext(ext: &str) -> bool {
     let lower = ext.to_lowercase();
     VIDEO_EXTENSIONS.contains(&lower.as_str()) || IMAGE_EXTENSIONS.contains(&lower.as_str())
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VideoItem {
@@ -19,6 +21,8 @@ pub struct VideoItem {
     pub modified: u64,
     pub thumb_path: Option<PathBuf>,
     pub is_video: bool,
+    pub is_downloaded: bool,
+}
 
 impl VideoItem {
     pub fn new(
@@ -44,19 +48,28 @@ impl VideoItem {
             modified,
             thumb_path,
             is_video,
+            is_downloaded: false,
+        }
+    }
 
     #[allow(dead_code)]
     #[inline]
     pub fn is_video(&self) -> bool {
         self.is_video
+    }
 
     #[allow(dead_code)]
     #[inline]
     pub fn is_image(&self) -> bool {
         !self.is_video
+    }
 
     #[allow(dead_code)]
     #[inline]
+    pub fn is_downloaded(&self) -> bool {
+        self.is_downloaded
+    }
+}
 
 fn resolve_or_link_thumb(path: &Path) -> Option<PathBuf> {
     let potential_thumb = thumbs::thumb_path_for_video(path);
@@ -68,23 +81,24 @@ fn resolve_or_link_thumb(path: &Path) -> Option<PathBuf> {
             if meta.len() > 350_000 {
                 let _ = std::fs::remove_file(&potential_thumb);
                 return None;
+            }
+        }
         return Some(potential_thumb);
+    }
 
-    // If it's a downloaded online wallpaper, check if its preloaded online thumbnail exists
     None
+}
 
 pub fn scan_directories(dirs: &[String], extra_files: &[String]) -> Vec<VideoItem> {
     let mut items = Vec::new();
     let mut seen_paths = std::collections::HashSet::new();
 
-    // Ensure the online wallpapers dir is always scanned
-    let mut all_dirs = dirs.to_vec();
-
     // 1. Scan configured directories
-    for dir_str in &all_dirs {
+    for dir_str in dirs {
         let dir = Path::new(dir_str);
         if !dir.exists() {
             continue;
+        }
 
         for entry in WalkDir::new(dir).max_depth(2).into_iter().filter_map(|e| e.ok()) {
             let path = entry.path();
@@ -113,6 +127,12 @@ pub fn scan_directories(dirs: &[String], extra_files: &[String]) -> Vec<VideoIte
                                 modified,
                                 thumb_path,
                             ));
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     // 2. Scan individually added custom files (via XDG Picker or Drag & Drop)
     for file_str in extra_files {
@@ -140,13 +160,26 @@ pub fn scan_directories(dirs: &[String], extra_files: &[String]) -> Vec<VideoIte
                     modified,
                     thumb_path,
                 ));
+            }
+        }
+    }
 
     // Sort alphabetically by name using precomputed name_lower
     items.sort_by(|a, b| a.name_lower.cmp(&b.name_lower));
     items
+}
 
 pub fn format_file_size(bytes: u64) -> String {
     if bytes >= 1024 * 1024 * 1024 {
+        format!("{:.1} GB", bytes as f64 / (1024.0 * 1024.0 * 1024.0))
+    } else if bytes >= 1024 * 1024 {
+        format!("{:.1} MB", bytes as f64 / (1024.0 * 1024.0))
+    } else if bytes >= 1024 {
+        format!("{:.0} KB", bytes as f64 / 1024.0)
+    } else {
+        format!("{} B", bytes)
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -160,6 +193,7 @@ mod tests {
         assert_eq!(format_file_size(1536), "2 KB");
         assert_eq!(format_file_size(10 * 1024 * 1024), "10.0 MB");
         assert_eq!(format_file_size(2 * 1024 * 1024 * 1024), "2.0 GB");
+    }
 
     #[test]
     fn test_video_extensions() {
@@ -170,6 +204,7 @@ mod tests {
         assert!(VIDEO_EXTENSIONS.contains(&"mov"));
         assert!(!VIDEO_EXTENSIONS.contains(&"png"));
         assert!(!VIDEO_EXTENSIONS.contains(&"exe"));
+    }
 
     #[test]
     fn test_image_and_supported_extensions() {
@@ -182,6 +217,7 @@ mod tests {
         assert!(is_supported_wallpaper_ext("PNG"));
         assert!(!is_supported_wallpaper_ext("exe"));
         assert!(!is_supported_wallpaper_ext("txt"));
+    }
 
     #[test]
     fn test_video_item_methods() {
@@ -208,6 +244,7 @@ mod tests {
         );
         assert!(!img.is_video());
         assert!(img.is_image());
+    }
 
     #[test]
     fn test_video_items_sorting() {
@@ -249,6 +286,7 @@ mod tests {
         assert_eq!(list[0].name, "A");
         assert_eq!(list[1].name, "C");
         assert_eq!(list[2].name, "B");
+    }
 
     #[test]
     fn test_resolve_oversized_thumb_purged() {
@@ -256,6 +294,7 @@ mod tests {
         let thumb_path = thumbs::thumb_path_for_video(&dummy_wallpaper);
         if let Some(parent) = thumb_path.parent() {
             let _ = std::fs::create_dir_all(parent);
+        }
         // Write a 400KB dummy thumbnail
         let dummy_data = vec![0u8; 400_000];
         let _ = std::fs::write(&thumb_path, dummy_data);
@@ -265,4 +304,5 @@ mod tests {
         let resolved = resolve_or_link_thumb(&dummy_wallpaper);
         assert!(resolved.is_none());
         assert!(!thumb_path.exists());
-
+    }
+}

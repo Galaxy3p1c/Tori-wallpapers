@@ -373,7 +373,7 @@ impl FluxApp {
                     if video.is_downloaded {
                         action_row = action_row.push(
                             widget::button::icon(widget::icon::from_name("user-trash-symbolic"))
-                                .on_press(Message::DeleteDownloadedWallpaper(video.path.clone()))
+                                .on_press(Message::RemoveWallpaperFromLibrary(video.path.clone()))
                         );
                     } else if custom_videos.contains(&path_str) {
                         action_row = action_row.push(

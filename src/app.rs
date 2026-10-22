@@ -1,8 +1,18 @@
 use crate::config::Config;
+use crate::engine::{detect_outputs, MonitorOutput, WallpaperEngine};
+use crate::scanner::{scan_directories, thumbs::generate_thumbnail, VideoItem};
 use crate::theme::apply_system_theme;
 use crate::theme::colors::*;
+use cosmic::app::Core;
+use cosmic::iced::platform_specific::runtime::wayland::layer_surface::{IcedMargin, SctkLayerSurfaceSettings};
+use cosmic::iced::platform_specific::shell::commands::layer_surface::{Anchor, KeyboardInteractivity, Layer};
+use cosmic::iced::{Length, Subscription, Task};
+use cosmic::surface::action::{app_layer_shell, destroy_layer_shell, LiveSettings};
+use cosmic::widget::{self, nav_bar};
 use cosmic::Element;
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
+
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
@@ -53,6 +63,8 @@ pub enum Message {
     TogglePauseOnBattery(bool),
     ChangeVolume(u8),
     StopWallpaper(Option<String>),
+    ApplyWallpaper { video_path: PathBuf, output: String },
+    SelectScaling { output: String, scaling: String },
     TogglePause,
     ToggleAutostart(bool),
     ToggleAutoTheme(bool),
@@ -64,6 +76,8 @@ pub enum Message {
     ToggleKeepRunningOnClose(bool),
     RemoveFolder(String),
     RefreshLibrary,
+    ThumbnailGenerated { video_path: PathBuf, thumb_path: PathBuf },
+    ThumbnailReadyAndApply { video_path: PathBuf, thumb_path: PathBuf, output: String },
     SearchChanged(String),
     RotationTick,
     HotplugTick,
@@ -108,9 +122,13 @@ pub enum Message {
     SwitcherNoop,
     SwitcherTogglePause,
     SwitcherToggleFavorite,
+    SwitcherKeyPressed { window: cosmic::iced::window::Id, key: cosmic::iced::keyboard::Key },
     SwitcherUnfocused(cosmic::iced::window::Id),
+    SwitcherWheelScrolled { window: cosmic::iced::window::Id, delta: cosmic::iced::mouse::ScrollDelta },
     SwitcherMouseClicked(cosmic::iced::window::Id),
+    SwitcherCursorMoved { window: cosmic::iced::window::Id, position: cosmic::iced::Point },
     SwitcherCursorLeft(cosmic::iced::window::Id),
+    SwitcherResized { window: cosmic::iced::window::Id, size: cosmic::iced::Size },
     SwitcherEdgeScrollTick,
     SwitcherCinematicHover(Option<i32>),
     SwitcherCinematicLeave(i32),
@@ -122,6 +140,46 @@ pub enum Message {
     SelectSwitcherPosition(String),
     SelectSwitcherStyle(crate::config::SwitcherStyle),
     CopySwitcherCommand,
+}
+
+fn handle_window_events(
+    event: cosmic::iced::Event,
+    _status: cosmic::iced::event::Status,
+    window: cosmic::iced::window::Id,
+) -> Option<Message> {
+    match event {
+        cosmic::iced::Event::Window(cosmic::iced::window::Event::FileDropped(paths)) => {
+            Some(Message::FilesDropped(paths))
+        }
+        cosmic::iced::Event::Window(cosmic::iced::window::Event::CloseRequested) => {
+            Some(Message::WindowCloseRequested(window))
+        }
+        cosmic::iced::Event::Window(cosmic::iced::window::Event::Closed) => {
+            Some(Message::WindowClosed(window))
+        }
+        cosmic::iced::Event::Window(cosmic::iced::window::Event::Unfocused) => {
+            Some(Message::SwitcherUnfocused(window))
+        }
+        cosmic::iced::Event::Mouse(cosmic::iced::mouse::Event::ButtonPressed(cosmic::iced::mouse::Button::Left)) => {
+            Some(Message::SwitcherMouseClicked(window))
+        }
+        cosmic::iced::Event::Mouse(cosmic::iced::mouse::Event::CursorMoved { position }) => {
+            Some(Message::SwitcherCursorMoved { window, position })
+        }
+        cosmic::iced::Event::Mouse(cosmic::iced::mouse::Event::CursorLeft) => {
+            Some(Message::SwitcherCursorLeft(window))
+        }
+        cosmic::iced::Event::Mouse(cosmic::iced::mouse::Event::WheelScrolled { delta }) => {
+            Some(Message::SwitcherWheelScrolled { window, delta })
+        }
+        cosmic::iced::Event::Keyboard(cosmic::iced::keyboard::Event::KeyPressed { key, .. }) => {
+            Some(Message::SwitcherKeyPressed { window, key })
+        }
+        cosmic::iced::Event::Window(cosmic::iced::window::Event::Resized(size)) => {
+            Some(Message::SwitcherResized { window, size })
+        }
+        _ => None,
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -141,40 +199,6 @@ impl cosmic::app::CosmicFlags for FluxFlags {
 
     fn args(&self) -> Vec<&str> {
         self.args.iter().map(|s| s.as_str()).collect()
-    }
-}
-
-fn handle_window_events(window: cosmic::iced::window::Id, event: cosmic::iced::Event) -> Option<Message> {
-    match event {
-        cosmic::iced::Event::Window(cosmic::iced::window::Event::FileDropped(paths)) => {
-            Some(Message::FilesDropped(paths))
-        }
-        cosmic::iced::Event::Window(cosmic::iced::window::Event::CloseRequested) => {
-            Some(Message::WindowCloseRequested(window))
-        }
-        cosmic::iced::Event::Window(cosmic::iced::window::Event::Closed) => {
-            Some(Message::WindowClosed(window))
-        }
-        cosmic::iced::Event::Window(cosmic::iced::window::Event::Unfocused) => {
-            Some(Message::SwitcherUnfocused(window))
-        }
-        cosmic::iced::Event::Mouse(cosmic::iced::mouse::Event::ButtonPressed(cosmic::iced::mouse::Button::Left)) => {
-            Some(Message::SwitcherMouseClicked(window))
-        }
-        cosmic::iced::Event::Mouse(cosmic::iced::mouse::Event::CursorLeft) => {
-            Some(Message::SwitcherCursorLeft(window))
-        }
-        cosmic::iced::Event::Keyboard(cosmic::iced::keyboard::Event::KeyPressed {
-            key,
-            ..
-        }) => {
-            // Keyboard events handled in la a specific way in FluxApp::update or elsewhere
-            None
-        }
-        cosmic::iced::Event::Window(cosmic::iced::window::Event::Resized(size)) => {
-            Some(Message::WindowResized(size))
-        }
-        _ => None,
     }
 }
 
@@ -203,9 +227,9 @@ pub struct FluxApp {
     pub(crate) library_limit: usize,
     pub(crate) favorites_set: std::collections::HashSet<String>,
     pub(crate) category_counts: (usize, usize, usize, usize, usize),
+    pub(crate) switcher_is_layer_shell: bool,
     pub(crate) switcher_window_id: Option<cosmic::iced::window::Id>,
     pub(crate) closing_switcher_window_id: Option<cosmic::iced::window::Id>,
-    pub(crate) switcher_is_layer_shell: bool,
     pub(crate) switcher_index: usize,
     pub(crate) custom_interval_input: String,
     pub(crate) switcher_scroll_accum: f32,
@@ -228,6 +252,7 @@ pub struct FluxApp {
     pub(crate) switcher_classic_animating: bool,
     pub(crate) switcher_classic_scales: [f32; 5],
     pub(crate) switcher_classic_slide: f32,
+}
 
 impl FluxApp {
     pub(crate) fn close_switcher_surface(
@@ -238,10 +263,13 @@ impl FluxApp {
             Task::done(cosmic::Action::Cosmic(cosmic::app::Action::Surface(
                 destroy_layer_shell(id),
             )))
+        } else {
             cosmic::iced::window::close(id)
         }
+    }
 
-    pub(crate) fn notify(&mut self, text: impl Into<String>) -> Task<cosmic::Action<Message>> {        let task = self.toasts.push(
+    pub(crate) fn notify(&mut self, text: impl Into<String>) -> Task<cosmic::Action<Message>> {
+        let task = self.toasts.push(
             cosmic::widget::Toast::new(text).duration(cosmic::widget::toaster::Duration::Short)
         );
         task.map(cosmic::Action::App)
@@ -323,6 +351,8 @@ impl FluxApp {
                     self.config.auto_pause,
                     &self.config.gpu_preference,
                 );
+            }
+        } else if !added_monitors.is_empty() {
             // Apply wallpaper to newly connected outputs
             for monitor in added_monitors {
                 let path_opt = self.config.wallpapers.get(&monitor.name)
@@ -352,12 +382,7 @@ impl FluxApp {
 
         self.status_message = Some(self.language.status_topology_updated(new_count));
         self.status_timer = 5;
-
     }
-
-
-                false
-
 
     pub(crate) fn update_category_counts(&mut self) {
         let mut count_all = 0;
@@ -383,6 +408,7 @@ impl FluxApp {
 
         self.category_counts = (count_all, count_live, count_static, count_downloaded, count_favorites);
     }
+
     pub(crate) fn sort_videos(&mut self) {
         match self.library_sort {
             LibrarySort::Newest => {
@@ -393,6 +419,7 @@ impl FluxApp {
             }
         }
     }
+
     pub(crate) fn rescan_and_update(&mut self) {
         self.videos = scan_directories(&self.config.dirs, &self.config.custom_videos);
         self.sort_videos();
@@ -465,6 +492,8 @@ impl FluxApp {
             }
         }
     }
+}
+
 impl cosmic::Application for FluxApp {
     type Executor = cosmic::executor::Default;
     type Flags = FluxFlags;
@@ -480,12 +509,7 @@ impl cosmic::Application for FluxApp {
     }
 
     fn init(mut core: Core, flags: Self::Flags) -> (Self, Task<cosmic::Action<Self::Message>>) {
-        let migrated_autostart = crate::desktop::migrate::migrate_from_aura();
         let mut config = Config::load();
-        if migrated_autostart && !config.autostart {
-            config.autostart = true;
-            let _ = config.save();
-        }
         let language = crate::i18n::Language::from_code(&config.language);
         let nav = Self::build_nav(language, Page::Library);
 
@@ -503,6 +527,7 @@ impl cosmic::Application for FluxApp {
 
         let videos = scan_directories(&config.dirs, &config.custom_videos);
 
+        // Spawn async background thumbnail generation
         let mut tasks = Vec::new();
         if flags.hidden {
             core.set_main_window_id(None);
@@ -569,6 +594,9 @@ impl cosmic::Application for FluxApp {
                 "switcher" => tasks.push(Task::done(cosmic::Action::App(Message::ToggleQuickSwitcher))),
                 "stop" => {
                     engine.stop_all();
+                    config.wallpapers.clear();
+                    config.current = None;
+                    let _ = config.save();
                     std::process::exit(0);
                 }
                 "toggle-pause" | "pause" => {
@@ -612,10 +640,9 @@ impl cosmic::Application for FluxApp {
             library_limit: 48,
             favorites_set,
             category_counts: (0, 0, 0, 0, 0),
-            pending_auto_apply_id: None,
+            switcher_is_layer_shell: false,
             switcher_window_id: None,
             closing_switcher_window_id: None,
-            switcher_is_layer_shell: false,
             switcher_index: 0,
             custom_interval_input: initial_interval.to_string(),
             switcher_scroll_accum: 0.0,
@@ -645,6 +672,7 @@ impl cosmic::Application for FluxApp {
 
         (app, Task::batch(tasks))
     }
+
     fn on_close_requested(&self, id: cosmic::iced::window::Id) -> Option<Self::Message> {
         Some(Message::WindowCloseRequested(id))
     }
@@ -657,12 +685,16 @@ impl cosmic::Application for FluxApp {
         self.nav.activate(id);
         if let Some(&page) = self.nav.active_data::<Page>() {
             self.active_page = page;
+        }
         Task::none()
+    }
 
     fn dbus_activation(&mut self, msg: cosmic::dbus_activation::Message) -> Task<cosmic::Action<Self::Message>> {
         match msg.msg {
             cosmic::dbus_activation::Details::Activate => {
                 Task::done(cosmic::Action::App(Message::ShowMainWindow))
+            }
+            cosmic::dbus_activation::Details::ActivateAction { action, args } => {
                 match action.as_str() {
                     "apply" => {
                         if let Some(path) = args.first() {
@@ -670,29 +702,46 @@ impl cosmic::Application for FluxApp {
                             Task::done(cosmic::Action::App(Message::ApplyWallpaper {
                                 video_path: path_buf,
                                 output: self.selected_output.clone(),
+                            }))
+                        } else {
                             Task::none()
+                        }
+                    }
                     "next" => Task::done(cosmic::Action::App(Message::NextWallpaper)),
                     "prev" => Task::done(cosmic::Action::App(Message::PrevWallpaper)),
                     "switcher" => Task::done(cosmic::Action::App(Message::ToggleQuickSwitcher)),
                     "stop" => Task::done(cosmic::Action::App(Message::StopWallpaper(None))),
                     "toggle-pause" | "pause" => Task::done(cosmic::Action::App(Message::TogglePause)),
                     _ => Task::none(),
+                }
+            }
+            cosmic::dbus_activation::Details::Open { url } => {
                 if let Some(first) = url.first() {
                     if let Ok(path) = first.to_file_path() {
                         return Task::done(cosmic::Action::App(Message::ApplyWallpaper {
                             video_path: path,
                             output: self.selected_output.clone(),
+                        }));
+                    }
+                }
                 Task::none()
+            }
+        }
+    }
 
     fn view_window(&self, id: cosmic::iced::window::Id) -> Element<'_, Self::Message> {
         if self.switcher_window_id == Some(id) {
             self.view_quick_switcher()
+        } else if self.core().main_window_id() == Some(id) {
             self.view()
+        } else {
             widget::container(widget::Space::new())
                 .width(cosmic::iced::Length::Fill)
                 .height(cosmic::iced::Length::Fill)
                 .class(cosmic::theme::Container::Transparent)
                 .into()
+        }
+    }
 
     fn style(&self) -> Option<cosmic::iced::theme::Style> {
         if self.switcher_window_id.is_some() || self.closing_switcher_window_id.is_some() {
@@ -701,13 +750,17 @@ impl cosmic::Application for FluxApp {
                 background_color: cosmic::iced::Color::TRANSPARENT,
                 icon_color: theme.cosmic().on_bg_color().into(),
                 text_color: theme.cosmic().on_bg_color().into(),
+            });
+        }
         None
+    }
 
     fn header_start(&self) -> Vec<Element<'_, Self::Message>> {
         vec![
             Element::from(widget::text::title3("Flux")),
             Element::from(widget::text::body(self.language.header_wallpapers_count(self.videos.len()))),
         ]
+    }
 
     fn header_end(&self) -> Vec<Element<'_, Self::Message>> {
         vec![
@@ -722,6 +775,7 @@ impl cosmic::Application for FluxApp {
                     .on_press(Message::PickFolder)
             ),
         ]
+    }
 
     fn subscription(&self) -> Subscription<Self::Message> {
         let mut subs = Vec::new();
@@ -733,6 +787,7 @@ impl cosmic::Application for FluxApp {
                 cosmic::iced::time::every(Duration::from_millis(180))
                     .map(|_| Message::SwitcherEdgeScrollTick)
             );
+        }
 
         let cinematic_animating = self.switcher_cinematic_animating || self.switcher_cinematic_slide.abs() > 0.5;
         if self.switcher_window_id.is_some()
@@ -743,6 +798,7 @@ impl cosmic::Application for FluxApp {
                 cosmic::iced::time::every(Duration::from_millis(16))
                     .map(|_| Message::SwitcherAnimTick)
             );
+        }
 
         let honeycomb_animating = self.switcher_honeycomb_animating;
         if self.switcher_window_id.is_some()
@@ -753,6 +809,7 @@ impl cosmic::Application for FluxApp {
                 cosmic::iced::time::every(Duration::from_millis(16))
                     .map(|_| Message::SwitcherAnimTick)
             );
+        }
 
         let classic_animating = self.switcher_classic_animating || self.switcher_classic_slide.abs() > 0.5;
         if self.switcher_window_id.is_some()
@@ -769,6 +826,7 @@ impl cosmic::Application for FluxApp {
                 cosmic::iced::time::every(Duration::from_secs(1))
                     .map(|_| Message::TickSecond)
             );
+        }
 
         fn tray_stream() -> impl cosmic::iced::futures::Stream<Item = Message> {
             cosmic::iced::stream::channel(10, |mut output: cosmic::iced::futures::channel::mpsc::Sender<Message>| {
@@ -778,6 +836,11 @@ impl cosmic::Application for FluxApp {
                         let mut rx = rx.lock().await;
                         while let Some(action) = rx.recv().await {
                             let _ = output.send(Message::TrayAction(action)).await;
+                        }
+                    }
+                }
+            })
+        }
         subs.push(Subscription::run(tray_stream));
 
         if self.config.rotation && self.config.interval > 0 {
@@ -785,6 +848,7 @@ impl cosmic::Application for FluxApp {
                 cosmic::iced::time::every(Duration::from_secs(self.config.interval * 60))
                     .map(|_| Message::RotationTick)
             );
+        }
 
         subs.push(
             cosmic::iced::time::every(Duration::from_secs(3))
@@ -796,18 +860,19 @@ impl cosmic::Application for FluxApp {
                 cosmic::iced::time::every(Duration::from_secs(3))
                     .map(|_| Message::SmartPauseTick)
             );
+        }
 
         if self.config.pause_on_battery && !self.config.wallpapers.is_empty() {
             subs.push(
                 cosmic::iced::time::every(Duration::from_secs(4))
                     .map(|_| Message::BatteryTick)
             );
+        }
 
-            subs.push(
-                cosmic::iced::time::every(Duration::from_secs(4 * 3600))
-            );
+        }
 
         Subscription::batch(subs)
+    }
 
     fn update(&mut self, message: Self::Message) -> Task<cosmic::Action<Self::Message>> {
         match message {
@@ -815,12 +880,15 @@ impl cosmic::Application for FluxApp {
                 self.nav.activate(id);
                 if let Some(&page) = self.nav.active_data::<Page>() {
                     self.active_page = page;
+                }
+            }
 
             Message::SelectOutput(out) => {
                 self.selected_output = out.clone();
                 self.config.output = out.clone();
                 let _ = self.config.save();
                 return self.set_status(self.language.status_output_selected(&out));
+            }
 
             Message::SelectHwdec(hwdec) => {
                 self.config.hwdec = hwdec.clone();
@@ -828,7 +896,9 @@ impl cosmic::Application for FluxApp {
                 for (output, path) in self.config.wallpapers.clone() {
                     let sc = self.config.scaling.get(&output).cloned().unwrap_or_else(|| "fit".into());
                     let _ = self.engine.set_wallpaper(&output, &path, &sc, self.config.mute, self.config.volume, &self.config.hwdec, self.config.auto_pause, &self.config.gpu_preference);
+                }
                 return self.set_status(self.language.status_hwdec_selected(&hwdec));
+            }
 
             Message::SelectGpuPreference(gpu_pref) => {
                 self.config.gpu_preference = gpu_pref.clone();
@@ -836,26 +906,34 @@ impl cosmic::Application for FluxApp {
                 for (output, path) in self.config.wallpapers.clone() {
                     let sc = self.config.scaling.get(&output).cloned().unwrap_or_else(|| "fit".into());
                     let _ = self.engine.set_wallpaper(&output, &path, &sc, self.config.mute, self.config.volume, &self.config.hwdec, self.config.auto_pause, &self.config.gpu_preference);
+                }
                 return self.set_status(self.language.status_gpu_selected(&gpu_pref));
+            }
 
             Message::ToggleRotation(active) => {
                 self.config.rotation = active;
                 let _ = self.config.save();
+                let status_msg = if active { self.language.status_rotation_enabled() } else { self.language.status_rotation_disabled() };
                 return self.set_status(status_msg);
+            }
 
             Message::ToggleRotationOnlyFavorites(active) => {
                 self.config.rotation_only_favorites = active;
                 let _ = self.config.save();
                 let status_msg = if active {
                     self.language.status_rotation_source_favs()
+                } else {
                     self.language.status_rotation_source_all()
+                };
                 return self.set_status(status_msg);
+            }
 
             Message::StartFavoritesRotation => {
                 self.config.rotation = true;
                 self.config.rotation_only_favorites = true;
                 if self.config.interval == 0 {
                     self.config.interval = 15;
+                }
                 let _ = self.config.save();
 
                 let pool = self.rotation_pool();
@@ -868,31 +946,38 @@ impl cosmic::Application for FluxApp {
                         tasks.push(Task::done(cosmic::Action::App(Message::ApplyWallpaper {
                             video_path: first_path.clone(),
                             output,
+                        })));
+                    }
+                }
                 let status_msg = self.language.status_favs_rotation_started(self.config.interval);
                 tasks.push(self.set_status(status_msg));
                 return Task::batch(tasks);
+            }
 
             Message::NavigateToPage(page) => {
                 let pos = match page {
                     Page::Library => 0,
-                    Page::Explore => 1,
-                    Page::Monitors => 2,
-                    Page::Settings => 3,
-                    Page::About => 4,
+                    Page::Monitors => 1,
+                    Page::Settings => 2,
+                    Page::About => 3,
+                };
                 self.nav.activate_position(pos);
                 self.active_page = page;
                 return Task::none();
+            }
 
             Message::SelectInterval(interval) => {
                 self.config.interval = interval;
                 self.custom_interval_input = interval.to_string();
                 let _ = self.config.save();
                 return self.set_status(self.language.status_interval_selected(interval));
+            }
 
             Message::CustomIntervalChanged(text) => {
                 let digits: String = text.chars().filter(|c| c.is_ascii_digit()).take(5).collect();
                 self.custom_interval_input = digits;
                 return Task::none();
+            }
 
             Message::ApplyCustomInterval => {
                 if let Ok(val) = self.custom_interval_input.trim().parse::<u64>() {
@@ -901,74 +986,109 @@ impl cosmic::Application for FluxApp {
                         self.custom_interval_input = val.to_string();
                         let _ = self.config.save();
                         return self.set_status(self.language.status_interval_selected(val));
+                    }
+                }
                 self.custom_interval_input = self.config.interval.to_string();
                 let warn_msg = self.language.status_interval_invalid().to_string();
                 return self.notify(warn_msg);
+            }
 
             Message::SelectRotationOrder(order) => {
                 self.config.order = order.clone();
                 let _ = self.config.save();
                 return self.set_status(self.language.status_rotation_order_selected(&order));
+            }
 
             Message::TogglePauseOnBattery(active) => {
                 self.config.pause_on_battery = active;
                 let _ = self.config.save();
+                return self.set_status(if active { self.language.status_pause_battery_enabled() } else { self.language.status_pause_battery_disabled() });
+            }
 
             Message::ChangeVolume(vol) => {
                 self.config.volume = vol;
                 let _ = self.config.save();
                 if !self.config.mute {
                     self.engine.set_volume(None, vol);
+                }
+            }
 
             Message::CloseToast(id) => {
                 self.toasts.remove(id);
+            }
 
             Message::OpenWallpapersFolder => {
+                let dir = self.config.dirs.first().cloned().map(PathBuf::from).unwrap_or_else(|| {
+                    PathBuf::from(std::env::var("HOME").unwrap_or_default()).join("Pictures/Wallpapers")
+                });
                 let _ = std::fs::create_dir_all(&dir);
                 if open::that_detached(&dir).is_ok() {
                     return self.notify(self.language.toast_folder_opened());
+                } else {
                     return self.notify(self.language.toast_folder_open_failed());
+                }
+            }
 
             Message::ShowInFileManager(path) => {
                 let target = if path.is_file() {
                     path.parent().map(|p| p.to_path_buf()).unwrap_or(path)
+                } else {
                     path
+                };
                 if open::that_detached(&target).is_ok() {
                     return self.notify(self.language.toast_folder_opened());
+                } else {
                     return self.notify(self.language.toast_folder_open_failed());
+                }
+            }
 
             Message::TickSecond => {
                 let dead = self.engine.reap_dead_processes();
                 if !dead.is_empty() && self.engine.processes_keys().is_empty() {
                     self.is_paused = false;
                     self.tray_controller.update_state(String::new(), false, false);
+                }
 
                 if self.status_timer > 0 {
                     self.status_timer -= 1;
                     if self.status_timer == 0 {
                         self.status_message = None;
+                    }
+                }
+            }
 
             Message::DismissStatus => {
                 self.status_message = None;
                 self.status_timer = 0;
+            }
 
             Message::TrayAction(action) => match action {
                 crate::tray::TrayAction::Activate => {
                     if self.config.tray_click_action == "main_window" {
                         return Task::done(cosmic::Action::App(Message::ShowMainWindow));
+                    } else {
                         return Task::done(cosmic::Action::App(Message::ToggleQuickSwitcher));
+                    }
+                }
                 crate::tray::TrayAction::OpenSwitcher => {
                     return Task::done(cosmic::Action::App(Message::OpenQuickSwitcher));
+                }
                 crate::tray::TrayAction::ShowApp => {
                     return Task::done(cosmic::Action::App(Message::ShowMainWindow));
+                }
                 crate::tray::TrayAction::TogglePause => {
                     return Task::done(cosmic::Action::App(Message::TogglePause));
+                }
                 crate::tray::TrayAction::NextWallpaper => {
                     return Task::done(cosmic::Action::App(Message::NextWallpaper));
+                }
                 crate::tray::TrayAction::StopWallpaper => {
                     return Task::done(cosmic::Action::App(Message::StopWallpaper(None)));
+                }
                 crate::tray::TrayAction::QuitApp => {
                     return Task::done(cosmic::Action::App(Message::QuitApp));
+                }
+            }
 
             Message::ShowMainWindow => {
                 let mut tasks = Vec::new();
@@ -985,30 +1105,20 @@ impl cosmic::Application for FluxApp {
                     #[cfg(target_os = "linux")]
                     {
                         win_settings.platform_specific.application_id = Self::APP_ID.to_string();
+                    }
 
                     let (new_id, open_task) = cosmic::iced::window::open(win_settings);
                     self.is_window_open = true;
                     self.core_mut().set_main_window_id(Some(new_id));
                     tasks.push(open_task.discard());
                     tasks.push(cosmic::iced::window::gain_focus(new_id));
+                } else if let Some(id) = self.core().main_window_id() {
                     tasks.push(cosmic::iced::window::minimize(id, false));
                     tasks.push(cosmic::iced::window::gain_focus(id));
-
-                        if let Some(url) = download_url {
-                            let action_lbl = self.language.toast_update_available_action();
-                            tasks.push(self.notify_with_action(
-                                toast_text,
-                                action_lbl,
-                            ));
-                            tasks.push(self.notify_with_action(
-                                toast_text,
-                                self.language.about_github_btn(),
-                                Message::OpenGitHub,
-                            ));
-                            Some(last) => last.elapsed() > Duration::from_secs(45 * 60),
-                            None => true,
+                }
 
                 return Task::batch(tasks);
+            }
 
             Message::OpenQuickSwitcher => {
                 let (curr_idx, pool_len) = {
@@ -1017,8 +1127,11 @@ impl cosmic::Application for FluxApp {
                         pool.iter()
                             .position(|v| v.path.to_string_lossy() == *curr)
                             .unwrap_or(0)
+                    } else {
                         0
+                    };
                     (idx, pool.len())
+                };
                 self.switcher_index = curr_idx;
                 self.switcher_scroll_accum = 0.0;
                 self.switcher_last_scroll = None;
@@ -1030,6 +1143,7 @@ impl cosmic::Application for FluxApp {
                         self.outputs.first()
                             .map(|o| (o.width as f32, o.height as f32))
                             .unwrap_or((1920.0, 1080.0))
+                    });
                 self.switcher_window_width = def_w;
                 self.switcher_window_height = def_h;
                 self.switcher_cursor_position = None;
@@ -1052,6 +1166,7 @@ impl cosmic::Application for FluxApp {
 
                 if let Some(id) = self.switcher_window_id {
                     return cosmic::iced::window::gain_focus(id);
+                }
 
                 self.closing_switcher_window_id = None;
 
@@ -1067,16 +1182,16 @@ impl cosmic::Application for FluxApp {
                     self.switcher_is_layer_shell = false;
                     let mut win_settings = cosmic::iced::window::Settings::default();
                     win_settings.size = cosmic::iced::Size::new(def_w, def_h);
-                    win_settings.fullscreen = true;
-                    win_settings.transparent = true;
                     win_settings.decorations = false;
+                    win_settings.transparent = true;
                     win_settings.resizable = false;
+                    win_settings.fullscreen = true;
                     win_settings.exit_on_close_request = false;
                     win_settings.level = cosmic::iced::window::Level::AlwaysOnTop;
-                    win_settings.blur = is_fullscreen_overlay;
                     #[cfg(target_os = "linux")]
                     {
                         win_settings.platform_specific.application_id = Self::APP_ID.to_string();
+                    }
 
                     let (new_id, open_task) = cosmic::iced::window::open(win_settings);
                     self.switcher_window_id = Some(new_id);
@@ -1084,16 +1199,19 @@ impl cosmic::Application for FluxApp {
                         open_task.discard(),
                         cosmic::iced::window::gain_focus(new_id),
                     ]);
+                }
 
-                self.switcher_is_layer_shell = true;
                 let id = cosmic::iced::window::Id::unique();
                 self.switcher_window_id = Some(id);
 
+                let is_fullscreen_overlay = matches!(self.config.switcher_style, crate::config::SwitcherStyle::Cinematic | crate::config::SwitcherStyle::Honeycomb);
                 let surface_action = app_layer_shell(
                     move |_app: &FluxApp| {
                         LiveSettings {
                             blur: Some(is_fullscreen_overlay),
                             ..Default::default()
+                        }
+                    },
                     move |_app: &mut FluxApp| {
                         let mut settings = SctkLayerSurfaceSettings {
                             id,
@@ -1104,6 +1222,7 @@ impl cosmic::Application for FluxApp {
                             size: None,
                             namespace: "flux-switcher".to_string(),
                             ..Default::default()
+                        };
                         if is_fullscreen_overlay {
                             settings.exclusive_zone = -1;
                             settings.size_limits = cosmic::iced::Limits::NONE
@@ -1111,11 +1230,14 @@ impl cosmic::Application for FluxApp {
                                 .min_height(1.0)
                                 .max_width(f32::INFINITY)
                                 .max_height(f32::INFINITY);
+                        }
                         settings
+                    },
                     None,
                 );
 
                 return Task::done(cosmic::Action::Cosmic(cosmic::app::Action::Surface(surface_action)));
+            }
 
             Message::CloseQuickSwitcher => {
                 self.switcher_scroll_accum = 0.0;
@@ -1140,11 +1262,16 @@ impl cosmic::Application for FluxApp {
                 if let Some(id) = self.switcher_window_id.take() {
                     self.closing_switcher_window_id = Some(id);
                     return self.close_switcher_surface(id);
+                }
+            }
 
             Message::ToggleQuickSwitcher => {
                 if self.switcher_window_id.is_some() {
                     return Task::done(cosmic::Action::App(Message::CloseQuickSwitcher));
+                } else {
                     return Task::done(cosmic::Action::App(Message::OpenQuickSwitcher));
+                }
+            }
 
             Message::SwitcherPrev => {
                 let n = self.switcher_pool().len();
@@ -1157,11 +1284,16 @@ impl cosmic::Application for FluxApp {
                     self.prewarm_switcher_around(self.switcher_index);
                     if self.config.switcher_style == crate::config::SwitcherStyle::Cinematic {
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    } else if self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
                         self.switcher_honeycomb_animating = true;
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    } else if self.config.switcher_style == crate::config::SwitcherStyle::Classic {
                         self.switcher_classic_animating = true;
                         self.switcher_classic_slide = (self.switcher_classic_slide - 32.0).clamp(-40.0, 40.0);
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    }
+                }
+            }
 
             Message::SwitcherNext => {
                 let n = self.switcher_pool().len();
@@ -1174,11 +1306,16 @@ impl cosmic::Application for FluxApp {
                     self.prewarm_switcher_around(self.switcher_index);
                     if self.config.switcher_style == crate::config::SwitcherStyle::Cinematic {
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    } else if self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
                         self.switcher_honeycomb_animating = true;
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    } else if self.config.switcher_style == crate::config::SwitcherStyle::Classic {
                         self.switcher_classic_animating = true;
                         self.switcher_classic_slide = (self.switcher_classic_slide + 32.0).clamp(-40.0, 40.0);
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    }
+                }
+            }
 
             Message::SwitcherPrevCol => {
                 let n = self.switcher_pool().len();
@@ -1190,6 +1327,9 @@ impl cosmic::Application for FluxApp {
                     if self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
                         self.switcher_honeycomb_animating = true;
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    }
+                }
+            }
 
             Message::SwitcherNextCol => {
                 let n = self.switcher_pool().len();
@@ -1201,6 +1341,9 @@ impl cosmic::Application for FluxApp {
                     if self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
                         self.switcher_honeycomb_animating = true;
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    }
+                }
+            }
 
             Message::SwitcherSelect(idx) => {
                 let pool = self.switcher_pool();
@@ -1210,8 +1353,12 @@ impl cosmic::Application for FluxApp {
                     if self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
                         self.switcher_honeycomb_animating = true;
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    } else if self.config.switcher_style == crate::config::SwitcherStyle::Classic {
                         self.switcher_classic_animating = true;
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    }
+                }
+            }
 
             Message::SwitcherApplyIndex(idx) => {
                 let mut tasks = Vec::new();
@@ -1221,18 +1368,24 @@ impl cosmic::Application for FluxApp {
                     tasks.push(Task::done(cosmic::Action::App(Message::ApplyWallpaper {
                         video_path: video.path.clone(),
                         output: target_output,
+                    })));
+                }
                 if let Some(id) = self.switcher_window_id.take() {
                     self.closing_switcher_window_id = Some(id);
                     self.switcher_active_output = None;
                     tasks.push(self.close_switcher_surface(id));
+                }
                 crate::scanner::thumbs::trim_memory();
                 return Task::batch(tasks);
+            }
 
             Message::SwitcherApply => {
                 return Task::done(cosmic::Action::App(Message::SwitcherApplyIndex(self.switcher_index)));
+            }
 
             Message::SwitcherNoop => {
                 return Task::none();
+            }
 
             Message::SwitcherTogglePause => {
                 let now_paused = self.engine.toggle_pause();
@@ -1241,53 +1394,84 @@ impl cosmic::Application for FluxApp {
                     .and_then(|c| std::path::Path::new(c).file_stem().map(|s| s.to_string_lossy().to_string()))
                     .unwrap_or_else(|| "Video".into());
                 self.tray_controller.update_state(current_title, now_paused, self.config.current.is_some());
+            }
 
             Message::SwitcherToggleFavorite => {
                 let pool = self.switcher_pool();
                 if let Some(video) = pool.get(self.switcher_index) {
                     let path = video.path.clone();
                     return Task::done(cosmic::Action::App(Message::ToggleFavorite(path)));
+                }
+            }
 
+            Message::SwitcherKeyPressed { window, key } => {
                 if self.switcher_window_id == Some(window) {
                     let is_honeycomb = self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb;
                     match key {
                         cosmic::iced::keyboard::Key::Named(cosmic::iced::keyboard::key::Named::ArrowLeft) => {
                             if is_honeycomb {
                                 return Task::done(cosmic::Action::App(Message::SwitcherPrevCol));
+                            } else {
                                 return Task::done(cosmic::Action::App(Message::SwitcherPrev));
+                            }
+                        }
                         cosmic::iced::keyboard::Key::Named(cosmic::iced::keyboard::key::Named::ArrowRight) => {
                             if is_honeycomb {
                                 return Task::done(cosmic::Action::App(Message::SwitcherNextCol));
+                            } else {
                                 return Task::done(cosmic::Action::App(Message::SwitcherNext));
+                            }
+                        }
                         cosmic::iced::keyboard::Key::Named(cosmic::iced::keyboard::key::Named::ArrowUp) => {
                             return Task::done(cosmic::Action::App(Message::SwitcherPrev));
+                        }
                         cosmic::iced::keyboard::Key::Named(cosmic::iced::keyboard::key::Named::ArrowDown) => {
                             return Task::done(cosmic::Action::App(Message::SwitcherNext));
+                        }
                         cosmic::iced::keyboard::Key::Named(cosmic::iced::keyboard::key::Named::Enter) => {
                             return Task::done(cosmic::Action::App(Message::SwitcherApply));
+                        }
                         cosmic::iced::keyboard::Key::Named(cosmic::iced::keyboard::key::Named::Escape) => {
                             return Task::done(cosmic::Action::App(Message::CloseQuickSwitcher));
+                        }
                         cosmic::iced::keyboard::Key::Character(ref c) if c == " " => {
                             return Task::done(cosmic::Action::App(Message::SwitcherTogglePause));
+                        }
                         cosmic::iced::keyboard::Key::Character(ref c) if c.eq_ignore_ascii_case("f") => {
                             return Task::done(cosmic::Action::App(Message::SwitcherToggleFavorite));
+                        }
                         cosmic::iced::keyboard::Key::Character(ref c) if c.eq_ignore_ascii_case("a") => {
                             if is_honeycomb {
                                 return Task::done(cosmic::Action::App(Message::SwitcherPrevCol));
+                            } else {
                                 return Task::done(cosmic::Action::App(Message::SwitcherPrev));
+                            }
+                        }
                         cosmic::iced::keyboard::Key::Character(ref c) if c.eq_ignore_ascii_case("d") => {
                             if is_honeycomb {
                                 return Task::done(cosmic::Action::App(Message::SwitcherNextCol));
+                            } else {
                                 return Task::done(cosmic::Action::App(Message::SwitcherNext));
+                            }
+                        }
                         cosmic::iced::keyboard::Key::Character(ref c) if c.eq_ignore_ascii_case("w") => {
                             return Task::done(cosmic::Action::App(Message::SwitcherPrev));
+                        }
                         cosmic::iced::keyboard::Key::Character(ref c) if c.eq_ignore_ascii_case("s") => {
                             return Task::done(cosmic::Action::App(Message::SwitcherNext));
+                        }
+                        _ => {}
+                    }
+                }
+            }
 
             Message::SwitcherUnfocused(id) => {
                 if self.switcher_window_id == Some(id) {
                     return Task::done(cosmic::Action::App(Message::CloseQuickSwitcher));
+                }
+            }
 
+            Message::SwitcherWheelScrolled { window, delta } => {
                 if self.switcher_window_id == Some(window) {
                     const TOUCHPAD_THRESHOLD: f32 = 60.0;
                     const SCROLL_COOLDOWN: std::time::Duration = std::time::Duration::from_millis(130);
@@ -1297,26 +1481,43 @@ impl cosmic::Application for FluxApp {
                     if let Some(last_event) = self.switcher_last_event_time {
                         if now.duration_since(last_event) > GESTURE_TIMEOUT {
                             self.switcher_scroll_accum = 0.0;
+                        }
+                    }
                     self.switcher_last_event_time = Some(now);
 
                     let is_vertical = matches!(self.config.switcher_position.as_str(), "left" | "right");
 
                     let increment = match delta {
+                        cosmic::iced::mouse::ScrollDelta::Lines { x, y } => {
                             let dir = if is_vertical {
+                                if y.abs() >= x.abs() { -y } else { x }
+                            } else {
+                                if x.abs() >= y.abs() { x } else { -y }
+                            };
                             dir * TOUCHPAD_THRESHOLD
+                        }
+                        cosmic::iced::mouse::ScrollDelta::Pixels { x, y } => {
                             if is_vertical {
+                                if y.abs() >= x.abs() { -y } else { x }
+                            } else {
+                                if x.abs() >= y.abs() { x } else { -y }
+                            }
+                        }
+                    };
 
                     // If direction reversed, reset accumulator to avoid fighting previous inertia
                     if (increment > 0.0 && self.switcher_scroll_accum < 0.0)
                         || (increment < 0.0 && self.switcher_scroll_accum > 0.0)
                     {
                         self.switcher_scroll_accum = 0.0;
+                    }
 
                     self.switcher_scroll_accum += increment;
 
                     let can_step = match self.switcher_last_scroll {
                         Some(last) => now.duration_since(last) >= SCROLL_COOLDOWN,
                         None => true,
+                    };
 
                     if can_step {
                         if self.switcher_scroll_accum >= TOUCHPAD_THRESHOLD {
@@ -1324,12 +1525,21 @@ impl cosmic::Application for FluxApp {
                             self.switcher_last_scroll = Some(now);
                             if self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
                                 return Task::done(cosmic::Action::App(Message::SwitcherNextCol));
+                            } else {
                                 return Task::done(cosmic::Action::App(Message::SwitcherNext));
+                            }
+                        } else if self.switcher_scroll_accum <= -TOUCHPAD_THRESHOLD {
                             self.switcher_scroll_accum = 0.0;
                             self.switcher_last_scroll = Some(now);
                             if self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
                                 return Task::done(cosmic::Action::App(Message::SwitcherPrevCol));
+                            } else {
                                 return Task::done(cosmic::Action::App(Message::SwitcherPrev));
+                            }
+                        }
+                    }
+                }
+            }
 
             Message::SwitcherMouseClicked(window) => {
                 if self.switcher_window_id == Some(window) && self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
@@ -1338,20 +1548,32 @@ impl cosmic::Application for FluxApp {
                     if let Some(pos) = self.switcher_cursor_position {
                         let stored_w = f32::from_bits(crate::ui::switcher::SWITCHER_LOGICAL_WIDTH.load(std::sync::atomic::Ordering::Relaxed));
                         let stored_h = f32::from_bits(crate::ui::switcher::SWITCHER_LOGICAL_HEIGHT.load(std::sync::atomic::Ordering::Relaxed));
+                        let width = if stored_w > 100.0 { stored_w } else if self.switcher_window_width > 100.0 { self.switcher_window_width } else { 1366.0 };
+                        let height = if stored_h > 100.0 { stored_h } else if self.switcher_window_height > 100.0 { self.switcher_window_height } else { 768.0 };
                         let mut layout = crate::ui::switcher::HoneycombLayout::new(width, height, n, self.switcher_index);
                         if let Some(cam_x) = self.switcher_honeycomb_cam_x {
                             layout = layout.with_camera_x(cam_x);
+                        }
                         if let Some(idx) = layout.hit_test_with_hover(n, pos.x, pos.y, self.switcher_honeycomb_hover) {
                             return Task::done(cosmic::Action::App(Message::SwitcherApplyIndex(idx)));
+                        } else {
                             return Task::done(cosmic::Action::App(Message::CloseQuickSwitcher));
+                        }
+                    } else {
                         return Task::done(cosmic::Action::App(Message::CloseQuickSwitcher));
+                    }
+                }
+            }
 
+            Message::SwitcherCursorMoved { window, position } => {
                 if self.switcher_window_id == Some(window) {
                     self.switcher_cursor_position = Some(position);
                     if self.config.switcher_style == crate::config::SwitcherStyle::Cinematic {
                         let pool_len = self.switcher_pool().len();
                         let stored_w = f32::from_bits(crate::ui::switcher::SWITCHER_LOGICAL_WIDTH.load(std::sync::atomic::Ordering::Relaxed));
                         let stored_h = f32::from_bits(crate::ui::switcher::SWITCHER_LOGICAL_HEIGHT.load(std::sync::atomic::Ordering::Relaxed));
+                        let win_w = if stored_w > 100.0 { stored_w } else if self.switcher_window_width > 100.0 { self.switcher_window_width } else { 1366.0 };
+                        let win_h = if stored_h > 100.0 { stored_h } else if self.switcher_window_height > 100.0 { self.switcher_window_height } else { 768.0 };
                         let new_hover = crate::ui::switcher::cinematic_hit_test(
                             win_w,
                             win_h,
@@ -1369,23 +1591,32 @@ impl cosmic::Application for FluxApp {
                             // on the NEXT render cycle — the first lerp frame is never executed
                             // and the cards appear frozen until some other event fires.
                             return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                        }
+                    } else if self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
                         let pool_len = self.switcher_pool().len();
                         let stored_w = f32::from_bits(crate::ui::switcher::SWITCHER_LOGICAL_WIDTH.load(std::sync::atomic::Ordering::Relaxed));
                         let stored_h = f32::from_bits(crate::ui::switcher::SWITCHER_LOGICAL_HEIGHT.load(std::sync::atomic::Ordering::Relaxed));
+                        let width = if stored_w > 100.0 { stored_w } else if self.switcher_window_width > 100.0 { self.switcher_window_width } else { 1366.0 };
+                        let height = if stored_h > 100.0 { stored_h } else if self.switcher_window_height > 100.0 { self.switcher_window_height } else { 768.0 };
 
                         let mut layout = crate::ui::switcher::HoneycombLayout::new(width, height, pool_len, self.switcher_index);
                         if let Some(cam_x) = self.switcher_honeycomb_cam_x {
                             layout = layout.with_camera_x(cam_x);
+                        }
                         let new_hover = layout.hit_test_with_hover(pool_len, position.x, position.y, self.switcher_honeycomb_hover);
                         if self.switcher_honeycomb_hover != new_hover {
                             self.switcher_honeycomb_hover = new_hover;
+                        }
 
                         let edge_margin = (width * 0.08).clamp(70.0, 130.0);
                         let prev_dir = self.switcher_edge_scroll_dir;
                         let new_dir = if position.x < edge_margin {
                             -1
+                        } else if position.x > width - edge_margin {
                             1
+                        } else {
                             0
+                        };
                         self.switcher_edge_scroll_dir = new_dir;
 
                         if new_dir != 0 && prev_dir == 0 {
@@ -1400,8 +1631,15 @@ impl cosmic::Application for FluxApp {
                                 if new_dir > 0 && sel_col + 1 < total_cols {
                                     self.switcher_last_edge_scroll = Some(now);
                                     return Task::done(cosmic::Action::App(Message::SwitcherNextCol));
+                                } else if new_dir < 0 && sel_col > 0 {
                                     self.switcher_last_edge_scroll = Some(now);
                                     return Task::done(cosmic::Action::App(Message::SwitcherPrevCol));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             Message::SwitcherCursorLeft(window) => {
                 if self.switcher_window_id == Some(window) {
@@ -1411,34 +1649,47 @@ impl cosmic::Application for FluxApp {
                         self.switcher_cinematic_hover = None;
                         self.switcher_cinematic_animating = true;
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    }
                     if self.switcher_honeycomb_hover.is_some() {
                         self.switcher_honeycomb_hover = None;
+                    }
                     if self.switcher_classic_hover.is_some() {
                         self.switcher_classic_hover = None;
                         self.switcher_classic_animating = true;
                         return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                    }
+                }
+            }
 
             Message::SwitcherCinematicHover(offset) => {
                 if self.switcher_cinematic_hover != offset {
                     self.switcher_cinematic_hover = offset;
                     self.switcher_cinematic_animating = true;
+                }
+            }
 
             Message::SwitcherCinematicLeave(offset) => {
                 if self.switcher_cinematic_hover == Some(offset) {
                     self.switcher_cinematic_hover = None;
                     self.switcher_cinematic_animating = true;
+                }
+            }
 
             Message::SwitcherClassicHover(offset) => {
                 if self.switcher_classic_hover != offset {
                     self.switcher_classic_hover = offset;
                     self.switcher_classic_animating = true;
                     return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                }
+            }
 
             Message::SwitcherClassicLeave(offset) => {
                 if self.switcher_classic_hover == Some(offset) {
                     self.switcher_classic_hover = None;
                     self.switcher_classic_animating = true;
                     return Task::done(cosmic::Action::App(Message::SwitcherAnimTick));
+                }
+            }
 
             Message::SwitcherAnimTick => {
                 if self.switcher_window_id.is_some() {
@@ -1450,15 +1701,20 @@ impl cosmic::Application for FluxApp {
                             self.switcher_cinematic_slide *= 0.68;
                             if self.switcher_cinematic_slide.abs() <= 1.0 {
                                 self.switcher_cinematic_slide = 0.0;
+                            }
                             any_animating = true;
+                        } else if self.switcher_cinematic_slide != 0.0 {
                             self.switcher_cinematic_slide = 0.0;
                             any_animating = true;
+                        }
 
                         // 2. Re-evaluate hit test if cursor is on window
                         if let Some(pos) = self.switcher_cursor_position {
                             let pool_len = self.switcher_pool().len();
                             let stored_w = f32::from_bits(crate::ui::switcher::SWITCHER_LOGICAL_WIDTH.load(std::sync::atomic::Ordering::Relaxed));
                             let stored_h = f32::from_bits(crate::ui::switcher::SWITCHER_LOGICAL_HEIGHT.load(std::sync::atomic::Ordering::Relaxed));
+                            let win_w = if stored_w > 100.0 { stored_w } else if self.switcher_window_width > 100.0 { self.switcher_window_width } else { 1366.0 };
+                            let win_h = if stored_h > 100.0 { stored_h } else if self.switcher_window_height > 100.0 { self.switcher_window_height } else { 768.0 };
                             let new_hover = crate::ui::switcher::cinematic_hit_test(
                                 win_w,
                                 win_h,
@@ -1471,20 +1727,28 @@ impl cosmic::Application for FluxApp {
                             if self.switcher_cinematic_hover != new_hover {
                                 self.switcher_cinematic_hover = new_hover;
                                 any_animating = true;
+                            }
+                        }
 
                         // 3. Lerp scales towards hover targets
                         for (i, current) in self.switcher_cinematic_scales.iter_mut().enumerate() {
                             let offset = (i as i32) - 3;
+                            let target = if self.switcher_cinematic_hover == Some(offset) { 1.0 } else { 0.0 };
                             let (next, animating) = crate::ui::switcher::cinematic_lerp_step(*current, target);
                             *current = next;
                             if animating {
                                 any_animating = true;
+                            }
+                        }
 
                         self.switcher_cinematic_animating = any_animating;
+                    } else if self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
                         let pool_len = self.switcher_pool().len();
                         if pool_len > 0 {
                             let stored_w = f32::from_bits(crate::ui::switcher::SWITCHER_LOGICAL_WIDTH.load(std::sync::atomic::Ordering::Relaxed));
                             let stored_h = f32::from_bits(crate::ui::switcher::SWITCHER_LOGICAL_HEIGHT.load(std::sync::atomic::Ordering::Relaxed));
+                            let win_w = if stored_w > 100.0 { stored_w } else if self.switcher_window_width > 100.0 { self.switcher_window_width } else { 1366.0 };
+                            let win_h = if stored_h > 100.0 { stored_h } else if self.switcher_window_height > 100.0 { self.switcher_window_height } else { 768.0 };
 
                             let layout = crate::ui::switcher::HoneycombLayout::new(win_w, win_h, pool_len, self.switcher_index);
                             let target_cam_x = layout.camera_x;
@@ -1494,17 +1758,26 @@ impl cosmic::Application for FluxApp {
                             if diff.abs() > 0.5 {
                                 self.switcher_honeycomb_cam_x = Some(current_cam_x + diff * 0.22);
                                 self.switcher_honeycomb_animating = true;
+                            } else {
                                 self.switcher_honeycomb_cam_x = Some(target_cam_x);
                                 self.switcher_honeycomb_animating = false;
+                            }
 
                             if let Some(pos) = self.switcher_cursor_position {
                                 let active_layout = if let Some(cam_x) = self.switcher_honeycomb_cam_x {
                                     layout.with_camera_x(cam_x)
+                                } else {
                                     layout
+                                };
                                 let new_hover = active_layout.hit_test_with_hover(pool_len, pos.x, pos.y, self.switcher_honeycomb_hover);
                                 if self.switcher_honeycomb_hover != new_hover {
                                     self.switcher_honeycomb_hover = new_hover;
+                                }
+                            }
+                        } else {
                             self.switcher_honeycomb_animating = false;
+                        }
+                    } else if self.config.switcher_style == crate::config::SwitcherStyle::Classic {
                         let mut any_animating = false;
 
                         // 1. Decay slide momentum smoothly towards 0.0
@@ -1512,22 +1785,32 @@ impl cosmic::Application for FluxApp {
                             self.switcher_classic_slide *= 0.70;
                             if self.switcher_classic_slide.abs() <= 1.0 {
                                 self.switcher_classic_slide = 0.0;
+                            }
                             any_animating = true;
+                        } else if self.switcher_classic_slide != 0.0 {
                             self.switcher_classic_slide = 0.0;
                             any_animating = true;
+                        }
 
                         // 2. Lerp hover scales for 5 slots
                         for (i, current) in self.switcher_classic_scales.iter_mut().enumerate() {
                             let offset = (i as i32) - 2;
+                            let target = if self.switcher_classic_hover == Some(offset) { 1.0 } else { 0.0 };
                             let (next, animating) = crate::ui::switcher::classic_lerp_step(*current, target);
                             *current = next;
                             if animating {
                                 any_animating = true;
+                            }
+                        }
 
                         self.switcher_classic_animating = any_animating;
+                    }
+                } else {
                     self.switcher_cinematic_animating = false;
                     self.switcher_honeycomb_animating = false;
                     self.switcher_classic_animating = false;
+                }
+            }
 
             Message::SwitcherEdgeScrollTick => {
                 if self.switcher_window_id.is_some() && self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb {
@@ -1539,9 +1822,14 @@ impl cosmic::Application for FluxApp {
                     if self.switcher_edge_scroll_dir > 0 && sel_col + 1 < total_cols {
                         self.switcher_last_edge_scroll = Some(now);
                         return Task::done(cosmic::Action::App(Message::SwitcherNextCol));
+                    } else if self.switcher_edge_scroll_dir < 0 && sel_col > 0 {
                         self.switcher_last_edge_scroll = Some(now);
                         return Task::done(cosmic::Action::App(Message::SwitcherPrevCol));
+                    }
+                }
+            }
 
+            Message::SwitcherResized { window, size } => {
                 if self.switcher_window_id == Some(window) {
                     self.switcher_window_width = size.width;
                     self.switcher_window_height = size.height;
@@ -1549,25 +1837,35 @@ impl cosmic::Application for FluxApp {
                     // Dynamically identify which monitor this surface was mapped to
                     if let Some(matched) = self.outputs.iter().find(|o| {
                         (o.width as f32 - size.width).abs() < 4.0 && (o.height as f32 - size.height).abs() < 4.0
+                    }) {
                         self.switcher_active_output = Some(matched.name.clone());
+                    } else if let Some(matched) = self.outputs.iter().min_by_key(|o| {
                         ((o.width as f32 - size.width).abs() + (o.height as f32 - size.height).abs()) as u32
+                    }) {
                         self.switcher_active_output = Some(matched.name.clone());
+                    }
+                }
+            }
 
             Message::SelectTrayClickAction(action) => {
                 self.config.tray_click_action = action;
                 let _ = self.config.save();
+            }
 
             Message::ToggleSwitcherOnlyFavorites(only_favs) => {
                 self.config.switcher_only_favorites = only_favs;
                 let _ = self.config.save();
+            }
 
             Message::SelectSwitcherPosition(pos) => {
                 self.config.switcher_position = pos;
                 let _ = self.config.save();
+            }
 
             Message::SelectSwitcherStyle(style) => {
                 self.config.switcher_style = style;
                 let _ = self.config.save();
+            }
 
             Message::CopySwitcherCommand => {
                 let msg = self.language.settings_switcher_copied().to_string();
@@ -1575,6 +1873,7 @@ impl cosmic::Application for FluxApp {
                     cosmic::iced::clipboard::write("flux switcher".to_string()),
                     self.notify(msg),
                 ]);
+            }
 
             Message::WindowCloseRequested(id) => {
                 if self.switcher_window_id == Some(id) || self.closing_switcher_window_id == Some(id) {
@@ -1586,6 +1885,7 @@ impl cosmic::Application for FluxApp {
                     self.switcher_active_output = None;
                     crate::scanner::thumbs::trim_memory();
                     return self.close_switcher_surface(id);
+                }
                 if self.core().main_window_id() == Some(id) {
                     self.is_window_open = false;
                     self.core_mut().set_main_window_id(None);
@@ -1595,8 +1895,11 @@ impl cosmic::Application for FluxApp {
                     if self.config.keep_running_on_close {
                         return cosmic::iced::window::close(id);
                         std::process::exit(0);
+                    }
+                }
                 crate::scanner::thumbs::trim_memory();
                 return cosmic::iced::window::close(id);
+            }
 
             Message::WindowClosed(id) => {
                 if self.switcher_window_id == Some(id) {
@@ -1604,15 +1907,19 @@ impl cosmic::Application for FluxApp {
                     self.switcher_cursor_position = None;
                     self.switcher_edge_scroll_dir = 0;
                     self.switcher_last_edge_scroll = None;
+                }
                 if self.closing_switcher_window_id == Some(id) {
                     self.closing_switcher_window_id = None;
+                }
                 if self.core().main_window_id() == Some(id) {
                     self.is_window_open = false;
                     self.core_mut().set_main_window_id(None);
                     self.core_mut().window.is_maximized = false;
                     self.core_mut().window.sharp_corners = false;
+                }
                 crate::scanner::thumbs::trim_memory();
                 return Task::none();
+            }
 
             Message::NextWallpaper => {
                 let pool = self.rotation_pool();
@@ -1626,9 +1933,14 @@ impl cosmic::Application for FluxApp {
                             let mut candidate = now % pool.len();
                             if candidate == self.config.seq_index % pool.len() {
                                 candidate = (candidate + 1) % pool.len();
+                            }
                             candidate
+                        } else {
                             0
+                        }
+                    } else {
                         (self.config.seq_index + 1) % pool.len()
+                    };
                     let video_path = pool[next_idx].clone();
                     self.config.seq_index = next_idx;
                     let _ = self.config.save();
@@ -1636,13 +1948,18 @@ impl cosmic::Application for FluxApp {
                     return Task::done(cosmic::Action::App(Message::ApplyWallpaper {
                         video_path,
                         output,
+                    }));
+                }
+            }
 
             Message::PrevWallpaper => {
                 let pool = self.rotation_pool();
                 if !pool.is_empty() {
                     let prev_idx = if self.config.seq_index == 0 || self.config.seq_index >= pool.len() {
                         pool.len() - 1
+                    } else {
                         self.config.seq_index - 1
+                    };
                     let video_path = pool[prev_idx].clone();
                     self.config.seq_index = prev_idx;
                     let _ = self.config.save();
@@ -1650,6 +1967,9 @@ impl cosmic::Application for FluxApp {
                     return Task::done(cosmic::Action::App(Message::ApplyWallpaper {
                         video_path,
                         output,
+                    }));
+                }
+            }
 
             Message::SetLanguage(lang) => {
                 self.language = lang;
@@ -1658,90 +1978,57 @@ impl cosmic::Application for FluxApp {
                 self.nav = Self::build_nav(self.language, self.active_page);
                 self.tray_controller.set_language(lang);
                 return self.set_status(lang.status_lang_changed());
+            }
 
             Message::QuitApp => {
                 self.engine.stop_all();
                 std::process::exit(0);
+            }
 
             Message::OpenGitHub => {
                 let _ = open::that_detached("https://github.com/Galaxy3p1c/Flux");
+            }
 
             Message::OpenYouTube => {
                 let _ = open::that_detached("https://www.youtube.com/@antwny");
+            }
 
             Message::OpenPayPal => {
                 let _ = open::that_detached("https://www.paypal.com/donate/?business=antwnyab@gmail.com&no_recurring=0&currency_code=USD");
-
-                return Task::perform(
-                    async move {
-                );
-
-                match result {
-                    Ok((latest_tag, notes, download_url)) => {
-                        let clean_latest = latest_tag.trim_start_matches('v');
-                        let current_version = env!("CARGO_PKG_VERSION");
-                                latest_tag: latest_tag.clone(),
-                                notes,
-                                download_url: download_url.clone(),
-                            if self.is_window_open {
-                                if let Some(url) = download_url {
-                                    let action_lbl = self.language.toast_update_available_action();
-                                    return self.notify_with_action(
-                                        toast_text,
-                                        action_lbl,
-                                    );
-                                    return self.notify_with_action(
-                                        toast_text,
-                                        self.language.about_github_btn(),
-                                        Message::OpenGitHub,
-                                    );
-                            if user_initiated {
-                                return self.notify(self.language.about_up_to_date());
-                    Err(e) => {
-                        if user_initiated {
-
-                let notify_task = self.notify(self.language.about_updating());
-                let update_task = Task::perform(
-                    async move {
-                            Ok(_) => Ok(version),
-                            Err(e) => Err(e),
-                    |res| cosmic::Action::App(Message::GuiUpdateResult(res)),
-                );
-                return Task::batch(vec![notify_task, update_task]);
-
-            Message::GuiUpdateResult(res) => {
-                match res {
-                    Ok(ver) => {
-                        return self.notify_with_action(
-                            self.language.toast_restart_action(),
-                            Message::RestartApp,
-                        );
-                    Err(e) => {
+            }
 
             Message::RestartApp => {
                 let home = std::env::var("HOME").unwrap_or_default();
                 let local_bin = std::path::PathBuf::from(&home).join(".local/bin/flux");
                 let exe_path = if local_bin.is_file() {
                     local_bin.to_string_lossy().to_string()
+                } else if let Ok(current) = std::env::current_exe() {
                     let mut s = current.to_string_lossy().to_string();
                     if s.ends_with(" (deleted)") {
                         s = s.trim_end_matches(" (deleted)").to_string();
+                    }
                     s
+                } else {
                     "flux".to_string()
+                };
 
                 // Detach and delay slightly (400ms) to allow the current instance to fully
                 // disconnect from D-Bus and Wayland, avoiding single-instance collision
                 let _ = std::process::Command::new("sh")
                     .arg("-c")
+                    .arg(format!("sleep 0.4 && exec \"{}\" &", exe_path))
                     .spawn();
 
                 std::process::exit(0);
+            }
 
+            Message::ApplyWallpaper { video_path, output } => {
                 let path_str = video_path.to_string_lossy().to_string();
 
                 // If this wallpaper is already running on this output and not paused, do nothing to avoid redundant respawns and toast spam
                 if self.config.wallpapers.get(&output).map(|s| s.as_str()) == Some(&path_str) && !self.is_paused {
                     return Task::none();
+                }
 
                 let scaling = self.config.scaling.get(&output).cloned().unwrap_or_else(|| "fit".into());
                 let mute = self.config.mute;
@@ -1763,13 +2050,19 @@ impl cosmic::Application for FluxApp {
                             let pool = self.switcher_pool();
                             if let Some(pos) = pool.iter().position(|v| v.path == video_path) {
                                 self.switcher_index = pos;
+                            }
+                        }
 
                         // Desktop accent theme and appearance mode
                         if self.config.auto_theme || self.config.theme_mode != crate::config::ThemeMode::Manual {
                             if let Some(thumb) = self.videos.iter().find(|v| v.path == video_path).and_then(|v| v.thumb_path.as_ref()) {
                                 apply_system_theme(thumb, self.config.auto_theme, self.config.theme_mode);
+                            } else if let Some(ext) = video_path.extension().and_then(|e| e.to_str()) {
                                 if crate::scanner::is_supported_wallpaper_ext(ext) {
                                     apply_system_theme(&video_path, self.config.auto_theme, self.config.theme_mode);
+                                }
+                            }
+                        }
 
                         let status_msg = self.language.status_applied(&output, &file_name);
                         self.status_message = Some(status_msg.clone());
@@ -1778,9 +2071,16 @@ impl cosmic::Application for FluxApp {
                             self.language.toast_show_in_files(),
                             Message::OpenWallpapersFolder,
                         );
+                    }
                     Err(e) => {
                         let err_text = e.to_string();
+                        eprintln!("[Flux] Fallo al aplicar fondo: {}", err_text);
+                        self.status_message = Some(format!("Error: {}", err_text));
                         self.status_timer = 8;
+                        return self.notify(format!("⚠️ {}", err_text));
+                    }
+                }
+            }
 
             Message::TogglePause => {
                 let now_paused = self.engine.toggle_pause();
@@ -1791,17 +2091,21 @@ impl cosmic::Application for FluxApp {
                     .unwrap_or_default();
                 self.tray_controller.update_state(current_title, now_paused, !self.config.wallpapers.is_empty());
 
+                let msg = if now_paused { self.language.status_paused() } else { self.language.status_resumed() };
                 return self.set_status(msg);
+            }
 
             Message::StopWallpaper(output) => {
                 let msg = if let Some(out) = &output {
                     self.engine.stop_output(out);
                     self.config.wallpapers.remove(out);
                     self.language.status_stopped_output(out)
+                } else {
                     self.engine.stop_all();
                     self.config.wallpapers.clear();
                     self.config.current = None;
                     self.language.status_stopped_all().into()
+                };
                 self.is_paused = false;
                 let _ = self.config.save();
 
@@ -1811,13 +2115,18 @@ impl cosmic::Application for FluxApp {
                 self.tray_controller.update_state(current_title, false, !self.config.wallpapers.is_empty());
 
                 return self.set_status(msg);
+            }
 
+            Message::SelectScaling { output, scaling } => {
                 self.config.scaling.insert(output.clone(), scaling.clone());
                 let _ = self.config.save();
                 if !self.engine.set_scaling(&output, &scaling) {
                     if let Some(path) = self.config.wallpapers.get(&output).cloned() {
                         let _ = self.engine.set_wallpaper(&output, &path, &scaling, self.config.mute, self.config.volume, &self.config.hwdec, self.config.auto_pause, &self.config.gpu_preference);
+                    }
+                }
                 return self.set_status(self.language.status_scaling_changed(&output, &scaling));
+            }
 
             Message::ToggleAutostart(active) => {
                 self.autostart_active = active;
@@ -1827,12 +2136,17 @@ impl cosmic::Application for FluxApp {
                     self.status_message = Some(match self.language {
                         crate::i18n::Language::Es => "Inicio automático activado".into(),
                         crate::i18n::Language::En => "Autostart enabled".into(),
+                    });
+                } else {
                     let _ = WallpaperEngine::remove_autostart();
                     self.status_message = Some(match self.language {
                         crate::i18n::Language::Es => "Inicio automático desactivado".into(),
                         crate::i18n::Language::En => "Autostart disabled".into(),
+                    });
+                }
                 let _ = self.config.save();
                 self.status_timer = 5;
+            }
 
             Message::ToggleAutoTheme(active) => {
                 self.config.auto_theme = active;
@@ -1842,8 +2156,14 @@ impl cosmic::Application for FluxApp {
                         let cur_path = PathBuf::from(current_str);
                         if let Some(thumb) = self.videos.iter().find(|v| v.path == cur_path).and_then(|v| v.thumb_path.as_ref()) {
                             apply_system_theme(thumb, self.config.auto_theme, self.config.theme_mode);
+                        } else if let Some(ext) = cur_path.extension().and_then(|e| e.to_str()) {
                             if crate::scanner::is_supported_wallpaper_ext(ext) {
                                 apply_system_theme(&cur_path, self.config.auto_theme, self.config.theme_mode);
+                            }
+                        }
+                    }
+                }
+            }
 
             Message::SelectThemeMode(mode) => {
                 self.config.theme_mode = mode;
@@ -1854,30 +2174,44 @@ impl cosmic::Application for FluxApp {
                     crate::config::ThemeMode::Dark => {
                         crate::theme::apply_system_mode(true);
                         self.status_message = Some(self.language.status_theme_mode_dark().into());
+                    }
                     crate::config::ThemeMode::Light => {
                         crate::theme::apply_system_mode(false);
                         self.status_message = Some(self.language.status_theme_mode_light().into());
+                    }
                     crate::config::ThemeMode::Auto => {
                         if let Some(current_str) = &self.config.current {
                             let cur_path = PathBuf::from(current_str);
                             if let Some(thumb) = self.videos.iter().find(|v| v.path == cur_path).and_then(|v| v.thumb_path.as_ref()) {
                                 apply_system_theme(thumb, self.config.auto_theme, self.config.theme_mode);
+                            } else if let Some(ext) = cur_path.extension().and_then(|e| e.to_str()) {
                                 if crate::scanner::is_supported_wallpaper_ext(ext) {
                                     apply_system_theme(&cur_path, self.config.auto_theme, self.config.theme_mode);
+                                }
+                            }
+                        }
                         self.status_message = Some(self.language.status_theme_mode_auto().into());
+                    }
                     crate::config::ThemeMode::Manual => {
                         self.status_message = Some(self.language.status_theme_mode_manual().into());
+                    }
+                }
                 self.status_timer = 5;
+            }
 
             Message::ToggleAutoDark(active) => {
                 let mode = if active {
                     crate::config::ThemeMode::Auto
+                } else {
                     crate::config::ThemeMode::Manual
+                };
                 return self.update(Message::SelectThemeMode(mode));
+            }
 
             Message::ToggleSmartPause(active) => {
                 self.config.smart_pause = active;
                 let _ = self.config.save();
+            }
 
             Message::ToggleAutoPause(active) => {
                 self.config.auto_pause = active;
@@ -1885,16 +2219,24 @@ impl cosmic::Application for FluxApp {
                 for (output, path) in self.config.wallpapers.clone() {
                     let sc = self.config.scaling.get(&output).cloned().unwrap_or_else(|| "fit".into());
                     let _ = self.engine.set_wallpaper(&output, &path, &sc, self.config.mute, self.config.volume, &self.config.hwdec, active, &self.config.gpu_preference);
+                }
+            }
 
             Message::ToggleKeepRunningOnClose(active) => {
                 self.config.keep_running_on_close = active;
                 let _ = self.config.save();
+            }
 
             Message::ToggleMute(mute) => {
                 self.config.mute = mute;
                 let _ = self.config.save();
                 self.engine.set_mute(None, mute);
+                if !mute {
+                    self.engine.set_volume(None, self.config.volume);
+                }
+                self.status_message = Some(if mute { self.language.status_muted().into() } else { self.language.status_unmuted().into() });
                 self.status_timer = 5;
+            }
 
             Message::RemoveFolder(folder) => {
                 self.config.dirs.retain(|d| d != &folder);
@@ -1902,24 +2244,34 @@ impl cosmic::Application for FluxApp {
                 self.rescan_and_update();
                 self.status_message = Some(self.language.status_folder_removed(&folder));
                 self.status_timer = 5;
+            }
 
             Message::RefreshLibrary => {
                 self.rescan_and_update();
                 self.status_message = Some(self.language.status_library_refreshed().into());
                 self.status_timer = 5;
+            }
 
+            Message::ThumbnailGenerated { video_path, thumb_path } => {
                 if let Some(item) = self.videos.iter_mut().find(|v| v.path == video_path) {
                     item.thumb_path = Some(thumb_path);
+                }
+            }
 
+            Message::ThumbnailReadyAndApply { video_path, thumb_path, output } => {
                 if let Some(item) = self.videos.iter_mut().find(|v| v.path == video_path) {
                     item.thumb_path = Some(thumb_path);
+                }
                 return Task::done(cosmic::Action::App(Message::ApplyWallpaper {
                     video_path,
                     output,
+                }));
+            }
 
             Message::SearchChanged(q) => {
                 self.search_query = q;
                 self.library_limit = 48;
+            }
 
             Message::PickVideoFile => {
                 let title = self.language.dialog_pick_video();
@@ -1933,14 +2285,17 @@ impl cosmic::Application for FluxApp {
                             .pick_file()
                             .await;
                         file.map(|f| f.path().to_path_buf())
+                    },
                     |res| cosmic::Action::App(Message::FileSelected(res)),
                 );
+            }
 
             Message::FileSelected(Some(path)) => {
                 let path_str = path.to_string_lossy().to_string();
                 if !self.config.custom_videos.contains(&path_str) {
                     self.config.custom_videos.push(path_str.clone());
                     let _ = self.config.save();
+                }
                 self.rescan_and_update();
                 let file_name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
                 self.status_message = Some(self.language.status_video_added(&file_name));
@@ -1953,15 +2308,25 @@ impl cosmic::Application for FluxApp {
                     .unwrap_or(false);
 
                 if is_image {
+                    return Task::done(cosmic::Action::App(Message::ApplyWallpaper { video_path: path, output }));
+                }
 
                 let v_path = path.clone();
                 return Task::perform(
                     async move {
                         let thumb = generate_thumbnail(&v_path).await;
                         (v_path, thumb)
+                    },
                     move |(v_path, thumb)| {
                         if let Some(thumb_path) = thumb {
+                            cosmic::Action::App(Message::ThumbnailReadyAndApply { video_path: v_path, thumb_path, output })
+                        } else {
+                            cosmic::Action::App(Message::ApplyWallpaper { video_path: v_path, output })
+                        }
+                    },
                 );
+            }
+            Message::FileSelected(None) => {}
 
             Message::PickFolder => {
                 let title = self.language.dialog_pick_folder();
@@ -1972,14 +2337,17 @@ impl cosmic::Application for FluxApp {
                             .pick_folder()
                             .await;
                         folder.map(|f| f.path().to_path_buf())
+                    },
                     |res| cosmic::Action::App(Message::FolderSelected(res)),
                 );
+            }
 
             Message::FolderSelected(Some(path)) => {
                 let folder_str = path.to_string_lossy().to_string();
                 if !self.config.dirs.contains(&folder_str) {
                     self.config.dirs.push(folder_str.clone());
                     let _ = self.config.save();
+                }
                 self.rescan_and_update();
                 self.status_message = Some(self.language.status_folder_added(&folder_str));
                 self.status_timer = 5;
@@ -1989,11 +2357,20 @@ impl cosmic::Application for FluxApp {
                     if item.thumb_path.is_none() {
                         let vp = item.path.clone();
                         tasks.push(Task::perform(
+                            async move { (vp.clone(), generate_thumbnail(&vp).await) },
                             |(vp, t)| {
                                 if let Some(thumb_path) = t {
+                                    cosmic::Action::App(Message::ThumbnailGenerated { video_path: vp, thumb_path })
+                                } else {
                                     cosmic::Action::None
+                                }
+                            },
                         ));
+                    }
+                }
                 return Task::batch(tasks);
+            }
+            Message::FolderSelected(None) => {}
 
             Message::FilesDropped(paths) => {
                 let mut added_any = false;
@@ -2007,6 +2384,10 @@ impl cosmic::Application for FluxApp {
                                 self.config.custom_videos.push(p_str);
                                 added_any = true;
                                 apply_last = Some(p.clone());
+                            }
+                        }
+                    }
+                }
 
                 if added_any {
                     let _ = self.config.save();
@@ -2025,18 +2406,32 @@ impl cosmic::Application for FluxApp {
                             return Task::done(cosmic::Action::App(Message::ApplyWallpaper {
                                 video_path: media_to_apply,
                                 output: out,
+                            }));
+                        } else {
                             let vp = media_to_apply.clone();
                             return Task::perform(
+                                async move { (vp.clone(), generate_thumbnail(&vp).await) },
                                 move |(vp, t)| {
                                     if let Some(thumb_path) = t {
+                                        cosmic::Action::App(Message::ThumbnailReadyAndApply { video_path: vp, thumb_path, output: out })
+                                    } else {
+                                        cosmic::Action::App(Message::ApplyWallpaper { video_path: vp, output: out })
+                                    }
+                                },
                             );
+                        }
+                    }
+                }
+            }
 
             Message::HotplugTick => {
                 let current_outputs = detect_outputs();
                 self.handle_topology_change(current_outputs);
+            }
 
             Message::OutputsUpdated(new_outs) => {
                 self.handle_topology_change(new_outs);
+            }
 
             Message::SmartPauseTick => {
                 if self.config.smart_pause && !self.config.wallpapers.is_empty() {
@@ -2044,6 +2439,8 @@ impl cosmic::Application for FluxApp {
                         crate::system::check_if_fullscreen_game_active(),
                         |in_game| cosmic::Action::App(Message::GameModeChanged(in_game)),
                     );
+                }
+            }
 
             Message::GameModeChanged(in_game) => {
                 if in_game && !self.is_paused {
@@ -2052,11 +2449,14 @@ impl cosmic::Application for FluxApp {
                     self.is_paused_by_smart = true;
                     self.status_message = Some(self.language.status_game_paused().into());
                     self.status_timer = 5;
+                } else if !in_game && self.is_paused && self.is_paused_by_smart {
                     self.engine.resume_all();
                     self.is_paused = false;
                     self.is_paused_by_smart = false;
                     self.status_message = Some(self.language.status_game_resumed().into());
                     self.status_timer = 5;
+                }
+            }
 
             Message::BatteryTick => {
                 if self.config.pause_on_battery && !self.config.wallpapers.is_empty() {
@@ -2064,6 +2464,8 @@ impl cosmic::Application for FluxApp {
                         crate::system::check_on_battery(),
                         |b| cosmic::Action::App(Message::BatteryStateChanged(b)),
                     );
+                }
+            }
 
             Message::BatteryStateChanged(Some(on_battery)) => {
                 if on_battery && !self.is_paused && self.config.pause_on_battery {
@@ -2072,11 +2474,15 @@ impl cosmic::Application for FluxApp {
                     self.is_paused_by_battery = true;
                     self.status_message = Some(self.language.status_battery_paused().into());
                     self.status_timer = 5;
+                } else if !on_battery && self.is_paused && self.is_paused_by_battery {
                     self.engine.resume_all();
                     self.is_paused = false;
                     self.is_paused_by_battery = false;
                     self.status_message = Some(self.language.status_battery_resumed().into());
                     self.status_timer = 5;
+                }
+            }
+            Message::BatteryStateChanged(None) => {}
 
             Message::RotationTick => {
                 let pool = self.rotation_pool();
@@ -2090,9 +2496,14 @@ impl cosmic::Application for FluxApp {
                             let mut candidate = now % pool.len();
                             if candidate == self.config.seq_index % pool.len() {
                                 candidate = (candidate + 1) % pool.len();
+                            }
                             candidate
+                        } else {
                             0
+                        }
+                    } else {
                         (self.config.seq_index + 1) % pool.len()
+                    };
                     let video_path = pool[next_idx].clone();
                     self.config.seq_index = next_idx;
                     let _ = self.config.save();
@@ -2100,67 +2511,62 @@ impl cosmic::Application for FluxApp {
                     return Task::done(cosmic::Action::App(Message::ApplyWallpaper {
                         video_path,
                         output,
+                    }));
+                }
+            }
 
             Message::SelectLibraryFilter(filter) => {
                 self.library_filter = filter;
                 self.library_limit = 48;
+            }
 
             Message::LoadMoreLibraryWallpapers => {
                 self.library_limit += 48;
+            }
 
             Message::ToggleFavorite(path) => {
                 let path_str = path.to_string_lossy().to_string();
                 if self.favorites_set.contains(&path_str) {
                     self.favorites_set.remove(&path_str);
+                } else {
                     self.favorites_set.insert(path_str.clone());
+                }
                 self.config.toggle_favorite(&path_str);
                 self.update_category_counts();
                 let _ = self.config.save();
+            }
 
             Message::ToggleLibrarySort => {
                 self.library_sort = match self.library_sort {
                     LibrarySort::Newest => LibrarySort::Oldest,
                     LibrarySort::Oldest => LibrarySort::Newest,
+                };
                 self.config.library_sort = match self.library_sort {
                     LibrarySort::Newest => "newest".into(),
                     LibrarySort::Oldest => "oldest".into(),
+                };
                 self.sort_videos();
                 self.library_limit = 48;
                 let _ = self.config.save();
+            }
 
             Message::SelectLibrarySort(sort) => {
                 self.library_sort = sort;
                 self.config.library_sort = match sort {
                     LibrarySort::Newest => "newest".into(),
                     LibrarySort::Oldest => "oldest".into(),
+                };
                 self.sort_videos();
                 self.library_limit = 48;
                 let _ = self.config.save();
+            }
 
-                let need_fetch = match source {
+            Message::DeleteWallpaper(path) => {
+                // DeleteWallpaper is kept for compatibility; the library UI uses
+                // RemoveWallpaperFromLibrary so user files are never removed.
+                return Task::done(cosmic::Action::App(Message::RemoveWallpaperFromLibrary(path)));
+            }
 
-                    None
-                    None
-
-                return Task::perform(
-                    async move {
-                        match source {
-                            OnlineSource::MotionBGS => {
-                                    .await
-                                    .map(|items| (source, items))
-                            OnlineSource::Bing => {
-                                    .await
-                                    .map(|items| (source, items))
-                            OnlineSource::Wallhaven => {
-                                    .await
-                                    .map(|items| (source, items))
-                            OnlineSource::Minimalistic => {
-                                    .await
-                                    .map(|items| (source, items))
-                );
-
-                match result {
-                    Ok((source, items)) => {
             Message::RemoveWallpaperFromLibrary(path) => {
                 let path_str = path.to_string_lossy().to_string();
 
@@ -2172,11 +2578,16 @@ impl cosmic::Application for FluxApp {
                     for (out, p) in &self.config.wallpapers {
                         if p == &path_str {
                             outputs_to_stop.push(out.clone());
+                        }
+                    }
                     for out in outputs_to_stop {
                         self.engine.stop_output(&out);
                         self.config.wallpapers.remove(&out);
+                    }
                     if self.config.current.as_deref() == Some(&path_str) {
                         self.config.current = None;
+                    }
+                }
 
                 // Remove from custom_videos (does NOT delete user's file from disk!)
                 self.config.custom_videos.retain(|p| p != &path_str);
@@ -2184,43 +2595,19 @@ impl cosmic::Application for FluxApp {
                 self.rescan_and_update();
 
                 return self.set_status(self.language.library_removed_toast());
+            }
 
-                let path_str = path.to_string_lossy().to_string();
-
-                let was_active = self.config.current.as_deref() == Some(&path_str)
-                    || self.config.wallpapers.values().any(|p| p == &path_str);
-
-                if was_active {
-                    let mut outputs_to_stop = Vec::new();
-                    for (out, p) in &self.config.wallpapers {
-                        if p == &path_str {
-                            outputs_to_stop.push(out.clone());
-                    for out in outputs_to_stop {
-                        self.engine.stop_output(&out);
-                        self.config.wallpapers.remove(&out);
-                    if self.config.current.as_deref() == Some(&path_str) {
-                        self.config.current = None;
-
-                // Safe check: Only physically delete from disk if located inside the online downloads directory
-                if path.starts_with(&online_dir) && path.is_file() {
-                    let _ = std::fs::remove_file(&path);
-
-                self.rescan_and_update();
-
-                let fname = path.file_name().unwrap_or_default().to_string_lossy().to_string();
-
-            Message::DeleteWallpaper(path) => {
-                if path.starts_with(&online_dir) {
-                    return Task::done(cosmic::Action::App(Message::RemoveWallpaperFromLibrary(path)));
+        }
         Task::none()
+    }
 
     fn view(&self) -> Element<'_, Self::Message> {
         let content: Element<_> = match self.active_page {
             Page::Library => self.view_library(),
-            Page::Explore => self.view_explore(),
             Page::Monitors => self.view_monitors(),
             Page::Settings => self.view_settings(),
             Page::About => self.view_about(),
+        };
 
         let mut main_col = widget::column::with_capacity(2)
             .spacing(10)
@@ -2242,6 +2629,8 @@ impl cosmic::Application for FluxApp {
             .padding(14);
 
         Element::from(widget::toaster(&self.toasts, main_container))
+    }
+}
 
 impl FluxApp {
     pub fn build_nav(lang: crate::i18n::Language, active_page: Page) -> nav_bar::Model {
@@ -2251,11 +2640,6 @@ impl FluxApp {
             .text(lang.nav_library())
             .data(Page::Library)
             .icon(widget::icon::from_name("video-x-generic-symbolic"));
-
-        nav.insert()
-            .text(lang.nav_explore())
-            .data(Page::Explore)
-            .icon(widget::icon::from_name("web-browser-symbolic"));
 
         nav.insert()
             .text(lang.nav_monitors())
@@ -2273,8 +2657,15 @@ impl FluxApp {
             .icon(widget::icon::from_name("help-about-symbolic"));
 
         match active_page {
+            Page::Library => { nav.activate_position(0); }
+            Page::Monitors => { nav.activate_position(1); }
+            Page::Settings => { nav.activate_position(2); }
+            Page::About => { nav.activate_position(3); }
+        }
 
         nav
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -2296,6 +2687,7 @@ mod tests {
         let big_input = "1441".chars().filter(|c| c.is_ascii_digit()).take(5).collect::<String>();
         let val_big = big_input.parse::<u64>().unwrap();
         assert!(!(1..=1440).contains(&val_big));
+    }
 
     #[test]
     fn test_switcher_scroll_accumulator_threshold() {
@@ -2305,6 +2697,7 @@ mod tests {
         // Small events from gentle touch (e.g. 10 events of 3.0 px)
         for _ in 0..10 {
             accum += 3.0;
+        }
         assert_eq!(accum, 30.0);
         // Not yet at threshold
         assert!(accum < TOUCHPAD_THRESHOLD);
@@ -2322,8 +2715,10 @@ mod tests {
         let increment = -15.0;
         if (increment > 0.0 && accum < 0.0) || (increment < 0.0 && accum > 0.0) {
             accum = 0.0;
+        }
         accum += increment;
         assert_eq!(accum, -15.0);
+    }
 
     #[test]
     fn test_switcher_edge_scroll_margin_and_clamping() {
@@ -2336,8 +2731,11 @@ mod tests {
         let pos_right_1366 = 1320.0f32;
         let dir_right_1366 = if pos_right_1366 < margin_1366 {
             -1
+        } else if pos_right_1366 > width_1366 - margin_1366 {
             1
+        } else {
             0
+        };
         assert_eq!(dir_right_1366, 1, "Right edge scroll must trigger on 1366px screen");
 
         // Test 1920x1080
@@ -2349,24 +2747,33 @@ mod tests {
         let pos_left = 50.0f32;
         let dir_left = if pos_left < edge_margin {
             -1
+        } else if pos_left > width - edge_margin {
             1
+        } else {
             0
+        };
         assert_eq!(dir_left, -1);
 
         // Cursor at center (960px)
         let pos_center = 960.0f32;
         let dir_center = if pos_center < edge_margin {
             -1
+        } else if pos_center > width - edge_margin {
             1
+        } else {
             0
+        };
         assert_eq!(dir_center, 0);
 
         // Cursor at far right (1850px)
         let pos_right = 1850.0f32;
         let dir_right = if pos_right < edge_margin {
             -1
+        } else if pos_right > width - edge_margin {
             1
+        } else {
             0
+        };
         assert_eq!(dir_right, 1);
 
         // Boundary checks for a 10-item library (4 columns: 0, 1, 2, 3)
@@ -2384,3 +2791,5 @@ mod tests {
         assert!(sel_col_last > 0, "Should scroll left from last column");
         assert!(!(sel_col_last + 1 < total_cols), "Should not scroll right past last column");
 
+    }
+}

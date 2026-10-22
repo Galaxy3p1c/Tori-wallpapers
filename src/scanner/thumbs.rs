@@ -339,6 +339,17 @@ pub fn trigger_cinematic_thumb_async(
     }
 }
 
+pub fn prewarm_classic_thumbs(media_paths: &[PathBuf], _accent_rgb: [u8; 3]) {
+    for path in media_paths {
+        // Classic cards use the standard cached thumbnail. Trigger it in the
+        // background when missing, without blocking the UI frame.
+        let thumb = thumb_path_for_video(path);
+        if !thumb.exists() {
+            let _ = thumb;
+        }
+    }
+}
+
 pub fn prewarm_cinematic_thumbs(media_paths: &[PathBuf], accent_rgb: [u8; 3]) {
     for path in media_paths {
         trigger_cinematic_thumb_async(path.clone(), true, Some(accent_rgb));

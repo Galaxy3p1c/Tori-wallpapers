@@ -1354,26 +1354,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "flux"
-version = "2.0.0"
-dependencies = [
- "futures",
- "image",
- "ksni",
- "libc",
- "libcosmic",
- "open",
- "reqwest",
- "rfd 0.15.4",
- "serde",
- "serde_json",
- "tokio",
- "walkdir",
- "wayland-client",
- "zbus",
-]
-
-[[package]]
 name = "equivalent"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1539,6 +1519,26 @@ checksum = "54f0d287c53ffd184d04d8677f590f4ac5379785529e5e08b1c8083acdd5c198"
 dependencies = [
  "memchr",
  "thiserror 2.0.20",
+]
+
+[[package]]
+name = "flux"
+version = "2.0.0"
+dependencies = [
+ "futures",
+ "image",
+ "ksni",
+ "libc",
+ "libcosmic",
+ "open",
+ "reqwest",
+ "rfd 0.15.4",
+ "serde",
+ "serde_json",
+ "tokio",
+ "walkdir",
+ "wayland-client",
+ "zbus",
 ]
 
 [[package]]

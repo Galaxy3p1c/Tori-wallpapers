@@ -7,7 +7,6 @@ mod i18n;
 mod scanner;
 mod theme;
 mod tray;
-mod online;
 mod system;
 mod ui;
 

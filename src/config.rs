@@ -151,8 +151,8 @@ pub fn default_library_dirs() -> Vec<String> {
     let mut dirs = Vec::new();
     let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
 
-    // 1. Online downloaded wallpapers dir (always first)
-    dirs.push(online_dir);
+    // 1. Local wallpapers dir (always first)
+    dirs.push(Config::config_dir().join("wallpapers").to_string_lossy().to_string());
 
     // 2. Specific wallpaper subdirectories only (never general Downloads or root Videos/Pictures)
     if let Some(p) = resolve_xdg_user_dir("PICTURES") {
@@ -247,6 +247,10 @@ fn apply_version_migrations(cfg: &mut Config, old_ver: Option<&str>) -> bool {
     let current_ver = env!("CARGO_PKG_VERSION");
     let needs_hud_migration = old_ver
         .map(|v| {
+            let clean = v.trim_start_matches('v');
+            let mut parts = clean.split('.');
+            let maj = parts.next().and_then(|s| s.parse::<u32>().ok()).unwrap_or(0);
+            let min = parts.next().and_then(|s| s.parse::<u32>().ok()).unwrap_or(0);
             (maj, min) < (1, 6)
         })
         .unwrap_or(true);
@@ -296,7 +300,6 @@ impl Config {
                         if apply_version_migrations(&mut cfg, old_ver) {
                             let _ = cfg.save();
                         }
-                    }
                     }
                     // Sanitize dirs: remove default Downloads / Descargas if present from previous versions
                     cfg.dirs.retain(|d| {

@@ -10,7 +10,7 @@ pub fn is_pure_cli(args: &[String]) -> bool {
     }
     matches!(
         args[1].as_str(),
-        "status" | "help" | "--help" | "-h" | "version" | "--version" | "-v" | "-V" || "mode" | "theme-mode"
+        "status" | "help" | "--help" | "-h" | "version" | "--version" | "-v" | "-V" | "mode" | "theme-mode"
     )
 }
 
@@ -24,7 +24,6 @@ pub fn handle_pure_cli(args: &[String]) {
         "version" | "--version" | "-v" | "-V" => {
             println!("Flux Live Wallpaper v{}", env!("CARGO_PKG_VERSION"));
         }
-        "update" => cmd_update(),
         _ => {}
     }
 }
@@ -372,86 +371,6 @@ fn cmd_status() {
     println!("Inicio automático:     {}", if WallpaperEngine::is_autostart_enabled() { "Activado" } else { "Desactivado" });
 }
 
-            return;
-        }
-    };
-
-    rt.block_on(async {
-        let client = reqwest::Client::builder()
-            .user_agent("Flux-Updater")
-            .build()
-            .unwrap_or_default();
-
-        match crate::online::updater::check_latest_release(&client).await {
-            Ok((latest_tag, notes, _)) => {
-                let current_version = format!("v{}", env!("CARGO_PKG_VERSION"));
-                let clean_latest = latest_tag.trim_start_matches('v');
-                let clean_current = current_version.trim_start_matches('v');
-
-                if crate::online::updater::is_newer_version(clean_latest, clean_current) {
-                    println!("🚀 ¡Nueva versión disponible! {} -> {}", current_version, latest_tag);
-                    if !notes.trim().is_empty() {
-                        println!("\nNotas de la versión:\n{}", notes);
-                    }
-                } else {
-                    println!("✅ Tienes la versión más reciente (v{}).", env!("CARGO_PKG_VERSION"));
-                }
-            }
-            Err(e) => {
-                eprintln!("Error al buscar actualizaciones: {}", e);
-            }
-        }
-    });
-}
-
-            return;
-        }
-    };
-
-    rt.block_on(async {
-        let client = reqwest::Client::builder()
-            .user_agent("Flux-Updater")
-            .build()
-            .unwrap_or_default();
-
-        let (latest_tag, _, download_url) = match crate::online::updater::check_latest_release(&client).await {
-            Ok(res) => res,
-            Err(e) => {
-                eprintln!("No se pudo consultar actualizaciones: {}", e);
-                return;
-            }
-        };
-
-        let clean_latest = latest_tag.trim_start_matches('v');
-        let current_version = env!("CARGO_PKG_VERSION");
-
-        if !crate::online::updater::is_newer_version(clean_latest, current_version) {
-            println!("✅ Ya tienes la última versión instalada (v{}).", current_version);
-            return;
-        }
-
-        let url = match download_url {
-            Some(u) => u,
-            None => {
-                println!("No se encontró un archivo precompilado compatible en la versión {}.", latest_tag);
-                println!("Visita https://github.com/Galaxy3p1c/Flux/releases para descargar manualmente.");
-                return;
-            }
-        };
-
-        println!("Descargando versión {} (actual: v{})...", latest_tag, current_version);
-        match crate::online::updater::perform_update(&client, &url).await {
-            Ok(dest) => {
-                println!("🎉 ¡Flux actualizada exitosamente a {}!", latest_tag);
-                println!("Ubicación: {}", dest);
-            }
-            Err(e) => {
-                eprintln!("Error al actualizar: {}", e);
-            }
-        }
-    });
-}
-
 fn cmd_theme_mode(args: &[String]) {
     if args.len() < 3 {
         let config = Config::load();
@@ -569,15 +488,4 @@ mod tests {
         assert_eq!(action, Some("stop".into()));
     }
 
-    #[test]
-    fn test_is_newer_version() {
-        use crate::online::updater::is_newer_version;
-        assert_eq!(is_newer_version("1.1.1", "1.1.0"), true);
-        assert_eq!(is_newer_version("v1.1.1", "v1.1.0"), true);
-        assert_eq!(is_newer_version("1.2.0", "1.1.9"), true);
-        assert_eq!(is_newer_version("2.0.0", "1.99.99"), true);
-        assert_eq!(is_newer_version("1.1.0", "1.1.1"), false);
-        assert_eq!(is_newer_version("1.1.0", "1.1.0"), false);
-        assert_eq!(is_newer_version("v1.1.0", "v1.1.0"), false);
-    }
 }

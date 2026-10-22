@@ -6,7 +6,7 @@ use cosmic::Element;
 
 impl FluxApp {
     pub(crate) fn view_about(&self) -> Element<'_, Message> {
-        let mut col = widget::column::with_capacity(6)
+        let col = widget::column::with_capacity(6)
             .spacing(18)
             .padding(24)
             .align_x(Horizontal::Center)
@@ -45,59 +45,24 @@ impl FluxApp {
                     .push(widget::text::body("GNU General Public License v3.0 (GPL-3.0)"))
             );
 
-        // Software Updates Card
+        let links = widget::row::with_capacity(2)
+            .spacing(12)
+            .align_y(Alignment::Center)
+            .push(
+                widget::button::standard(self.language.about_github_btn())
+                    .leading_icon(widget::icon::from_name("web-browser-symbolic"))
+                    .on_press(Message::OpenGitHub)
+            )
+            .push(
+                widget::button::standard(self.language.about_restart_btn())
+                    .leading_icon(widget::icon::from_name("system-restart-symbolic"))
+                    .on_press(Message::RestartApp)
+            );
 
-                        let content_row = widget::row::with_capacity(2)
-                            .spacing(16)
-                            .align_y(Alignment::Center)
-                            .push(widget::text::body(badge_text))
-                            .push(update_btn);
-
-                        u_col = u_col.push(content_row);
-                        if !notes.trim().is_empty() {
-                            let clean_notes = if notes.len() > 180 {
-                                format!("{}...", &notes[..180])
-                            } else {
-                                notes.clone()
-                            };
-                            u_col = u_col.push(widget::text::caption(clean_notes));
-                        }
-                    }
-                    crate::app::UpdateStatus::Downloading => {
-                        let row = widget::row::with_capacity(2)
-                            .spacing(12)
-                            .align_y(Alignment::Center)
-                            .push(widget::icon::from_name("process-working-symbolic"))
-                            .push(widget::text::body(self.language.about_updating()));
-                        u_col = u_col.push(row);
-                    }
-                    crate::app::UpdateStatus::UpdatedSuccess { new_version } => {
-                        let row = widget::row::with_capacity(2)
-                            .spacing(16)
-                            .align_y(Alignment::Center)
-                            .push(widget::text::body(format!("🎉 ¡Flux actualizada a {}!", new_version)))
-                            .push(
-                                widget::button::suggested(self.language.about_restart_btn())
-                                    .leading_icon(widget::icon::from_name("system-restart-symbolic"))
-                                    .on_press(Message::RestartApp)
-                            );
-                        u_col = u_col.push(row);
-                    }
-                    crate::app::UpdateStatus::Error(err) => {
-                        let row = widget::row::with_capacity(2)
-                            .spacing(16)
-                            .align_y(Alignment::Center)
-                            .push(widget::text::caption(format!("Error: {}", err)))
-                            .push(
-                                widget::button::standard(self.language.about_check_updates_btn())
-                                    .leading_icon(widget::icon::from_name("view-refresh-symbolic"))
-                                    .on_press(Message::CheckForUpdates { user_initiated: true })
-                            );
-                        u_col = u_col.push(row);
-                    }
-                }
-            }
-
-            widget::container(u_col)
-        };
-
+        col.push(logo_widget)
+            .push(title_box)
+            .push(info_card)
+            .push(links)
+            .into()
+    }
+}
