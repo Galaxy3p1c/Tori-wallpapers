@@ -70,39 +70,96 @@ fn set_xfce_wallpaper(path: &str) -> Result<(), String> {
         return Err("xfconf-query could not list xfce4-desktop properties".into());
     }
 
-    let mut applied = false;
+    // Xfce 4.20 uses per-workspace properties such as
+    // /backdrop/screen0/monitorVirtual-1/workspace0/last-image, while older
+    // versions use /backdrop/screen0/monitor0/last-image.  Collect every
+    // backdrop root, including those that currently only expose color-style.
+    let mut roots: Vec<String> = Vec::new();
     for prop in String::from_utf8_lossy(&list.stdout).lines() {
         let prop = prop.trim();
-        if prop.ends_with("/last-image") {
-            if Command::new("xfconf-query")
-                .args(["-c", "xfce4-desktop", "-p", prop, "-s", path])
-                .status()
-                .map(|s| s.success())
-                .unwrap_or(false)
-            {
-                // Stretch=5 (zoomed) keeps the wallpaper filling the screen.
-                let _ = Command::new("xfconf-query")
-                    .args([
-                        "-c",
-                        "xfce4-desktop",
-                        "-p",
-                        &prop.replace("/last-image", "/image-style"),
-                        "-s",
-                        "5",
-                    ])
-                    .stdout(Stdio::null())
-                    .stderr(Stdio::null())
-                    .status();
-                applied = true;
+        let root = if let Some(idx) = prop.find("/workspace") {
+            // Include the workspaceN component itself.
+            let tail = &prop[idx + 1..];
+            let ws_len = tail.find('/').map(|i| i).unwrap_or(tail.len());
+            Some(prop[..idx + 1 + ws_len].to_string())
+        } else if let Some(idx) = prop.find("/monitor") {
+            let tail = &prop[idx + 1..];
+            let mon_len = tail.find('/').map(|i| i).unwrap_or(tail.len());
+            Some(prop[..idx + 1 + mon_len].to_string())
+        } else {
+            None
+        };
+
+        if let Some(root) = root {
+            if !roots.contains(&root) {
+                roots.push(root);
             }
         }
     }
 
+    if roots.is_empty() {
+        return Err("No XFCE desktop backdrop was found to update".into());
+    }
+
+    let mut applied = false;
+    for root in roots {
+        // `last-image` is the image xfdesktop actually renders. `image-path`
+        // is the configured source; updating both keeps the settings dialog
+        // and the live desktop in sync. `image-show` must be enabled and
+        // style 5 means zoomed/fill.
+        let last_image = format!("{}/last-image", root);
+        let image_path = format!("{}/image-path", root);
+        let image_show = format!("{}/image-show", root);
+        let image_style = format!("{}/image-style", root);
+
+        let ok = xfconf_set(&last_image, path, "string")
+            | xfconf_set(&image_path, path, "string")
+            | xfconf_set(&image_show, "true", "bool")
+            | xfconf_set(&image_style, "5", "int");
+        applied |= ok;
+    }
+
     if applied {
+        // Ask a running xfdesktop instance to repaint. Harmless if it is not
+        // running (some Xfce setups use another root-pixmap daemon).
+        let _ = Command::new("xfdesktop")
+            .arg("--reload")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
         Ok(())
     } else {
-        Err("No XFCE desktop backdrop was found to update".into())
+        Err("Could not update the XFCE backdrop properties".into())
     }
+}
+
+/// Writes an xfconf property, creating it with the given type when it does not
+/// exist yet. Returns true when the property was written.
+fn xfconf_set(prop: &str, value: &str, ty: &str) -> bool {
+    let existing = Command::new("xfconf-query")
+        .args(["-c", "xfce4-desktop", "-p", prop, "-s", value])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+
+    if existing {
+        return true;
+    }
+
+    Command::new("xfconf-query")
+        .args([
+            "-c", "xfce4-desktop", "-p", prop, "-n", "-t", ty, "-s", value,
+        ])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
 }
 
 fn set_swaybg(path: &str) -> Result<(), String> {
