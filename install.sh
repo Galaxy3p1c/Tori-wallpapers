@@ -91,8 +91,8 @@ if [ -z "$TARGET_VERSION" ]; then
             LATEST_TAG=$(curl -fsSL -o /dev/null -w "%{url_effective}" https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases/latest 2>/dev/null | sed 's|.*/tag/||')
         fi
     fi
-    # Validación final: si sigue siendo una URL o está vacío, usar default
-    if [ -z "$LATEST_TAG" ] || [[ "$LATEST_TAG" == http* ]]; then
+    # Validación final: si sigue siendo una URL, está vacío o es 'latest', usar default
+    if [ -z "$LATEST_TAG" ] || [[ "$LATEST_TAG" == http* ]] || [ "$LATEST_TAG" = "latest" ]; then
         LATEST_TAG="v2.0.0"
     fi
     VERSION="${LATEST_TAG#v}"
@@ -102,6 +102,19 @@ else
 fi
 
 echo "📦 Versión seleccionada: ${GREEN}v${VERSION}${RESET}"
+
+# Verificación proactiva de la existencia del release
+if command -v curl >/dev/null 2>&1; then
+    if curl -sSf "https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases/download/${LATEST_TAG}/flux-v${VERSION}-x86_64-linux.tar.gz" > /dev/null; then
+        : # El archivo existe
+    else
+        echo "${YELLOW}${BOLD}⚠️  No se encontró una versión precompilada en GitHub Releases.${RESET}"
+        echo "Esto es normal si el proyecto es nuevo o no tiene versiones publicadas."
+        echo "Puedes instalar Flux compilándolo desde el código fuente siguiendo las instrucciones del README.md"
+        echo ""
+        exit 0
+    fi
+fi
 
 TMP_DIR="$(mktemp -d -t flux-install-XXXXXX)"
 trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
