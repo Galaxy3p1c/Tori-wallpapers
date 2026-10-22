@@ -229,11 +229,8 @@ pub fn find_mpvpaper_pids() -> Vec<u32> {
     pids
 }
 
-/// Finds every process owned by this Flux instance: `mpvpaper`, `mpv` or
-/// `xwinwrap` processes whose command line references our private socket
-/// directory. This avoids touching unrelated mpv/mpvpaper processes.
-pub fn find_engine_pids() -> Vec<u32> {
-    let marker = socket_dir().to_string_lossy().to_string();
+/// Finds processes owned by Flux whose command line contains `marker`.
+fn find_pids_with_marker(marker: &str) -> Vec<u32> {
     let mut pids = Vec::new();
     if let Ok(entries) = std::fs::read_dir("/proc") {
         for entry in entries.filter_map(|e| e.ok()) {
@@ -252,13 +249,34 @@ pub fn find_engine_pids() -> Vec<u32> {
             }
             if let Ok(cmdline) = std::fs::read(format!("/proc/{}/cmdline", pid)) {
                 let cmdline = String::from_utf8_lossy(&cmdline).replace('\0', " ");
-                if cmdline.contains(&marker) {
+                if cmdline.contains(marker) {
                     pids.push(pid);
                 }
             }
         }
     }
     pids
+}
+
+/// Finds every process owned by this Flux instance: `mpvpaper`, `mpv` or
+/// `xwinwrap` processes whose command line references our private socket
+/// directory. This avoids touching unrelated mpv/mpvpaper processes.
+pub fn find_engine_pids() -> Vec<u32> {
+    find_pids_with_marker(&socket_dir().to_string_lossy())
+}
+
+fn find_pids_for_socket(sock_path: &Path) -> Vec<u32> {
+    find_pids_with_marker(&sock_path.to_string_lossy())
+}
+
+fn force_kill_pids(pids: &[u32]) {
+    for &pid in pids {
+        unsafe {
+            // A paused process cannot act on SIGTERM until it is resumed.
+            libc::kill(pid as i32, libc::SIGCONT);
+            libc::kill(pid as i32, libc::SIGKILL);
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -334,9 +352,7 @@ pub fn check_engine_health() -> EngineHealth {
     match DesktopEnv::get().live_backend() {
         LiveBackend::Static => EngineHealth::Ready,
         LiveBackend::X11Xwinwrap => {
-            if crate::desktop::env::command_exists("xwinwrap")
-                && crate::desktop::env::command_exists("mpv")
-            {
+            if crate::desktop::x11::xwinwrap_available() {
                 EngineHealth::Ready
             } else {
                 EngineHealth::MissingBinary
@@ -891,6 +907,10 @@ impl WallpaperEngine {
         if ipc_is_alive(&sock_path) {
             let _ = send_ipc_command(&sock_path, r#"{"command": ["quit"]}"#);
         }
+        // xwinwrap is the parent of mpv. Killing only xwinwrap can leave mpv
+        // alive when the IPC socket is not responsive, so collect both PIDs
+        // before removing the socket.
+        let orphans = find_pids_for_socket(&sock_path);
         if let Some(sock) = self.sockets.remove(output) {
             let _ = std::fs::remove_file(sock);
         }
@@ -899,6 +919,7 @@ impl WallpaperEngine {
             let _ = child.kill();
             let _ = child.wait();
         }
+        force_kill_pids(&orphans);
         if self.static_outputs.remove(output) {
             static_wallpaper::stop_static_wallpaper();
         }
@@ -916,13 +937,9 @@ impl WallpaperEngine {
             let _ = child.kill();
             let _ = child.wait();
         }
-        // Also terminate any running mpvpaper processes from other instances/PIDs
-        let pids = find_engine_pids();
-        for pid in pids {
-            unsafe {
-                libc::kill(pid as i32, libc::SIGTERM);
-            }
-        }
+        // Also terminate any running mpvpaper/mpv/xwinwrap processes from
+        // other instances or previous crashed runs.
+        force_kill_pids(&find_engine_pids());
         // Clean up any stray sockets in socket_dir()
         let sock_dir = socket_dir();
         if let Ok(entries) = std::fs::read_dir(&sock_dir) {

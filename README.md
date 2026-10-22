@@ -71,6 +71,8 @@ flux status
 
 El instalador oficial incluye el binario de `mpvpaper` y ofrece instalar automáticamente las librerías multimedia de tu distribución.
 
+> **Nota para X11:** `xwinwrap` dibuja el vídeo sobre la ventana del escritorio, por lo que los iconos del escritorio pueden quedar ocultos mientras hay un fondo animado activo. Es una limitación de X11, no de Flux. Al detener el vídeo con `flux stop`, los iconos vuelven a mostrarse.
+
 ---
 
 ## 🚀 Instalación

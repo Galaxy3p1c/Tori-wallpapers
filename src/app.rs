@@ -2025,8 +2025,19 @@ impl cosmic::Application for FluxApp {
             Message::ApplyWallpaper { video_path, output } => {
                 let path_str = video_path.to_string_lossy().to_string();
 
-                // If this wallpaper is already running on this output and not paused, do nothing to avoid redundant respawns and toast spam
-                if self.config.wallpapers.get(&output).map(|s| s.as_str()) == Some(&path_str) && !self.is_paused {
+                // If this wallpaper is already running on this output and not
+                // paused, do nothing to avoid redundant respawns and toast
+                // spam. Check the engine state as well as the config: a stale
+                // config entry (for example after a crash or reboot) must not
+                // prevent the wallpaper from being applied.
+                let same_path =
+                    self.config.wallpapers.get(&output).map(|s| s.as_str()) == Some(&path_str);
+                let already_active = self
+                    .engine
+                    .processes_keys()
+                    .iter()
+                    .any(|active| active == &output);
+                if same_path && already_active && !self.is_paused {
                     return Task::none();
                 }
 

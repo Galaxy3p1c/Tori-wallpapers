@@ -113,7 +113,7 @@ impl DesktopEnv {
     pub fn live_backend(&self) -> LiveBackend {
         if self.session == SessionType::Wayland && self.layer_shell {
             LiveBackend::Mpvpaper
-        } else if self.session == SessionType::X11 && xwinwrap_available() {
+        } else if self.session == SessionType::X11 && crate::desktop::x11::xwinwrap_available() {
             LiveBackend::X11Xwinwrap
         } else {
             LiveBackend::Static
@@ -337,11 +337,6 @@ fn probe_layer_shell() -> Option<bool> {
         .iter()
         .any(|global| global.interface == "zwlr_layer_shell_v1");
     Some(found)
-}
-
-fn xwinwrap_available() -> bool {
-    static AVAILABLE: OnceLock<bool> = OnceLock::new();
-    *AVAILABLE.get_or_init(|| command_exists("xwinwrap") && command_exists("mpv"))
 }
 
 pub fn command_exists(name: &str) -> bool {

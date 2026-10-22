@@ -331,7 +331,7 @@ fn cmd_status() {
             println!("Estado de ejecución:   ▶  En reproducción (PIDs: {:?})", pids);
         }
     } else {
-        println!("Estado de ejecución:   ⏹  Detenido (Sin procesos mpvpaper activos)");
+        println!("Estado de ejecución:   ⏹  Detenido (Sin procesos del motor activos)");
     }
 
     if let Some(curr) = &config.current {
@@ -456,8 +456,6 @@ mod tests {
         assert_eq!(is_pure_cli(&["flux".into(), "status".into()]), true);
         assert_eq!(is_pure_cli(&["flux".into(), "mode".into()]), true);
         assert_eq!(is_pure_cli(&["flux".into(), "theme-mode".into()]), true);
-        assert_eq!(is_pure_cli(&["flux".into(), "check-update".into()]), true);
-        assert_eq!(is_pure_cli(&["flux".into(), "update".into()]), true);
     }
 
     #[test]

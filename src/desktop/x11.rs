@@ -3,8 +3,71 @@
 //! X11 has no layer-shell equivalent, so `xwinwrap` creates an
 //! override-redirect window below all others and `mpv` renders into it.
 
-use std::path::Path;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+
+/// Resolves `xwinwrap` even when Flux was launched from a desktop entry whose
+/// PATH does not include `~/.local/bin` or `/usr/local/bin`.
+pub fn resolve_xwinwrap_binary() -> OsString {
+    resolve_binary("xwinwrap")
+}
+
+/// Resolves `mpv` so xwinwrap does not depend on the GUI process PATH.
+pub fn resolve_mpv_binary() -> OsString {
+    resolve_binary("mpv")
+}
+
+fn resolve_binary(name: &str) -> OsString {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            let sibling = parent.join(name);
+            if sibling.is_file() {
+                return sibling.into_os_string();
+            }
+        }
+    }
+
+    if let Ok(home) = std::env::var("HOME") {
+        let local = PathBuf::from(home).join(".local/bin").join(name);
+        if local.is_file() {
+            return local.into_os_string();
+        }
+    }
+
+    for dir in ["/usr/local/bin", "/usr/bin"] {
+        let p = Path::new(dir).join(name);
+        if p.is_file() {
+            return p.into_os_string();
+        }
+    }
+
+    if let Some(paths) = std::env::var_os("PATH") {
+        for dir in std::env::split_paths(&paths) {
+            let p = dir.join(name);
+            if p.is_file() {
+                return p.into_os_string();
+            }
+        }
+    }
+
+    name.into()
+}
+
+fn binary_available(bin: &OsString) -> bool {
+    let path = Path::new(bin);
+    if path.components().count() > 1 || path.is_absolute() {
+        return path.is_file();
+    }
+    std::env::var_os("PATH")
+        .map(|paths| std::env::split_paths(&paths).any(|dir| dir.join(path).is_file()))
+        .unwrap_or(false)
+}
+
+/// Whether the X11 live backend can run in this session.
+pub fn xwinwrap_available() -> bool {
+    binary_available(&resolve_xwinwrap_binary()) && binary_available(&resolve_mpv_binary())
+}
 
 /// Returns the geometry of the given X11 output in `WxH+X+Y` form by parsing
 /// `xrandr --query`.
@@ -69,13 +132,28 @@ pub fn spawn_live(
     mpv_args: &[String],
     socket: &Path,
 ) -> std::io::Result<Child> {
-    let mut cmd = Command::new("xwinwrap");
+    let mut cmd = Command::new(resolve_xwinwrap_binary());
 
+    // A named output gets its exact xrandr geometry. For "*" (all monitors)
+    // or an unknown output, xwinwrap's default would be only 512x512, so ask
+    // it for a full-screen window instead.
     if let Some(geometry) = output_geometry(output) {
         cmd.args(["-g", &geometry]);
+    } else {
+        cmd.arg("-fs");
     }
 
-    cmd.args(["-ni", "-b", "-nf", "-ov", "-argb", "--", "mpv", "--wid", "WID"]);
+    cmd.args(["-ni", "-b", "-nf", "-ov", "-argb", "--"]);
+
+    // xwinwrap only substitutes an argument that is exactly `WID`, while mpv
+    // requires `--wid=<id>` (it rejects `--wid <id>` from the command line).
+    // Let xwinwrap replace the literal `WID` argument, then reorder it inside
+    // a tiny POSIX shell wrapper before exec'ing mpv.
+    cmd.arg("/bin/sh").arg("-c").arg(
+        "wid=$1; shift; exec \"$0\" \"--wid=$wid\" \"$@\"",
+    );
+    cmd.arg(resolve_mpv_binary());
+    cmd.arg("WID");
 
     for arg in mpv_args {
         cmd.arg(arg);
