@@ -94,6 +94,7 @@ package version="2.0.0": build
     cp resources/io.github.flux.Flux.metainfo.xml "target/package/flux-v{{version}}-x86_64-linux/"
     cp LICENSE "target/package/flux-v{{version}}-x86_64-linux/"
     @if [ -f "packaging/mpvpaper" ]; then cp packaging/mpvpaper "target/package/flux-v{{version}}-x86_64-linux/"; elif [ -f "/usr/bin/mpvpaper" ]; then cp /usr/bin/mpvpaper "target/package/flux-v{{version}}-x86_64-linux/"; fi
+    @if [ -f "packaging/xwinwrap" ]; then cp packaging/xwinwrap "target/package/flux-v{{version}}-x86_64-linux/"; elif [ -f "/usr/local/bin/xwinwrap" ]; then cp /usr/local/bin/xwinwrap "target/package/flux-v{{version}}-x86_64-linux/"; elif [ -f "${HOME}/.local/bin/xwinwrap" ]; then cp "${HOME}/.local/bin/xwinwrap" "target/package/flux-v{{version}}-x86_64-linux/"; fi
     cp packaging/install.sh "target/package/flux-v{{version}}-x86_64-linux/install.sh"
     cp packaging/uninstall.sh "target/package/flux-v{{version}}-x86_64-linux/uninstall.sh"
     chmod +x "target/package/flux-v{{version}}-x86_64-linux/install.sh"

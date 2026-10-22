@@ -80,6 +80,11 @@ if [ -f "mpvpaper" ]; then
     install -m 755 mpvpaper "${BIN_DIR}/mpvpaper"
 fi
 
+# Motor X11 incluido en el paquete oficial (si existe).
+if [ -f "xwinwrap" ]; then
+    install -m 755 xwinwrap "${BIN_DIR}/xwinwrap"
+fi
+
 # Icono, AppStream y entrada de escritorio.
 if [ -f "io.github.flux.Flux.svg" ]; then
     install -m 644 io.github.flux.Flux.svg "${ICONS_DIR}/io.github.flux.Flux.svg"
@@ -307,7 +312,14 @@ else
             fi
             ;;
         x11)
-            if command -v xwinwrap >/dev/null 2>&1 && command -v mpv >/dev/null 2>&1; then
+            XWINWRAP_BIN=""
+            for candidate in "${BIN_DIR}/xwinwrap" "$(command -v xwinwrap 2>/dev/null || true)"; do
+                if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+                    XWINWRAP_BIN="$candidate"
+                    break
+                fi
+            done
+            if [ -n "$XWINWRAP_BIN" ] && command -v mpv >/dev/null 2>&1; then
                 echo "  [OK] xwinwrap + mpv"
             else
                 echo "  [FALTA] xwinwrap y/o mpv"
