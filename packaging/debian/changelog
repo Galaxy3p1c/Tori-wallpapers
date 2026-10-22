@@ -1,0 +1,12 @@
+flux (2.0.0-1) unstable; urgency=medium
+
+  * Fork of Aura rebranded as Flux.
+  * Multi-desktop support: COSMIC, KDE Plasma, GNOME, Hyprland, Sway,
+    River, Wayfire, Labwc, Niri, Xfce, Cinnamon, MATE, LXQt and X11.
+  * Runtime detection of zwlr_layer_shell_v1.
+  * X11 live wallpapers through xwinwrap + mpv.
+  * Native static wallpaper setters and video poster-frame fallback.
+  * KDE Plasma and GNOME accent / dark-light theming.
+  * Automatic migration from ~/.config/aura.
+
+ -- Flux contributors <galaxy3p1c@users.noreply.github.com>  Wed, 21 Oct 2026 00:00:00 +0000

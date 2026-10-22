@@ -1,0 +1,22 @@
+{
+  "name": "Flux — Animated Live Wallpaper Engine",
+  "short_name": "Flux",
+  "description": "Next-generation animated live wallpaper manager built natively in pure Rust for every Linux desktop: COSMIC, KDE Plasma, GNOME, wlroots and X11.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0c14",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "assets/img/logo.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

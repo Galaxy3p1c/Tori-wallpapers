@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://galaxy3p1c.github.io/Flux/sitemap.xml

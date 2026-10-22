@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+%:
+	dh $@
+
+override_dh_auto_build:
+	cargo build --release --locked
+
+override_dh_auto_test:
+	cargo test --release --locked || true
+
+override_dh_auto_install:
+	install -Dm755 target/release/flux debian/flux/usr/bin/flux
+	install -Dm644 resources/io.github.flux.Flux.desktop \
+		debian/flux/usr/share/applications/io.github.flux.Flux.desktop
+	install -Dm644 resources/icons/hicolor/scalable/apps/io.github.flux.Flux.svg \
+		debian/flux/usr/share/icons/hicolor/scalable/apps/io.github.flux.Flux.svg
+	install -Dm644 resources/io.github.flux.Flux.metainfo.xml \
+		debian/flux/usr/share/metainfo/io.github.flux.Flux.metainfo.xml
+
+override_dh_auto_clean:
+	cargo clean || true

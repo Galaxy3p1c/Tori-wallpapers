@@ -1,0 +1,39 @@
+pkgname=flux
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Live wallpaper manager for every Linux desktop (COSMIC, KDE, GNOME, wlroots, X11)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/Galaxy3p1c/Flux"
+license=('GPL-3.0-or-later')
+depends=('ffmpeg')
+makedepends=('cargo' 'git' 'pkgconf' 'libxkbcommon' 'wayland' 'wayland-protocols' 'fontconfig' 'freetype2' 'mesa')
+optdepends=(
+    'mpvpaper: live wallpapers on Wayland layer-shell compositors'
+    'xwinwrap: live wallpapers on X11 (AUR)'
+    'mpv: X11 playback backend'
+    'swaybg: static wallpapers on wlroots compositors'
+    'feh: static wallpapers on X11'
+    'plasma-apply-wallpaperimage: static wallpapers on KDE Plasma'
+)
+provides=('aura')
+conflicts=('aura')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "Flux-$pkgver"
+    export CARGO_HOME="$srcdir/cargo"
+    cargo build --release --locked
+}
+
+package() {
+    cd "Flux-$pkgver"
+    install -Dm755 target/release/flux "$pkgdir/usr/bin/flux"
+    install -Dm644 resources/io.github.flux.Flux.desktop \
+        "$pkgdir/usr/share/applications/io.github.flux.Flux.desktop"
+    install -Dm644 resources/icons/hicolor/scalable/apps/io.github.flux.Flux.svg \
+        "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.github.flux.Flux.svg"
+    install -Dm644 resources/io.github.flux.Flux.metainfo.xml \
+        "$pkgdir/usr/share/metainfo/io.github.flux.Flux.metainfo.xml"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

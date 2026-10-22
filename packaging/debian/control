@@ -1,0 +1,43 @@
+Source: flux
+Section: utils
+Priority: optional
+Maintainer: Flux contributors <galaxy3p1c@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo,
+               rustc,
+               pkg-config,
+               libxkbcommon-dev,
+               libwayland-dev,
+               wayland-protocols,
+               libfontconfig1-dev,
+               libfreetype-dev,
+               libegl-dev,
+               libgl1-mesa-dev,
+               libx11-dev,
+               libxext-dev,
+               desktop-file-utils,
+               appstream
+Standards-Version: 4.7.0
+Homepage: https://github.com/Galaxy3p1c/Flux
+Rules-Requires-Root: no
+Vcs-Git: https://github.com/Galaxy3p1c/Flux.git
+Vcs-Browser: https://github.com/Galaxy3p1c/Flux
+
+Package: flux
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ffmpeg
+Recommends: mpv,
+            mpvpaper,
+            swaybg,
+            plasma-apply-wallpaperimage
+Suggests: xwinwrap,
+          feh | xwallpaper
+Description: live wallpaper manager for every Linux desktop
+ Flux plays videos and static wallpapers on COSMIC, KDE Plasma 6,
+ Hyprland, Sway and any Wayland compositor exposing zwlr_layer_shell_v1
+ through mpvpaper. On X11 it can use xwinwrap + mpv, and on desktops without
+ live wallpaper support it falls back to native static wallpaper setters
+ (GNOME, Xfce, Cinnamon, MATE, LXQt, swaybg).
+ .
+ It also synchronises accent colours and dark/light mode on COSMIC, KDE
+ Plasma and GNOME, and migrates existing Aura configurations automatically.
