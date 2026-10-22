@@ -77,17 +77,22 @@ for arg in "$@"; do
     esac
 done
 
-# Resolver la última versión sin depender de la API (evita límites de tasa).
+# Resolver la última versión.
 if [ -z "$TARGET_VERSION" ]; then
     echo "🔍 Buscando la última versión de Flux…"
     LATEST_TAG=""
+    # Método 1: API de GitHub (más fiable)
     if command -v curl >/dev/null 2>&1; then
-        LATEST_TAG=$(curl -fsSL -o /dev/null -w "%{url_effective}" https://github.com/Galaxy3p1c/Flux/releases/latest 2>/dev/null | sed 's|.*/tag/||')
-    fi
-    if [ -z "$LATEST_TAG" ] || [ "$LATEST_TAG" = "latest" ]; then
         LATEST_TAG=$($DOWNLOAD_CMD https://api.github.com/repos/Galaxy3p1c/Flux/releases/latest 2>/dev/null | grep '"tag_name":' | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
     fi
-    if [ -z "$LATEST_TAG" ]; then
+    # Método 2: Redirección de /releases/latest (fallback)
+    if [ -z "$LATEST_TAG" ] || [[ "$LATEST_TAG" == http* ]]; then
+        if command -v curl >/dev/null 2>&1; then
+            LATEST_TAG=$(curl -fsSL -o /dev/null -w "%{url_effective}" https://github.com/Galaxy3p1c/Flux/releases/latest 2>/dev/null | sed 's|.*/tag/||')
+        fi
+    fi
+    # Validación final: si sigue siendo una URL o está vacío, usar default
+    if [ -z "$LATEST_TAG" ] || [[ "$LATEST_TAG" == http* ]]; then
         LATEST_TAG="v2.0.0"
     fi
     VERSION="${LATEST_TAG#v}"
