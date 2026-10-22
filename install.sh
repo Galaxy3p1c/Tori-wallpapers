@@ -5,8 +5,8 @@ set -e
 # Flux - Instalador web rápido
 #
 # Uso:
-#   curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flux/main/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flux/main/install.sh | bash -s -- --system
+#   curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh | bash -s -- --system
 #
 # Compatible con cualquier distribución Linux y con COSMIC, KDE Plasma,
 # GNOME, Xfce, Hyprland, Sway y sesiones X11.
@@ -36,7 +36,7 @@ case "$ARCH" in
         ;;
     aarch64|arm64)
         echo "${RED}Error: por ahora solo se publican binarios x86_64.${RESET}"
-        echo "Puedes compilar Flux desde el código fuente: https://github.com/Galaxy3p1c/Flux"
+        echo "Puedes compilar Flux desde el código fuente: https://github.com/Galaxy3p1c/Flex-Live-wallpapers"
         exit 1
         ;;
     *)
@@ -64,7 +64,7 @@ for arg in "$@"; do
         --no-deps) NO_DEPS=1 ;;
         --version=*) TARGET_VERSION="${arg#*=}" ;;
         -h|--help)
-            echo "Uso: curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flux/main/install.sh | bash [OPCIONES]"
+            echo "Uso: curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh | bash [OPCIONES]"
             echo ""
             echo "Opciones:"
             echo "  --user          Instalar en ~/.local (por defecto si no eres root)"
@@ -83,12 +83,12 @@ if [ -z "$TARGET_VERSION" ]; then
     LATEST_TAG=""
     # Método 1: API de GitHub (más fiable)
     if command -v curl >/dev/null 2>&1; then
-        LATEST_TAG=$($DOWNLOAD_CMD https://api.github.com/repos/Galaxy3p1c/Flux/releases/latest 2>/dev/null | grep '"tag_name":' | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+        LATEST_TAG=$($DOWNLOAD_CMD https://api.github.com/repos/Galaxy3p1c/Flex-Live-wallpapers/releases/latest 2>/dev/null | grep '"tag_name":' | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
     fi
     # Método 2: Redirección de /releases/latest (fallback)
     if [ -z "$LATEST_TAG" ] || [[ "$LATEST_TAG" == http* ]]; then
         if command -v curl >/dev/null 2>&1; then
-            LATEST_TAG=$(curl -fsSL -o /dev/null -w "%{url_effective}" https://github.com/Galaxy3p1c/Flux/releases/latest 2>/dev/null | sed 's|.*/tag/||')
+            LATEST_TAG=$(curl -fsSL -o /dev/null -w "%{url_effective}" https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases/latest 2>/dev/null | sed 's|.*/tag/||')
         fi
     fi
     # Validación final: si sigue siendo una URL o está vacío, usar default
@@ -107,8 +107,8 @@ TMP_DIR="$(mktemp -d -t flux-install-XXXXXX)"
 trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
 
 TARBALL="flux-v${VERSION}-x86_64-linux.tar.gz"
-DOWNLOAD_URL="https://github.com/Galaxy3p1c/Flux/releases/download/${LATEST_TAG}/${TARBALL}"
-CHECKSUM_URL="https://github.com/Galaxy3p1c/Flux/releases/download/${LATEST_TAG}/${TARBALL}.sha256"
+DOWNLOAD_URL="https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases/download/${LATEST_TAG}/${TARBALL}"
+CHECKSUM_URL="https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases/download/${LATEST_TAG}/${TARBALL}.sha256"
 
 echo "⬇️  Descargando ${TARBALL}…"
 if command -v curl >/dev/null 2>&1; then

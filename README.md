@@ -8,7 +8,7 @@
 
 **Vídeo en el escritorio, temas dinámicos y pausa inteligente con 0 % de GPU — en Wayland y X11.**
 
-[![Release](https://img.shields.io/github/v/release/Galaxy3p1c/Flux?style=for-the-badge&logo=github&color=blue)](https://github.com/Galaxy3p1c/Flux/releases)
+[![Release](https://img.shields.io/github/v/release/Galaxy3p1c/Flex-Live-wallpapers?style=for-the-badge&logo=github&color=blue)](https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases)
 [![Wayland](https://img.shields.io/badge/Wayland-Layer--Shell-1E3A8A.svg?style=for-the-badge&logo=wayland&logoColor=white)](https://wayland.freedesktop.org/)
 [![X11](https://img.shields.io/badge/X11-xwinwrap-orange.svg?style=for-the-badge&logo=x&logoColor=white)](#-compatibilidad)
 [![Smart Pause](https://img.shields.io/badge/Smart_Pause-0%25_GPU-success.svg?style=for-the-badge)](#-pausa-inteligente-0-gpu--cpu)
@@ -19,7 +19,7 @@
 ### ⚡ Instalación rápida
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flux/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh | bash
 ```
 
 *Un solo comando. Detecta tu distribución y tu escritorio, e instala el motor adecuado.*
@@ -78,7 +78,7 @@ El instalador oficial incluye el binario de `mpvpaper` y ofrece instalar automá
 ### Instalador de un solo comando (recomendado)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flux/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh | bash
 ```
 
 Para instalar en `/usr/local`:
@@ -89,7 +89,7 @@ curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flux/main/install.sh | b
 
 ### Paquete precompilado
 
-Descarga `flux-v2.0.0-x86_64-linux.tar.gz` desde [GitHub Releases](https://github.com/Galaxy3p1c/Flux/releases):
+Descarga `flux-v2.0.0-x86_64-linux.tar.gz` desde [GitHub Releases](https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases):
 
 ```bash
 tar -xzf flux-v2.0.0-x86_64-linux.tar.gz
@@ -103,7 +103,7 @@ cd flux-v2.0.0-x86_64-linux
 Requisitos: Rust estable, `pkg-config`, `libxkbcommon`, cabeceras de Wayland/X11 y las dependencias de `libcosmic`.
 
 ```bash
-git clone https://github.com/Galaxy3p1c/Flux.git
+git clone https://github.com/Galaxy3p1c/Flex-Live-wallpapers.git
 cd Flux
 cargo build --release
 install -m 755 target/release/flux ~/.local/bin/flux
