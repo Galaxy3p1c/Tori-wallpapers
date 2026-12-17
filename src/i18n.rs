@@ -46,13 +46,6 @@ impl Language {
         }
     }
 
-    pub fn nav_explore(&self) -> &'static str {
-        match self {
-            Language::Es => "Explorar",
-            Language::En => "Explore",
-        }
-    }
-
     pub fn nav_monitors(&self) -> &'static str {
         match self {
             Language::Es => "Pantallas",
@@ -168,13 +161,6 @@ impl Language {
         }
     }
 
-    pub fn library_filter_downloaded(&self) -> &'static str {
-        match self {
-            Language::Es => "Descargados",
-            Language::En => "Downloaded",
-        }
-    }
-
     pub fn library_filter_favorites(&self) -> &'static str {
         match self {
             Language::Es => "Favoritos",
@@ -228,21 +214,6 @@ impl Language {
         match self {
             Language::Es => "No se encontraron fondos en esta categoría o búsqueda",
             Language::En => "No wallpapers found in this category or search",
-        }
-    }
-
-    #[allow(dead_code)]
-    pub fn library_btn_delete(&self) -> &'static str {
-        match self {
-            Language::Es => "Eliminar",
-            Language::En => "Delete",
-        }
-    }
-
-    pub fn library_deleted_toast(&self) -> &'static str {
-        match self {
-            Language::Es => "Fondo eliminado de la biblioteca",
-            Language::En => "Wallpaper removed from library",
         }
     }
 
@@ -540,14 +511,6 @@ impl Language {
         }
     }
 
-    #[allow(dead_code)]
-    pub fn settings_auto_dark(&self) -> &'static str {
-        match self {
-            Language::Es => "Cambiar automáticamente entre Modo Oscuro y Claro según la claridad del video",
-            Language::En => "Automatically toggle Dark and Light mode based on video luminance",
-        }
-    }
-
     pub fn settings_monitored_folders(&self) -> &'static str {
         match self {
             Language::Es => "Carpetas Monitoreadas",
@@ -569,22 +532,6 @@ impl Language {
         }
     }
 
-    #[allow(dead_code)]
-    pub fn settings_persistence_title(&self) -> &'static str {
-        match self {
-            Language::Es => "Persistencia en segundo plano",
-            Language::En => "Background Persistence",
-        }
-    }
-
-    #[allow(dead_code)]
-    pub fn settings_persistence_desc(&self) -> &'static str {
-        match self {
-            Language::Es => "Tori funciona como centro de control. Al cerrar esta ventana, tu fondo animado continuará reproduciéndose sin problemas en tu compositor Wayland a través de mpvpaper, liberando el 100% de la memoria de la interfaz.",
-            Language::En => "Tori serves as a control center. When this window is closed, your live wallpaper keeps playing seamlessly in your Wayland compositor via mpvpaper, freeing 100% of the UI memory.",
-        }
-    }
-
     // --- About View ---
     pub fn about_tagline(&self) -> &'static str {
         match self {
@@ -601,26 +548,10 @@ impl Language {
         }
     }
 
-    #[allow(dead_code)]
-    pub fn about_details_title(&self) -> &'static str {
-        match self {
-            Language::Es => "Detalles de la Aplicación",
-            Language::En => "Application Details",
-        }
-    }
-
     pub fn about_developer_lbl(&self) -> &'static str {
         match self {
             Language::Es => "Desarrollador:",
             Language::En => "Developer:",
-        }
-    }
-
-    #[allow(dead_code)]
-    pub fn about_architecture_lbl(&self) -> &'static str {
-        match self {
-            Language::Es => "Arquitectura:",
-            Language::En => "Architecture:",
         }
     }
 
@@ -631,14 +562,6 @@ impl Language {
         }
     }
 
-    #[allow(dead_code)]
-    pub fn about_summary_desc(&self) -> &'static str {
-        match self {
-            Language::Es => "Tori fue concebido para transformar la experiencia de fondos de pantalla animados en Linux. Aprovechando el poder nativo de Rust y libcosmic, ofrece un rendimiento fluido de 60 FPS con huella de memoria ultraligera, decodificación completa por GPU y sincronización automática de color.",
-            Language::En => "Tori was engineered to redefine animated live wallpapers on Linux. Harnessing native Rust and libcosmic, it delivers smooth 60 FPS playback with minimal memory footprint, full GPU hardware acceleration, and dynamic system color synchronization.",
-        }
-    }
-
     pub fn about_github_btn(&self) -> &'static str {
         match self {
             Language::Es => "Github",
@@ -646,236 +569,10 @@ impl Language {
         }
     }
 
-    pub fn about_youtube_btn(&self) -> &'static str {
-        match self {
-            Language::Es => "YouTube",
-            Language::En => "YouTube",
-        }
-    }
-
-    #[allow(dead_code)]
-    pub fn about_donation_lbl(&self) -> &'static str {
-        match self {
-            Language::Es => "Donaciones:",
-            Language::En => "Donations:",
-        }
-    }
-
-    pub fn about_donate_btn(&self) -> &'static str {
-        match self {
-            Language::Es => "Donar (PayPal)",
-            Language::En => "Donate (PayPal)",
-        }
-    }
-
-    pub fn about_updates_title(&self) -> &'static str {
-        match self {
-            Language::Es => "Actualizaciones de Software",
-            Language::En => "Software Updates",
-        }
-    }
-
-    pub fn about_check_updates_btn(&self) -> &'static str {
-        match self {
-            Language::Es => "Buscar actualizaciones",
-            Language::En => "Check for updates",
-        }
-    }
-
-    pub fn about_checking_updates(&self) -> &'static str {
-        match self {
-            Language::Es => "Buscando actualizaciones en GitHub...",
-            Language::En => "Checking for updates on GitHub...",
-        }
-    }
-
-    pub fn about_up_to_date(&self) -> &'static str {
-        match self {
-            Language::Es => "Tori está al día con la última versión.",
-            Language::En => "Tori is up to date.",
-        }
-    }
-
-    pub fn about_update_available(&self) -> &'static str {
-        match self {
-            Language::Es => "Nueva versión disponible:",
-            Language::En => "New version available:",
-        }
-    }
-
-    pub fn about_update_now_btn(&self) -> &'static str {
-        match self {
-            Language::Es => "Actualizar a",
-            Language::En => "Update to",
-        }
-    }
-
-    pub fn about_updating(&self) -> &'static str {
-        match self {
-            Language::Es => "Descargando e instalando actualización...",
-            Language::En => "Downloading and installing update...",
-        }
-    }
-
     pub fn about_restart_btn(&self) -> &'static str {
         match self {
             Language::Es => "Reiniciar Tori",
             Language::En => "Restart Tori",
-        }
-    }
-
-    pub fn about_flatpak_managed(&self) -> &'static str {
-        match self {
-            Language::Es => "Versión Flatpak: las actualizaciones se gestionan automáticamente a través de tu tienda de aplicaciones o Flathub.",
-            Language::En => "Flatpak edition: updates are managed via your software center or Flathub.",
-        }
-    }
-
-    pub fn toast_update_available_action(&self) -> &'static str {
-        match self {
-            Language::Es => "Actualizar",
-            Language::En => "Update",
-        }
-    }
-
-    pub fn toast_restart_action(&self) -> &'static str {
-        match self {
-            Language::Es => "Reiniciar",
-            Language::En => "Restart",
-        }
-    }
-
-    // --- Explore View (Online Catalog) ---
-    pub fn explore_source_motionbgs(&self) -> &'static str {
-        match self {
-            Language::Es => "Live Wallpapers",
-            Language::En => "Live Wallpapers",
-        }
-    }
-
-    pub fn explore_source_bing(&self) -> &'static str {
-        match self {
-            Language::Es => "Bing del Día (4K)",
-            Language::En => "Bing Daily (4K)",
-        }
-    }
-
-    pub fn explore_source_wallhaven(&self) -> &'static str {
-        match self {
-            Language::Es => "Wallhaven (Top 4K)",
-            Language::En => "Wallhaven (Top 4K)",
-        }
-    }
-
-    pub fn explore_source_minimalistic(&self) -> &'static str {
-        match self {
-            Language::Es => "Minimalista",
-            Language::En => "Minimalist",
-        }
-    }
-
-    pub fn explore_motionbgs_subtitle(&self) -> &'static str {
-        match self {
-            Language::Es => "Catálogo de 9,400+ fondos animados en bucle 4K y HD de MotionBGS",
-            Language::En => "Catalog of 9,400+ 4K and HD looping animated wallpapers from MotionBGS",
-        }
-    }
-
-    pub fn explore_search_motionbgs_placeholder(&self) -> &'static str {
-        match self {
-            Language::Es => "Buscar fondos animados (ej: anime, cyberpunk, espacio, rain)...",
-            Language::En => "Search live wallpapers (e.g. anime, cyberpunk, space, rain)...",
-        }
-    }
-
-    pub fn explore_minimalistic_subtitle(&self) -> &'static str {
-        match self {
-            Language::Es => "Colección curada de 300+ fondos de naturaleza digital y arte plano",
-            Language::En => "Curated collection of 300+ digital nature & flat art wallpapers",
-        }
-    }
-
-    pub fn explore_search_minimal_placeholder(&self) -> &'static str {
-        match self {
-            Language::Es => "Buscar por título o artista...",
-            Language::En => "Search by title or artist...",
-        }
-    }
-
-    pub fn explore_btn_download(&self) -> &'static str {
-        match self {
-            Language::Es => "Descargar",
-            Language::En => "Download",
-        }
-    }
-
-    pub fn explore_btn_downloading(&self) -> &'static str {
-        match self {
-            Language::Es => "Descargando...",
-            Language::En => "Downloading...",
-        }
-    }
-
-    pub fn explore_btn_cancel(&self) -> &'static str {
-        match self {
-            Language::Es => "Cancelar",
-            Language::En => "Cancel",
-        }
-    }
-
-    pub fn explore_btn_apply(&self) -> &'static str {
-        match self {
-            Language::Es => "Aplicar",
-            Language::En => "Apply",
-        }
-    }
-
-    pub fn explore_badge_active(&self) -> &'static str {
-        match self {
-            Language::Es => "En Uso",
-            Language::En => "Active",
-        }
-    }
-
-    pub fn explore_featured_today(&self) -> &'static str {
-        match self {
-            Language::Es => "Foto destacada de hoy en 4K UHD",
-            Language::En => "Daily featured photo in 4K UHD",
-        }
-    }
-
-    pub fn explore_recent_title(&self) -> &'static str {
-        match self {
-            Language::Es => "Galería y archivo 4K",
-            Language::En => "4K gallery & archive",
-        }
-    }
-
-    pub fn explore_loading(&self) -> &'static str {
-        match self {
-            Language::Es => "Cargando catálogo en línea...",
-            Language::En => "Loading online catalog...",
-        }
-    }
-
-    pub fn explore_error_prefix(&self) -> &'static str {
-        match self {
-            Language::Es => "No se pudo conectar con el catálogo en línea:",
-            Language::En => "Could not connect to online catalog:",
-        }
-    }
-
-    pub fn explore_btn_retry(&self) -> &'static str {
-        match self {
-            Language::Es => "Reintentar conexión",
-            Language::En => "Retry connection",
-        }
-    }
-
-    pub fn explore_toast_downloaded(&self) -> &'static str {
-        match self {
-            Language::Es => "Fondo descargado con éxito",
-            Language::En => "Wallpaper downloaded successfully",
         }
     }
 
@@ -907,152 +604,10 @@ impl Language {
         }
     }
 
-    pub fn explore_btn_load_more(&self) -> &'static str {
-        match self {
-            Language::Es => "Cargar más fondos",
-            Language::En => "Load more wallpapers",
-        }
-    }
-
     pub fn library_btn_load_more(&self) -> &'static str {
         match self {
             Language::Es => "Cargar más fondos",
             Language::En => "Load more wallpapers",
-        }
-    }
-
-    pub fn explore_btn_loading_more(&self) -> &'static str {
-        match self {
-            Language::Es => "Cargando más fondos...",
-            Language::En => "Loading more wallpapers...",
-        }
-    }
-
-    pub fn explore_search_placeholder(&self) -> &'static str {
-        match self {
-            Language::Es => "Buscar en Wallhaven (ej: anime, cyberpunk, nature)...",
-            Language::En => "Search Wallhaven (e.g. anime, cyberpunk, nature)...",
-        }
-    }
-
-    pub fn explore_cat_all(&self) -> &'static str {
-        match self {
-            Language::Es => "Todos",
-            Language::En => "All",
-        }
-    }
-
-    pub fn explore_cat_anime(&self) -> &'static str {
-        match self {
-            Language::Es => "Anime",
-            Language::En => "Anime",
-        }
-    }
-
-    pub fn explore_cat_general(&self) -> &'static str {
-        match self {
-            Language::Es => "Naturaleza / General",
-            Language::En => "Nature / General",
-        }
-    }
-
-    pub fn explore_cat_games(&self) -> &'static str {
-        match self {
-            Language::Es => "Videojuegos",
-            Language::En => "Games",
-        }
-    }
-
-    pub fn explore_cat_nature(&self) -> &'static str {
-        match self {
-            Language::Es => "Naturaleza",
-            Language::En => "Nature",
-        }
-    }
-
-    pub fn explore_cat_space(&self) -> &'static str {
-        match self {
-            Language::Es => "Espacio / Sci-Fi",
-            Language::En => "Space / Sci-Fi",
-        }
-    }
-
-    pub fn explore_cat_cars(&self) -> &'static str {
-        match self {
-            Language::Es => "Autos",
-            Language::En => "Cars",
-        }
-    }
-
-    pub fn explore_cat_superhero(&self) -> &'static str {
-        match self {
-            Language::Es => "Superhéroes",
-            Language::En => "Superheroes",
-        }
-    }
-
-    pub fn explore_cat_fantasy(&self) -> &'static str {
-        match self {
-            Language::Es => "Fantasía",
-            Language::En => "Fantasy",
-        }
-    }
-
-    pub fn explore_cat_technology(&self) -> &'static str {
-        match self {
-            Language::Es => "Tecnología",
-            Language::En => "Technology",
-        }
-    }
-
-    pub fn explore_sort_top(&self) -> &'static str {
-        match self {
-            Language::Es => "Más Votados",
-            Language::En => "Top Rated",
-        }
-    }
-
-    pub fn explore_sort_hot(&self) -> &'static str {
-        match self {
-            Language::Es => "Tendencias",
-            Language::En => "Hot",
-        }
-    }
-
-    pub fn explore_sort_random(&self) -> &'static str {
-        match self {
-            Language::Es => "Aleatorio",
-            Language::En => "Random",
-        }
-    }
-
-    pub fn explore_res_all(&self) -> &'static str {
-        match self {
-            Language::Es => "Resolución: Todas",
-            Language::En => "Resolution: All",
-        }
-    }
-
-    pub fn explore_res_4k(&self) -> &'static str {
-        "4K UHD"
-    }
-
-    pub fn explore_res_2k(&self) -> &'static str {
-        "2K QHD"
-    }
-
-    pub fn explore_res_ultrawide(&self) -> &'static str {
-        "Ultrawide 21:9"
-    }
-
-    pub fn explore_res_1080p(&self) -> &'static str {
-        "1080p HD"
-    }
-
-    pub fn explore_resolution_label(&self) -> &'static str {
-        match self {
-            Language::Es => "Resolución:",
-            Language::En => "Resolution:",
         }
     }
 
@@ -1244,22 +799,6 @@ impl Language {
         match self {
             Language::Es => "Seleccionar Carpeta con Videos",
             Language::En => "Select Folder with Videos",
-        }
-    }
-
-    #[allow(dead_code)]
-    pub fn library_btn_remove_custom(&self) -> &'static str {
-        match self {
-            Language::Es => "Quitar",
-            Language::En => "Remove",
-        }
-    }
-
-    #[allow(dead_code)]
-    pub fn library_btn_delete_download(&self) -> &'static str {
-        match self {
-            Language::Es => "Eliminar",
-            Language::En => "Delete",
         }
     }
 
@@ -1673,14 +1212,6 @@ impl Language {
         }
     }
 
-    #[allow(dead_code)]
-    pub fn bar_volume(&self) -> &'static str {
-        match self {
-            Language::Es => "Volumen",
-            Language::En => "Volume",
-        }
-    }
-
     // --- Quick Switcher HUD Settings ---
     pub fn settings_switcher_title(&self) -> &'static str {
         match self {
@@ -1842,14 +1373,6 @@ impl Language {
             Language::En => "Panoramic hexagonal mesh with optimized thumbnails and fluid scrolling",
         }
     }
-
-    #[allow(dead_code)]
-    pub fn switcher_cinematic_nav_hint(&self) -> &'static str {
-        match self {
-            Language::Es => "← → Navegar  ·  Enter Aplicar  ·  Espacio Pausa  ·  F Favorito  ·  Esc Salir",
-            Language::En => "← → Navigate  ·  Enter Apply  ·  Space Pause  ·  F Favorite  ·  Esc Exit",
-        }
-    }
 }
 
 #[cfg(test)]
@@ -1879,7 +1402,6 @@ mod tests {
     fn test_translations_non_empty() {
         for lang in &[Language::Es, Language::En] {
             assert!(!lang.nav_library().is_empty());
-            assert!(!lang.nav_explore().is_empty());
             assert!(!lang.nav_monitors().is_empty());
             assert!(!lang.nav_settings().is_empty());
             assert!(!lang.nav_about().is_empty());
@@ -1894,42 +1416,10 @@ mod tests {
             assert!(!lang.tray_quit().is_empty());
             assert!(!lang.status_paused().is_empty());
             assert!(!lang.status_resumed().is_empty());
-            assert!(!lang.explore_btn_load_more().is_empty());
-            assert!(!lang.explore_btn_loading_more().is_empty());
-            assert!(!lang.explore_search_placeholder().is_empty());
-            assert!(!lang.explore_cat_all().is_empty());
-            assert!(!lang.explore_cat_anime().is_empty());
-            assert!(!lang.explore_cat_general().is_empty());
-            assert!(!lang.explore_sort_top().is_empty());
-            assert!(!lang.explore_sort_hot().is_empty());
-            assert!(!lang.explore_sort_random().is_empty());
-            assert!(!lang.explore_source_minimalistic().is_empty());
-            assert!(!lang.explore_source_motionbgs().is_empty());
-            assert!(!lang.explore_btn_cancel().is_empty());
-            assert!(!lang.explore_motionbgs_subtitle().is_empty());
-            assert!(!lang.explore_search_motionbgs_placeholder().is_empty());
-            assert!(!lang.explore_cat_games().is_empty());
-            assert!(!lang.explore_cat_nature().is_empty());
-            assert!(!lang.explore_cat_space().is_empty());
-            assert!(!lang.explore_cat_cars().is_empty());
-            assert!(!lang.explore_cat_superhero().is_empty());
-            assert!(!lang.explore_cat_fantasy().is_empty());
-            assert!(!lang.explore_cat_technology().is_empty());
-            assert!(!lang.explore_minimalistic_subtitle().is_empty());
-            assert!(!lang.explore_search_minimal_placeholder().is_empty());
             assert!(!lang.library_filter_all().is_empty());
             assert!(!lang.library_filter_live().is_empty());
             assert!(!lang.library_filter_static().is_empty());
-            assert!(!lang.library_filter_downloaded().is_empty());
             assert!(!lang.library_filter_empty().is_empty());
-            assert!(!lang.library_btn_delete().is_empty());
-            assert!(!lang.library_deleted_toast().is_empty());
-            assert!(!lang.explore_res_all().is_empty());
-            assert!(!lang.explore_res_4k().is_empty());
-            assert!(!lang.explore_res_2k().is_empty());
-            assert!(!lang.explore_res_ultrawide().is_empty());
-            assert!(!lang.library_btn_remove_custom().is_empty());
-            assert!(!lang.library_btn_delete_download().is_empty());
             assert!(!lang.library_removed_toast().is_empty());
             assert!(!lang.library_target_output_label().is_empty());
             assert!(!lang.monitors_apply_to_this().is_empty());
@@ -1977,7 +1467,6 @@ mod tests {
             assert!(!lang.status_battery_resumed().is_empty());
             assert!(!lang.settings_auto_pause().is_empty());
             assert!(!lang.settings_auto_pause_desc().is_empty());
-            assert!(!lang.bar_volume().is_empty());
             assert!(!lang.bar_prev().is_empty());
             assert!(!lang.bar_next().is_empty());
             assert!(!lang.settings_switcher_title().is_empty());
@@ -2003,7 +1492,6 @@ mod tests {
             assert!(!lang.settings_switcher_style_cinematic_desc().is_empty());
             assert!(!lang.settings_switcher_style_honeycomb().is_empty());
             assert!(!lang.settings_switcher_style_honeycomb_desc().is_empty());
-            assert!(!lang.switcher_cinematic_nav_hint().is_empty());
         }
     }
 

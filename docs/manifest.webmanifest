@@ -1,7 +1,7 @@
 {
-  "name": "Tori Wallpaper — Animated Live Wallpaper Engine",
+  "name": "Tori Wallpaper",
   "short_name": "Tori",
-  "description": "Next-generation animated live wallpaper manager built natively in pure Rust for every Linux desktop: COSMIC, KDE Plasma, GNOME, wlroots and X11.",
+  "description": "Tus vídeos e imágenes como fondo animado en cualquier escritorio Linux.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0B0A0F",

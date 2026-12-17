@@ -51,8 +51,6 @@ fn ensure_environment() {
 
 fn main() -> cosmic::iced::Result {
     ensure_environment();
-    // Keep the library and settings of users upgrading from Flux/Aura.
-    desktop::migrate::migrate_legacy_data();
     let args: Vec<String> = std::env::args().collect();
     if cli::is_pure_cli(&args) {
         cli::handle_pure_cli(&args);
@@ -79,6 +77,10 @@ fn main() -> cosmic::iced::Result {
 
     if hidden {
         settings = settings.no_main_window(true);
+    }
+
+    if desktop::DesktopEnv::get().family != desktop::DesktopFamily::Cosmic {
+        settings = settings.theme(theme::brand_theme());
     }
 
     cosmic::app::run_single_instance::<app::ToriApp>(settings, flags)

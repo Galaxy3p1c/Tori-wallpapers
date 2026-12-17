@@ -35,7 +35,7 @@ impl ToriApp {
                     .spacing(20)
                     .align_y(Alignment::Center)
                     .push(widget::text::body(self.language.about_developer_lbl()).width(Length::Fixed(140.0)))
-                    .push(widget::text::body("Tori contributors"))
+                    .push(widget::text::body("Galaxy3p1c"))
             )
             .push(
                 widget::row::with_capacity(2)

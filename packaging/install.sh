@@ -85,15 +85,6 @@ if [ -f "xwinwrap" ]; then
     install -m 755 xwinwrap "${BIN_DIR}/xwinwrap"
 fi
 
-# Limpieza de la marca anterior (Flux): binario, lanzador, iconos y autostart.
-rm -f "${BIN_DIR}/flux" \
-      "${APPS_DIR}/io.github.flux.Flux.desktop" \
-      "${META_DIR}/io.github.flux.Flux.metainfo.xml" \
-      "${DATA_DIR}/icons/hicolor"/*/apps/io.github.flux.Flux.* 2>/dev/null || true
-if [ "${USER_INSTALL}" -eq 1 ]; then
-    rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/io.github.flux.Flux.desktop" 2>/dev/null || true
-fi
-
 # Icono (SVG escalable + PNG en todos los tamaños), AppStream y entrada de escritorio.
 if [ -d "icons/hicolor" ]; then
     for icon in icons/hicolor/*/apps/io.github.tori.Tori.*; do

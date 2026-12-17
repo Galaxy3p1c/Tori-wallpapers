@@ -19,8 +19,6 @@ finish-args:
   - --device=dri
   # Audio support for video wallpapers and volume control
   - --socket=pulseaudio
-  # Online wallpaper catalogs (Bing UHD & Wallhaven)
-  - --share=network
   # File system access for wallpapers and user library
   - --filesystem=xdg-pictures:rw
   - --filesystem=xdg-videos:rw

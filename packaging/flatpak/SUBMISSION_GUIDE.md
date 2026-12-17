@@ -36,7 +36,7 @@ Flathub gestiona las solicitudes de nuevas aplicaciones a través de la rama **`
 #    (¡IMPORTANTE! Desmarca la casilla "Copy the master branch only").
 
 # 2. Clona tu fork apuntando a la rama new-pr
-git clone --branch=new-pr git@github.com:antwny/flathub.git ~/flathub-submission
+git clone --branch=new-pr git@github.com:Galaxy3p1c/flathub.git ~/flathub-submission
 cd ~/flathub-submission
 
 # 3. Crea una rama para Tori a partir de new-pr
@@ -88,7 +88,6 @@ git push -u origin add-tori
 * `--talk-name=com.system76.CosmicSettingsDaemon.*`: D-Bus interface for live color palette and settings synchronization with the COSMIC desktop environment.
 * `--talk-name=org.kde.StatusNotifierWatcher`: Required for system tray indicator integration via `ksni` StatusNotifierItem.
 * `--filesystem=xdg-pictures:rw` / `xdg-videos:rw` / `xdg-download:rw`: Local file scanning and management for user wallpapers.
-* `--share=network`: Downloading wallpapers from curated online catalogs (Bing UHD & Wallhaven).
 ```
 
 ---

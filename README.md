@@ -28,14 +28,16 @@ curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/mai
 
 ---
 
+<p align="center"><img src="docs/screenshots/library.png" alt="Biblioteca de Tori Wallpaper" width="860" /></p>
+
 ## ✨ Características
 
+- **Tu biblioteca, tus archivos**: añade tus propios vídeos e imágenes con *Añadir vídeo* o carpetas completas con *Añadir carpeta*. Tori no descarga nada de internet ni depende de catálogos externos.
 - **Multi-escritorio real**: COSMIC, KDE Plasma, GNOME, Xfce, Cinnamon, MATE, LXQt, Hyprland, Sway, River, Wayfire, Labwc, Niri y sesiones X11 genéricas.
 - **Wayland layer-shell**: vídeo a 60 FPS sin tearing mediante `mpvpaper` en cualquier compositor que exponga `zwlr_layer_shell_v1`.
 - **X11 nativo**: fondos animados con `xwinwrap` + `mpv` cuando no hay layer-shell.
 - **Modo estático universal**: si tu escritorio no permite vídeo (por ejemplo GNOME Wayland), Tori extrae un fotograma con `ffmpeg` y lo aplica con el setter nativo de tu escritorio.
 - **Pausa inteligente (0 % CPU / 0 % GPU)**: detiene la reproducción al cubrir el escritorio con ventanas, al abrir juegos a pantalla completa o al usar la batería.
-- **Catálogos online**: MotionBGS, Wallhaven, Bing Daily y DenverCoder1.
 - **Auto-tema dinámico**: extrae la paleta del fondo y ajusta acentos en COSMIC, KDE Plasma y GNOME.
 - **Multi-monitor**: fondo, escala (Fit/Fill/Stretch) y disposición independientes por pantalla, con hotplug.
 - **HUD Quick Switcher**: selector flotante con tres estilos (Honeycomb, Cinematic, Classic), invocable con un atajo global.
@@ -106,7 +108,7 @@ Requisitos: Rust estable, `pkg-config`, `libxkbcommon`, cabeceras de Wayland/X11
 
 ```bash
 git clone https://github.com/Galaxy3p1c/Flex-Live-wallpapers.git
-cd Tori
+cd Flex-Live-wallpapers
 cargo build --release
 install -m 755 target/release/tori ~/.local/bin/tori
 ```
@@ -140,15 +142,14 @@ Hay recetas en `packaging/`:
 
 ---
 
-## 🔄 Migración desde Flux o Aura
+## 📁 Añadir tus fondos
 
-Tori Wallpaper se llamaba antes **Flux**, y nació como fork de [Aura](https://github.com/antwny/aura). En el primer arranque importa automáticamente:
+Tori solo usa los archivos que tú le das:
 
-- `~/.config/flux` (o `~/.config/aura`) → `~/.config/tori`
-- `~/.cache/flux` (o `~/.cache/aura`) → `~/.cache/tori`
-- Elimina el autostart antiguo y regenera el de Tori con la ruta correcta.
-
-La configuración se copia (la original queda intacta) y solo si `~/.config/tori` aún no existe; la caché se mueve para no duplicar miniaturas. El comando pasa de `flux` a `tori`: actualiza los atajos de teclado que usaran `flux switcher` o `flux next`.
+- **Añadir vídeo**: elige uno o varios archivos (`mp4`, `webm`, `mkv`, `mov`, `avi`, `jpg`, `png`, `webp`).
+- **Añadir carpeta**: Tori vigila la carpeta y muestra todo lo que contenga.
+- **Carpeta propia**: copia tus fondos a `~/.config/tori/wallpapers` o a `~/Imágenes/Wallpapers` / `~/Vídeos/Wallpapers`; se detectan solos.
+- **Desde la terminal**: `tori apply ~/Vídeos/mi-fondo.mp4`.
 
 ---
 
@@ -185,6 +186,14 @@ Configura los atajos en los ajustes de tu escritorio (KDE → Atajos, GNOME → 
 - **Juegos a pantalla completa**: libera el 100 % de GPU y CPU.
 - **Ahorro de batería**: detiene el vídeo al desconectar el cargador.
 - **Audio**: control de volumen y silencio instantáneo.
+
+---
+
+## 🖼️ Capturas
+
+| Ajustes | Acerca de |
+|:---:|:---:|
+| <img src="docs/screenshots/settings.png" width="420" /> | <img src="docs/screenshots/about.png" width="420" /> |
 
 ---
 
@@ -225,10 +234,8 @@ El HUD usa layer-shell cuando está disponible y, si no, una ventana fullscreen 
 
 ---
 
-## Agradecimientos y licencia
+## Licencia
 
-Tori es software libre bajo **GNU General Public License v3.0** (GPL-3.0). Consulta [LICENSE](LICENSE).
+Tori Wallpaper es software libre bajo **GNU General Public License v3.0** (GPL-3.0). Consulta [LICENSE](LICENSE).
 
-- Fork de **Aura** por [@antwny](https://github.com/antwny), con la interfaz original construida sobre [libcosmic](https://github.com/pop-os/libcosmic).
-- Motor de vídeo: [mpvpaper](https://github.com/GhostNaN/mpvpaper) y [mpv](https://mpv.io/).
-- Inspiraciones: [Papyrus](https://github.com/PSGtatitos/papyrus) y [skwd-wall](https://github.com/liixini/skwd-wall).
+Construido con [libcosmic](https://github.com/pop-os/libcosmic), [mpvpaper](https://github.com/GhostNaN/mpvpaper) y [mpv](https://mpv.io/). Parte del código deriva de Aura (© antwny), también GPL-3.0.

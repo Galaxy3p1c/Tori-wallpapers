@@ -1,7 +1,7 @@
 Source: tori
 Section: utils
 Priority: optional
-Maintainer: Tori contributors <galaxy3p1c@users.noreply.github.com>
+Maintainer: Galaxy3p1c <galaxy3p1c@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13),
                cargo,
                rustc,
@@ -40,4 +40,4 @@ Description: live wallpaper manager for every Linux desktop
  (GNOME, Xfce, Cinnamon, MATE, LXQt, swaybg).
  .
  It also synchronises accent colours and dark/light mode on COSMIC, KDE
- Plasma and GNOME, and migrates existing Aura configurations automatically.
+ Plasma and GNOME. Wallpapers come only from the user's own files.

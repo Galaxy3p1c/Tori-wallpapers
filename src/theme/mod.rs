@@ -55,3 +55,22 @@ pub fn apply_system_mode(is_dark: bool) {
         desktop_theme::apply_mode(env.family, is_dark);
     }
 }
+
+/// Tori's own look: black `#0B0A0F` base with purple `#8B5CF6` accent.
+///
+/// Used everywhere except COSMIC, where the app follows the system theme so
+/// wallpaper-driven auto-theming stays visible in Tori itself.
+pub fn brand_theme() -> cosmic::Theme {
+    use cosmic::cosmic_theme::palette::{Srgb, Srgba};
+    use cosmic::cosmic_theme::ThemeBuilder;
+
+    let c = |k: cosmic::iced::Color| Srgba::new(k.r, k.g, k.b, k.a);
+    let accent = colors::TORI_PRIMARY;
+    let theme = ThemeBuilder::dark()
+        .accent(Srgb::new(accent.r, accent.g, accent.b))
+        .bg_color(c(colors::TORI_BACKGROUND))
+        .primary_container_bg(c(colors::TORI_SURFACE))
+        .neutral_tint(Srgb::new(accent.r, accent.g, accent.b))
+        .build();
+    cosmic::Theme::custom(std::sync::Arc::new(theme))
+}

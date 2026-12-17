@@ -5,7 +5,6 @@
 //! Wayland layer-shell compositors, X11 and GNOME-like desktops.
 
 pub mod env;
-pub mod migrate;
 pub mod static_wallpaper;
 pub mod theme;
 pub mod x11;

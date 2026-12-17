@@ -16,7 +16,8 @@
       Tori adapts its wallpaper engine and system theming to the desktop it is running on.
     </p>
     <ul>
-      <li>60fps Native Performance: Built from the ground up using libcosmic and wgpu for silky-smooth rendering.</li>
+      <li>Your files, your library: add your own videos, images or whole folders. Nothing is downloaded behind your back.</li>
+      <li>60fps Native Performance: built with Rust, libcosmic and wgpu for smooth rendering.</li>
       <li>Hardware-Accelerated GPU Decoding: High-efficiency video playback keeping CPU overhead and battery drain near zero.</li>
       <li>Multi-Desktop Auto-Theming: Synchronises accent colours and dark/light mode on COSMIC, KDE Plasma and GNOME.</li>
       <li>Distro Agnostic: Works on Arch, Fedora, Debian/Ubuntu, openSUSE, Void, Alpine and any other distribution.</li>
@@ -27,24 +28,16 @@
   <launchable type="desktop-id">io.github.tori.Tori.desktop</launchable>
   <screenshots>
     <screenshot type="default">
-      <caption>Main library browsing live and static wallpapers</caption>
-      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/v2.0.0/docs/screenshots/library_view.png</image>
+      <caption>Your own library of live and static wallpapers</caption>
+      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/docs/screenshots/library.png</image>
     </screenshot>
     <screenshot>
-      <caption>Wallhaven 4K online catalog and search filters</caption>
-      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/v2.0.0/docs/screenshots/wallhaven_catalog.png</image>
+      <caption>About Tori Wallpaper</caption>
+      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/docs/screenshots/about.png</image>
     </screenshot>
     <screenshot>
-      <caption>Bing UHD daily wallpapers in light mode</caption>
-      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/v2.0.0/docs/screenshots/bing_catalog.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Desktop auto-theming accent synchronization with active wallpaper</caption>
-      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/v2.0.0/docs/screenshots/auto_theming.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>System settings with bilingual interface and Wayland controls</caption>
-      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/v2.0.0/docs/screenshots/settings_view.png</image>
+      <caption>Settings: performance, smart pause and auto-theming</caption>
+      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/docs/screenshots/settings.png</image>
     </screenshot>
   </screenshots>
   <provides>
@@ -55,249 +48,22 @@
     <category>Settings</category>
     <category>DesktopSettings</category>
   </categories>
-  <developer id="io.github.tori">
-    <name>Tori contributors</name>
+  <developer id="io.github.galaxy3p1c">
+    <name>Galaxy3p1c</name>
   </developer>
   <url type="homepage">https://github.com/Galaxy3p1c/Flex-Live-wallpapers</url>
   <url type="bugtracker">https://github.com/Galaxy3p1c/Flex-Live-wallpapers/issues</url>
   <content_rating type="oars-1.1" />
   <releases>
-    <release version="2.0.0" date="2026-10-21">
+    <release version="2.0.0" date="2026-12-17">
       <description>
-        <p>Tori 2.0.0 is a fork of Aura focused on running everywhere:</p>
+        <p>First release of Tori Wallpaper.</p>
         <ul>
-          <li>Automatic session detection for COSMIC, KDE Plasma, GNOME, Hyprland, Sway, River, Wayfire, Labwc, Niri and X11.</li>
-          <li>Runtime detection of the zwlr_layer_shell_v1 protocol instead of hardcoding COSMIC.</li>
-          <li>X11 live wallpapers through xwinwrap + mpv.</li>
-          <li>Native static wallpaper setters for KDE, GNOME, XFCE, Cinnamon, MATE, LXQt, swaybg and X11 (xwallpaper/feh).</li>
-          <li>Static frame fallback for videos on desktops without layer-shell.</li>
-          <li>Accent and dark/light theming for KDE Plasma and GNOME, in addition to COSMIC.</li>
-          <li>Automatic migration from ~/.config/aura.</li>
-          <li>Updated installer and packaging for the main Linux distributions.</li>
+          <li>Live and static wallpapers from your own videos, images and folders.</li>
+          <li>Runs on COSMIC, KDE Plasma, GNOME, Hyprland, Sway, other layer-shell compositors and X11.</li>
+          <li>Per-display wallpapers, smart pause at 0% GPU and automatic accent theming.</li>
+          <li>Quick switcher (tori switcher) and command-line control.</li>
         </ul>
-      </description>
-    </release>
-    <release version="1.6.1" date="2026-10-08">
-      <description>
-        <p>Tori 1.6.1 brings interactive hover pop-out animations to Honeycomb and Classic HUDs, RAM memory trimming, library UI consistency, and performance optimizations:</p>
-        <ul>
-          <li>Enhanced Honeycomb HUD Hover: Expanded pop-out scaling with padded hit-testing to eliminate edge flicker during interaction.</li>
-          <li>Classic HUD Animations: Smooth 60 FPS lerp hover scaling per card slot, reactive accent borders, and stable slide momentum.</li>
-          <li>Active Memory Trimming: Automatic glibc heap release via malloc_trim and LRU handle cache purging on window/HUD dismissal for minimal idle RAM footprint.</li>
-          <li>Library UI Consistency: Unified pagination Load More button matching the Explore tab with suggested accent styling and downward arrow icon.</li>
-          <li>Settings Clean-up: Removed background persistence informational card for a cleaner interface.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.6.0" date="2026-10-04">
-      <description>
-        <p>Tori 1.6.0 introduces the Honeycomb Hexagonal HUD, reactive ambient halo glow, multi-monitor pointer-focused overlay spawning, GPU geometric clipping, and LRU texture caching:</p>
-        <ul>
-          <li>Honeycomb Hexagonal HUD: A stunning, floating honeycomb matrix overlay with regular hexagonal geometry (180x155px) and 15px constant spacing with zero overlap.</li>
-          <li>Edge Panning &amp; Fluid Navigation: Pan seamlessly across your entire library using mouse scroll, touchpad, or natural cursor proximity to screen edges.</li>
-          <li>Reactive Ambient Halo Glow: Atmospheric layered light diffusion behind the selected wallpaper in both Honeycomb and Cinematic HUD styles.</li>
-          <li>Pointer-Focused Multi-Monitor Spawn: The HUD dynamically detects the cursor position across multi-monitor setups and opens directly on the active display.</li>
-          <li>GPU Geometric Clipping &amp; LRU In-Memory Texture Cache: Direct 60° regular polygon path clipping on GPU with in-memory handle caching for instant 60+ FPS navigation.</li>
-          <li>Seamless Config Migration: Honeycomb is set as the active default HUD style on update, while strictly preserving all playlists, intervals, scaling, and custom user configurations.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.5.0" date="2026-09-29">
-      <description>
-        <p>Tori 1.5.0 introduces the Cinematic HUD Carousel, zero-flicker transitions between video and static wallpapers, async performance optimizations, and bundled mpvpaper:</p>
-        <ul>
-          <li>Cinematic HUD Carousel: Immersive fullscreen overlay featuring 3D-perspective focal card scaling, dynamic COSMIC accent border, backdrop blur scrim, and centered layout.</li>
-          <li>Switcher Style Selector: Choose between the Classic floating dock HUD and the new Cinematic HUD in Settings, with Cinematic enabled by default for new installs while preserving existing user preferences.</li>
-          <li>Zero-Flicker Transitions: Unified mpv playback engine with continuous socket reuse eliminates the desktop background flicker when switching between video and static wallpapers.</li>
-          <li>60+ FPS Switcher Navigation: Non-blocking asynchronous thumbnail generation, pre-warming of adjacent cards, and fast PNG compression ensure silky-smooth scrolling across large libraries.</li>
-          <li>Bundled Precompiled mpvpaper: Includes a standalone 64-bit mpvpaper binary in the official distribution tarball and installer for seamless playback on any COSMIC Desktop distribution.</li>
-          <li>Layer-Shell Surface Clearance: Refined classic HUD top dock positioning to prevent overlap with the COSMIC top panel.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.4.1" date="2026-09-29">
-      <description>
-        <p>Tori 1.4.1 adds customizable auto-rotation durations and refines touchpad gestures in the Quick Switcher HUD:</p>
-        <ul>
-          <li>Arbitrary Custom Rotation Interval: Configure any custom wallpaper rotation duration in minutes (from 1 to 1440 minutes / 24 hours), persisted in configuration.</li>
-          <li>Touchpad Gesture Sensitivity: Added pixel threshold accumulation and cooldown throttling for two-finger touchpad scrolling in the Quick Switcher HUD, preventing accidental rapid wallpaper skipping.</li>
-          <li>Maintains bundled 64-bit mpvpaper portable engine for out-of-the-box playback on COSMIC Desktop across all Linux distributions.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.4.0" date="2026-09-25">
-      <description>
-        <p>Tori 1.4.0 introduces the Quick Switcher HUD overlay, new official Dual Pillar branding, and visual layer-shell teardown safeguards:</p>
-        <ul>
-          <li>Quick Switcher HUD: A lightweight, floating Wayland Layer-Shell heads-up display overlay for instant wallpaper cycling and preview without leaving open windows.</li>
-          <li>Global shortcut integration: Summon the switcher on any active workspace with 'tori switcher' (bindable to Super+Alt+W or custom shortcut).</li>
-          <li>4 Dock Screen Positions: Place the switcher at Top, Bottom, or vertical sidebars on Left and Right screen edges.</li>
-          <li>Fluid Navigation: Cycle smoothly with Arrow keys, WASD, or mouse scroll wheel, with active system accent border highlights.</li>
-          <li>1-Click Apply: Click any wallpaper card in the carousel to apply it immediately and auto-dismiss.</li>
-          <li>Click-Outside Dismissal: Clicking anywhere outside the switcher dismisses the overlay with zero desktop latency.</li>
-          <li>Eliminated transient window flash race condition during layer-shell surface teardown.</li>
-          <li>Dual-Pillar Kinetic A Branding: High-resolution official vector logo with dual pillar geometry and squircle frame across the app, desktop entries, web page, and icon themes.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.3.3" date="2026-09-22">
-      <description>
-        <p>Tori 1.3.3 introduces wallpaper favorites, sorting controls, COSMIC desktop icon integration, and decoupled background playback:</p>
-        <ul>
-          <li>Switched wallpaper rendering layer to 'background', ensuring COSMIC desktop icons and right-click menus remain accessible (PR #3).</li>
-          <li>Wallpaper favorites system with dynamic COSMIC accent-colored heart button and dedicated filter tab.</li>
-          <li>Dedicated favorites auto-rotation workflow with 1-click start/stop banner in Library and Settings source selector.</li>
-          <li>Sleek, compact bottom status bar with dedicated icon controls and localized tooltips, pinned to the window bottom.</li>
-          <li>Library sorting toggle by newest and oldest wallpapers, with responsive horizontal scrolling navigation.</li>
-          <li>Decoupled wallpaper engine execution via user-level systemd scopes, isolating playback from application cgroups on Fedora and systemd-based distributions.</li>
-          <li>Added POSIX session detachment and SIGHUP ignoring, preventing terminal closures from interrupting active wallpapers.</li>
-          <li>Window close no longer terminates the wallpaper engine, allowing continuous desktop playback after closing the Tori window.</li>
-          <li>Seamless IPC socket re-adoption to recognize and control existing wallpaper processes without interrupting playback.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.3.2" date="2026-09-18">
-      <description>
-        <p>Tori 1.3.2 broadens support across the entire COSMIC Desktop ecosystem and resolves in-app restart behavior:</p>
-        <ul>
-          <li>Dynamic distribution detection across Settings, About, and CLI — eliminating hardcoded distribution names.</li>
-          <li>Resolved in-app restart bug when updating Tori: detached spawn process with graceful D-Bus lifecycle handover prevents process exit race condition.</li>
-          <li>Universal COSMIC Desktop branding and documentation supporting CachyOS, Arch Linux, Pop!_OS, Fedora, and openSUSE.</li>
-          <li>Added multi-distribution command tabs in online documentation and refined installer checks.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.3.1" date="2026-09-17">
-      <description>
-        <p>Tori 1.3.1 brings multi-distribution COSMIC support, runtime engine health diagnostics, and extensive resilience fixes:</p>
-        <ul>
-          <li>Added automatic Linux distribution detection and tailored commands for CachyOS, Arch Linux, Pop!_OS, Fedora, and openSUSE.</li>
-          <li>Interactive installer with automatic sudo dependency installation and high-visibility end-of-screen alert boxes.</li>
-          <li>Real-time engine diagnostics and health verification in 'tori status' reporting genuine playback state and libmpv shared library linkage.</li>
-          <li>Startup verification in wallpaper application catching early dynamic linker errors with actionable user toasts.</li>
-          <li>Atomic configuration file saves to eliminate any potential config corruption on sudden shutdown.</li>
-          <li>Enhanced process management with zombie elimination and stray IPC socket cleanup.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.3.0" date="2026-09-13">
-      <description>
-        <p>Tori 1.3.0 introduces online live wallpapers, download progress tracking, seamless MPV IPC engine, and native auto-pause:</p>
-        <ul>
-          <li>Integrated curated MotionBGS Live Wallpapers catalog in Explore with category filtering, search, and 4K/1080p resolution support.</li>
-          <li>Live download progress indicator with transfer metrics, cancel button, and resilient chunk streaming.</li>
-          <li>Real-time MPV IPC socket control enabling flicker-free wallpaper transitions, dynamic volume, and live mute.</li>
-          <li>Automatic hardware-accelerated auto-pause when windows obscure the desktop (0% GPU/CPU consumption) with Settings toggle.</li>
-          <li>Fixed CLI toggle-pause signal handling to properly resume paused wallpapers via IPC and process state verification.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.2.2" date="2026-09-13">
-      <description>
-        <p>Tori 1.2.2 fixes notification stacking and automates mpvpaper bundling in releases:</p>
-        <ul>
-          <li>Eliminated toast notification stacking when rapidly applying wallpapers in the Library.</li>
-          <li>Implemented immediate single toast replacement with short 5-second duration.</li>
-          <li>Skipped redundant re-application and toast spam if wallpaper is already active on that monitor.</li>
-          <li>Automated Wayland mpvpaper engine compilation directly within GitHub Actions CI packaging.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.2.1" date="2026-09-12">
-      <description>
-        <p>Tori 1.2.1 brings native 4K wallpaper quality, improved update notifications, and streamlined download flow:</p>
-        <ul>
-          <li>Unconstrained native 4K/UHD wallpaper rendering with high-quality spline36 and Mitchell scaling filters in mpvpaper.</li>
-          <li>High-definition Lanczos3 thumbnail generation preserving PNG and 95% JPEG quality with automatic legacy thumbnail promotion.</li>
-          <li>Reliable update notification banners when restoring Tori from the tray, dock, or D-Bus after booting in hidden mode.</li>
-          <li>Periodic background update checks and streamlined Explore download and application workflow without duplicate toasts.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.2.0" date="2026-09-11">
-      <description>
-        <p>Tori 1.2.0 introduces COSMIC v2 desktop accent synchronization and DenverCoder1 Minimalistic wallpapers:</p>
-        <ul>
-          <li>Full COSMIC Theme v2 dynamic accent color synchronization adapting system accent, button highlights (WCAG contrast), and dark/light modes to active wallpapers.</li>
-          <li>Atomic file writes triggering instant (~40ms) system-wide theme regeneration across GTK3, GTK4, Qt, and COSMIC apps.</li>
-          <li>Added DenverCoder1 Minimalistic Flat Art wallpaper collection in Explore tab with multi-category filters (Landscape, City, Nature, Anime, etc.).</li>
-          <li>High-performance parallel CDN thumbnail loading and Git LFS resilient image downloads.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.1.4" date="2026-09-11">
-      <description>
-        <p>Tori 1.1.4 stability, performance, and usability update:</p>
-        <ul>
-          <li>Fixed 0.5s playback freeze by binding mpvpaper to Wayland bottom layer, preventing cosmic-bg occlusion during dynamic theme updates.</li>
-          <li>Excluded generic Downloads and root video/pictures folders from default library scanning, preventing startup freezing.</li>
-          <li>Added solid black background for letterboxed videos, eliminating desktop wallpaper bleed-through on ultrawide monitors.</li>
-          <li>Optimized Library header button text to concise labels (Open folder / Abrir carpeta).</li>
-          <li>Fixed i18n translation for the auto-rotation toggle and status notifications.</li>
-          <li>Fixed Displays tab localization for active target button, scaling modes, and status toasts in English.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.1.3" date="2026-09-10">
-      <description>
-        <p>Tori 1.1.3 UI refinements and visual polish:</p>
-        <ul>
-          <li>Simplified About action buttons with concise labels (Github, YouTube) and uniform layout.</li>
-          <li>Removed license summary block for a cleaner, compact application details card.</li>
-          <li>Eliminated redundant icon box next to Software Updates heading.</li>
-          <li>Streamlined version status typography without emoji checkmark.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.1.2" date="2026-09-10">
-      <description>
-        <p>Tori 1.1.2 brings in-app updater and UI refinements:</p>
-        <ul>
-          <li>Integrated GUI Software Updates card in About view with instant update check, progress, and one-click atomic update and restart.</li>
-          <li>Startup background update check with non-intrusive floating action toast notification.</li>
-          <li>White monochrome symbolic icons across all external action buttons (GitHub, YouTube, Donate) conforming to COSMIC Human Interface Guidelines.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.1.1" date="2026-09-10">
-      <description>
-        <p>Tori 1.1.1 maintenance and usability update:</p>
-        <ul>
-          <li>Bing wallpapers now retain human-readable titles when downloaded into Library and File Manager instead of cryptic hashes.</li>
-          <li>Automatic migration of legacy Bing wallpaper filenames to clean readable titles.</li>
-          <li>Instant thumbnail pre-linking on download eliminating frame-extraction delay.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.1.0" date="2026-09-10">
-      <description>
-        <p>Tori 1.1.0 brings a major feature and usability update:</p>
-        <ul>
-          <li>Multi-monitor support with per-output target selection and independent wallpaper playback.</li>
-          <li>Audio volume slider (0-100%) and instant mute toggle with level memory.</li>
-          <li>Floating non-intrusive Toaster notifications overlay with zero layout shift.</li>
-          <li>User-accessible wallpapers directory (saved to ~/Pictures/Wallpapers/Tori) and direct File Manager shortcuts.</li>
-          <li>Hardware decoding backend selector (auto-safe, vaapi, nvdec).</li>
-          <li>Automated playlist wallpaper rotation with custom interval and random/sequential modes.</li>
-          <li>Laptop battery saver via UPower D-Bus and non-blocking Feral GameMode pausing.</li>
-          <li>In-app update checking and update CLI command.</li>
-          <li>Enhanced Flatpak sandbox permissions for audio, system bus, and COSMIC theming.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.0.0" date="2026-09-05">
-      <description>
-        <p>First official production release on Flathub and COSMIC Store. Features animated live wallpaper playback at 60 FPS, online 4K catalogs (Bing UHD and Wallhaven), COSMIC auto-theming, smart library filters, and Wayland power optimizations.</p>
-      </description>
-    </release>
-    <release version="0.2.0" date="2026-09-04">
-      <description>
-        <p>Tori 0.2.0 introduces online 4K wallpaper catalogs (Bing UHD and Wallhaven), smart library filters (Live, Static, Downloaded), deletion management from UI, CPU optimizations for static images, native Wayland auto-pause, and standard CLI flags.</p>
-      </description>
-    </release>
-    <release version="0.1.0" date="2026-09-04">
-      <description>
-        <p>Initial release of Tori live wallpaper manager for Linux desktops.</p>
       </description>
     </release>
   </releases>

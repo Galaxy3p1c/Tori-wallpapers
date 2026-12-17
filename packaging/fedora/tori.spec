@@ -74,7 +74,6 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &> /dev/null || :
 %{_datadir}/metainfo/io.github.tori.Tori.metainfo.xml
 
 %changelog
-* Wed Oct 21 2026 Tori contributors <galaxy3p1c@users.noreply.github.com> - 2.0.0-1
-- Fork of Aura with multi-desktop support (COSMIC, KDE, GNOME, wlroots, X11)
-- Runtime layer-shell detection, xwinwrap backend and static fallbacks
-- KDE/GNOME theming and automatic migration from ~/.config/aura
+* Thu Dec 17 2026 Galaxy3p1c <galaxy3p1c@users.noreply.github.com> - 2.0.0-1
+- First release of Tori Wallpaper
+- Live and static wallpapers from the user's own files on any Linux desktop

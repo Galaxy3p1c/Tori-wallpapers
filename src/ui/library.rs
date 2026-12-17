@@ -26,7 +26,7 @@ impl ToriApp {
             .push(sort_btn);
 
         // Quick category filter counts (precalculated in O(1))
-        let (count_all, count_live, count_static, count_downloaded, count_favorites) = self.category_counts;
+        let (count_all, count_live, count_static, count_favorites) = self.category_counts;
 
         let all_btn = if self.library_filter == LibraryFilter::All {
             widget::button::suggested(format!("{} ({})", self.language.library_filter_all(), count_all))
@@ -52,13 +52,6 @@ impl ToriApp {
         .leading_icon(widget::icon::from_name("image-x-generic-symbolic"))
         .on_press(Message::SelectLibraryFilter(LibraryFilter::Static));
 
-        let downloaded_btn = if self.library_filter == LibraryFilter::Downloaded {
-            widget::button::suggested(format!("{} ({})", self.language.library_filter_downloaded(), count_downloaded))
-        } else {
-            widget::button::standard(format!("{} ({})", self.language.library_filter_downloaded(), count_downloaded))
-        }
-        .leading_icon(widget::icon::from_name("folder-download-symbolic"))
-        .on_press(Message::SelectLibraryFilter(LibraryFilter::Downloaded));
 
         let favorites_btn = if self.library_filter == LibraryFilter::Favorites {
             widget::button::suggested(format!("{} ({})", self.language.library_filter_favorites(), count_favorites))
@@ -78,7 +71,6 @@ impl ToriApp {
             .push(all_btn)
             .push(live_btn)
             .push(static_btn)
-            .push(downloaded_btn)
             .push(favorites_btn)
             .push(open_folder_btn);
 
@@ -219,7 +211,6 @@ impl ToriApp {
                 LibraryFilter::All => true,
                 LibraryFilter::Live => v.is_video,
                 LibraryFilter::Static => !v.is_video,
-                LibraryFilter::Downloaded => v.is_downloaded,
                 LibraryFilter::Favorites => self.favorites_set.contains(v.path.to_string_lossy().as_ref()),
             };
 
@@ -369,13 +360,8 @@ impl ToriApp {
                         .push(apply_btn)
                         .push(fav_btn);
 
-                    // Safe delete vs remove: distinguish online download vs user file
-                    if video.is_downloaded {
-                        action_row = action_row.push(
-                            widget::button::icon(widget::icon::from_name("user-trash-symbolic"))
-                                .on_press(Message::RemoveWallpaperFromLibrary(video.path.clone()))
-                        );
-                    } else if custom_videos.contains(&path_str) {
+                    // Files the user added one by one can be removed from the library.
+                    if custom_videos.contains(&path_str) {
                         action_row = action_row.push(
                             widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
                                 .on_press(Message::RemoveWallpaperFromLibrary(video.path.clone()))

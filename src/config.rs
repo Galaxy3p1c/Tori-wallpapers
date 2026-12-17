@@ -192,7 +192,7 @@ pub fn default_library_dirs() -> Vec<String> {
         }
     }
 
-    // If only online_dir was added, provide standard pictures/wallpapers path
+    // If only the local wallpapers dir was added, also provide the standard Pictures/Wallpapers path
     if dirs.len() <= 1 {
         dirs.push(format!("{}/Pictures/Wallpapers", home));
     }

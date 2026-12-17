@@ -28,7 +28,6 @@ pub enum LibraryFilter {
     All,
     Live,
     Static,
-    Downloaded,
     Favorites,
 }
 
@@ -94,8 +93,6 @@ pub enum Message {
     FilesDropped(Vec<PathBuf>),
     DismissStatus,
     OpenGitHub,
-    OpenYouTube,
-    OpenPayPal,
     TrayAction(crate::tray::TrayAction),
     ShowMainWindow,
     WindowCloseRequested(cosmic::iced::window::Id),
@@ -226,7 +223,7 @@ pub struct ToriApp {
     pub(crate) library_sort: LibrarySort,
     pub(crate) library_limit: usize,
     pub(crate) favorites_set: std::collections::HashSet<String>,
-    pub(crate) category_counts: (usize, usize, usize, usize, usize),
+    pub(crate) category_counts: (usize, usize, usize, usize),
     pub(crate) switcher_is_layer_shell: bool,
     pub(crate) switcher_window_id: Option<cosmic::iced::window::Id>,
     pub(crate) closing_switcher_window_id: Option<cosmic::iced::window::Id>,
@@ -388,7 +385,6 @@ impl ToriApp {
         let mut count_all = 0;
         let mut count_live = 0;
         let mut count_static = 0;
-        let mut count_downloaded = 0;
         let mut count_favorites = 0;
 
         for v in &self.videos {
@@ -398,15 +394,12 @@ impl ToriApp {
             } else {
                 count_static += 1;
             }
-            if v.is_downloaded {
-                count_downloaded += 1;
-            }
             if self.favorites_set.contains(v.path.to_string_lossy().as_ref()) {
                 count_favorites += 1;
             }
         }
 
-        self.category_counts = (count_all, count_live, count_static, count_downloaded, count_favorites);
+        self.category_counts = (count_all, count_live, count_static, count_favorites);
     }
 
     pub(crate) fn sort_videos(&mut self) {
@@ -639,7 +632,7 @@ impl cosmic::Application for ToriApp {
             library_sort,
             library_limit: 48,
             favorites_set,
-            category_counts: (0, 0, 0, 0, 0),
+            category_counts: (0, 0, 0, 0),
             switcher_is_layer_shell: false,
             switcher_window_id: None,
             closing_switcher_window_id: None,
@@ -1987,14 +1980,6 @@ impl cosmic::Application for ToriApp {
 
             Message::OpenGitHub => {
                 let _ = open::that_detached("https://github.com/Galaxy3p1c/Flex-Live-wallpapers");
-            }
-
-            Message::OpenYouTube => {
-                let _ = open::that_detached("https://www.youtube.com/@antwny");
-            }
-
-            Message::OpenPayPal => {
-                let _ = open::that_detached("https://www.paypal.com/donate/?business=antwnyab@gmail.com&no_recurring=0&currency_code=USD");
             }
 
             Message::RestartApp => {
