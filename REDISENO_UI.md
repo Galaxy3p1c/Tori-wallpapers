@@ -49,11 +49,35 @@ Los tests: `cargo test` (deben pasar todos antes de hacer commit).
 | 4 | Tarjetas: miniatura grande redondeada, insignia Vídeo/Imagen, favorito, estado activo en morado | hecho |
 | 5 | Barra inferior «reproduciendo»: tarjeta con miniatura, título y controles centrados | hecho |
 | 6 | Estado vacío atractivo (sin fondos) | hecho |
-| 7 | Capturas nuevas en `docs/screenshots/` y README | pendiente |
+| 7 | Capturas nuevas en `docs/screenshots/` y README | hecho |
+| 8 | Ajustes agrupados en tarjetas | hecho |
 
 ## Registro de cambios
 
 _(lo más reciente arriba)_
+
+- **Pasos 7 y 8 — Ajustes en tarjetas y capturas finales.**
+  - `src/ui/settings.rs`: cada sección va dentro de `style::panel()` (los
+    `col.push(widget::container(<sección>)…)`), títulos de sección con
+    `title4` y margen derecho para la barra de desplazamiento.
+  - Capturas actualizadas en `docs/screenshots/` (library, settings, about),
+    que usan el README, la web (`docs/index.html`) y la metainfo; nueva
+    `docs/assets/img/og-image.png/.jpg`. Copia en
+    `docs/rediseno/paso7-ajustes.png`.
+
+### Ideas pendientes (siguiente sesión)
+
+- **Pantallas** (`src/ui/monitors.rs`): aplicar `style::card()` a cada
+  monitor y usar la miniatura del fondo de esa pantalla.
+- **Acerca de** (`src/ui/about.rs`): meter la ficha (desarrollador,
+  licencia) en `style::panel()`.
+- **Barra lateral**: libcosmic dibuja el `nav_bar`; se podría añadir el
+  logo arriba o un pie con la versión.
+- **Selector rápido** (`src/ui/switcher.rs`, `tori switcher`): revisar que
+  sus colores encajen con la marca.
+- Traducir `backend_name()` de `src/desktop/env.rs` (sale en inglés en la
+  barra inferior: «static wallpapers», «xwinwrap + mpv»…).
+- El título de Ajustes dice «Ajustes del Sistema»; quizá solo «Ajustes».
 
 - **Pasos 2, 5 y 6 — Cabecera, barra de reproducción y estado vacío.**
   - **Cabecera** (`header_start` / `header_end` en `src/app.rs`): logo SVG de

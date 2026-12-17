@@ -15,7 +15,7 @@ impl ToriApp {
         let lang_section = widget::column::with_capacity(3)
             .spacing(12)
             .padding(16)
-            .push(widget::text::title3(self.language.settings_lang_title()))
+            .push(widget::text::title4(self.language.settings_lang_title()))
             .push(widget::text::caption(self.language.settings_lang_desc()))
             .push(
                 widget::row::with_capacity(2)
@@ -38,13 +38,13 @@ impl ToriApp {
                     )
             );
 
-        col = col.push(widget::container(lang_section).width(Length::Fill));
+        col = col.push(widget::container(lang_section).width(Length::Fill).padding(4).class(super::style::panel()));
 
         // 2. General integrations
         let general_section = widget::column::with_capacity(7)
             .spacing(14)
             .padding(16)
-            .push(widget::text::title3(self.language.settings_integration_title()))
+            .push(widget::text::title4(self.language.settings_integration_title()))
             .push(
                 widget::row::with_capacity(2)
                     .spacing(20)
@@ -155,13 +155,13 @@ impl ToriApp {
                     }))
             );
 
-        col = col.push(widget::container(general_section).width(Length::Fill));
+        col = col.push(widget::container(general_section).width(Length::Fill).padding(4).class(super::style::panel()));
 
         // 3. Playlist Auto-Rotation section
         let mut rotation_section = widget::column::with_capacity(5)
             .spacing(14)
             .padding(16)
-            .push(widget::text::title3(self.language.settings_rotation_title()))
+            .push(widget::text::title4(self.language.settings_rotation_title()))
             .push(widget::text::caption(self.language.settings_rotation_desc()))
             .push(
                 widget::row::with_capacity(2)
@@ -280,14 +280,14 @@ impl ToriApp {
                 .push(order_row);
         }
 
-        col = col.push(widget::container(rotation_section).width(Length::Fill));
+        col = col.push(widget::container(rotation_section).width(Length::Fill).padding(4).class(super::style::panel()));
 
         // 4. Quick Switcher HUD section
         let count_favs = self.config.favorites.len();
         let switcher_section = widget::column::with_capacity(6)
             .spacing(14)
             .padding(16)
-            .push(widget::text::title3(self.language.settings_switcher_title()))
+            .push(widget::text::title4(self.language.settings_switcher_title()))
             .push(widget::text::caption(self.language.settings_switcher_desc()))
             .push(
                 widget::row::with_capacity(3)
@@ -441,13 +441,13 @@ impl ToriApp {
                     )
             );
 
-        col = col.push(widget::container(switcher_section).width(Length::Fill));
+        col = col.push(widget::container(switcher_section).width(Length::Fill).padding(4).class(super::style::panel()));
 
         // 5. Hardware Acceleration (GPU) section
         let hwdec_section = widget::column::with_capacity(6)
             .spacing(12)
             .padding(16)
-            .push(widget::text::title3(self.language.settings_hwdec_title()))
+            .push(widget::text::title4(self.language.settings_hwdec_title()))
             .push(widget::text::caption(self.language.settings_hwdec_desc()))
             .push(
                 widget::row::with_capacity(4)
@@ -486,7 +486,7 @@ impl ToriApp {
                         .on_press(Message::SelectHwdec("no".into()))
                     )
             )
-            .push(widget::text::title3(self.language.settings_gpu_card_title()))
+            .push(widget::text::title4(self.language.settings_gpu_card_title()))
             .push(widget::text::caption(self.language.settings_gpu_card_desc()))
             .push(
                 widget::row::with_capacity(3)
@@ -518,7 +518,7 @@ impl ToriApp {
                     )
             );
 
-        col = col.push(widget::container(hwdec_section).width(Length::Fill));
+        col = col.push(widget::container(hwdec_section).width(Length::Fill).padding(4).class(super::style::panel()));
 
         // 5. Monitored folders section
         let mut folders_box = widget::column::with_capacity(self.config.dirs.len() + 2)
@@ -550,7 +550,7 @@ impl ToriApp {
             folders_box = folders_box.push(dir_row);
         }
 
-        col = col.push(widget::container(folders_box).width(Length::Fill));
+        col = col.push(widget::container(folders_box).width(Length::Fill).padding(4).class(super::style::panel()));
 
         // 6. System compatibility / detected backend
         let desktop = crate::desktop::DesktopEnv::get();
@@ -571,12 +571,12 @@ impl ToriApp {
         let compat_section = widget::column::with_capacity(4)
             .spacing(8)
             .padding(16)
-            .push(widget::text::title3(compat_title))
+            .push(widget::text::title4(compat_title))
             .push(widget::text::body(desktop.summary()))
             .push(widget::text::caption(format!("{}: {}", backend_label, desktop.backend_name())))
             .push(widget::text::caption(if desktop.supports_live() { live_yes } else { live_no }));
-        col = col.push(widget::container(compat_section).width(Length::Fill));
+        col = col.push(widget::container(compat_section).width(Length::Fill).padding(4).class(super::style::panel()));
 
-        Element::from(widget::scrollable(col).height(Length::Fill))
+        Element::from(widget::scrollable(widget::container(col).padding([0, 14, 18, 0])).height(Length::Fill))
     }
 }
