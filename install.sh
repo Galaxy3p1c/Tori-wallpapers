@@ -93,7 +93,7 @@ if [ -z "$TARGET_VERSION" ]; then
     fi
     # Validación final: si sigue siendo una URL, está vacío o es 'latest', usar default
     if [ -z "$LATEST_TAG" ] || [[ "$LATEST_TAG" == http* ]] || [ "$LATEST_TAG" = "latest" ]; then
-        LATEST_TAG="v2.0.0"
+        LATEST_TAG="v2.1.0"
     fi
     VERSION="${LATEST_TAG#v}"
 else

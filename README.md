@@ -93,11 +93,11 @@ curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/mai
 
 ### Paquete precompilado
 
-Descarga `tori-v2.0.0-x86_64-linux.tar.gz` desde [GitHub Releases](https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases):
+Descarga `tori-v2.1.0-x86_64-linux.tar.gz` desde [GitHub Releases](https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases):
 
 ```bash
-tar -xzf tori-v2.0.0-x86_64-linux.tar.gz
-cd tori-v2.0.0-x86_64-linux
+tar -xzf tori-v2.1.0-x86_64-linux.tar.gz
+cd tori-v2.1.0-x86_64-linux
 ./install.sh          # usuario (~/.local)
 ./install.sh --system # sistema (/usr/local)
 ```
