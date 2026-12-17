@@ -1,28 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
-        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://galaxy3p1c.github.io/Flux/</loc>
-    <lastmod>2026-10-21</lastmod>
-    <changefreq>weekly</changefreq>
+    <loc>https://galaxy3p1c.github.io/Flex-Live-wallpapers/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://galaxy3p1c.github.io/Flux/assets/img/og-image.png</image:loc>
-      <image:title>Flux — Next-Gen Animated Wallpaper Engine for Every Linux Desktop</image:title>
-      <image:caption>Flux Linux animated live wallpaper engine interface with dynamic auto-theming</image:caption>
+      <image:loc>https://galaxy3p1c.github.io/Flex-Live-wallpapers/screenshots/library.png</image:loc>
+      <image:title>Tori Wallpaper — biblioteca de fondos animados</image:title>
     </image:image>
-    <video:video>
-      <video:thumbnail_loc>https://galaxy3p1c.github.io/Flux/assets/video/flux-poster.webp</video:thumbnail_loc>
-      <video:title>Flux Live Wallpaper Engine Desktop Demo</video:title>
-      <video:description>Demonstration of Flux animated wallpaper playback, frosted acrylic styling, and dynamic auto-theming on Linux (KDE Plasma).</video:description>
-      <video:content_loc>https://galaxy3p1c.github.io/Flux/assets/video/flux-showcase.mp4</video:content_loc>
-    </video:video>
-    <video:video>
-      <video:thumbnail_loc>https://galaxy3p1c.github.io/Flux/assets/video/hud-poster.webp</video:thumbnail_loc>
-      <video:title>Flux Quick Switcher HUD Wayland Demo</video:title>
-      <video:description>Demonstration of Flux Quick Switcher floating heads-up display on Wayland layer-shell for instant wallpaper switching.</video:description>
-      <video:content_loc>https://galaxy3p1c.github.io/Flux/assets/video/hud-showcase.mp4</video:content_loc>
-    </video:video>
   </url>
 </urlset>

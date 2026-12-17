@@ -28,7 +28,6 @@ pub enum LibraryFilter {
     All,
     Live,
     Static,
-    Downloaded,
     Favorites,
 }
 
@@ -94,8 +93,6 @@ pub enum Message {
     FilesDropped(Vec<PathBuf>),
     DismissStatus,
     OpenGitHub,
-    OpenYouTube,
-    OpenPayPal,
     TrayAction(crate::tray::TrayAction),
     ShowMainWindow,
     WindowCloseRequested(cosmic::iced::window::Id),
@@ -183,13 +180,13 @@ fn handle_window_events(
 }
 
 #[derive(Debug, Clone, Default)]
-pub struct FluxFlags {
+pub struct ToriFlags {
     pub hidden: bool,
     pub action: Option<String>,
     pub args: Vec<String>,
 }
 
-impl cosmic::app::CosmicFlags for FluxFlags {
+impl cosmic::app::CosmicFlags for ToriFlags {
     type SubCommand = String;
     type Args = Vec<String>;
 
@@ -202,7 +199,7 @@ impl cosmic::app::CosmicFlags for FluxFlags {
     }
 }
 
-pub struct FluxApp {
+pub struct ToriApp {
     pub(crate) core: Core,
     pub(crate) nav: nav_bar::Model,
     pub(crate) active_page: Page,
@@ -226,7 +223,7 @@ pub struct FluxApp {
     pub(crate) library_sort: LibrarySort,
     pub(crate) library_limit: usize,
     pub(crate) favorites_set: std::collections::HashSet<String>,
-    pub(crate) category_counts: (usize, usize, usize, usize, usize),
+    pub(crate) category_counts: (usize, usize, usize, usize),
     pub(crate) switcher_is_layer_shell: bool,
     pub(crate) switcher_window_id: Option<cosmic::iced::window::Id>,
     pub(crate) closing_switcher_window_id: Option<cosmic::iced::window::Id>,
@@ -254,7 +251,7 @@ pub struct FluxApp {
     pub(crate) switcher_classic_slide: f32,
 }
 
-impl FluxApp {
+impl ToriApp {
     pub(crate) fn close_switcher_surface(
         &self,
         id: cosmic::iced::window::Id,
@@ -388,7 +385,6 @@ impl FluxApp {
         let mut count_all = 0;
         let mut count_live = 0;
         let mut count_static = 0;
-        let mut count_downloaded = 0;
         let mut count_favorites = 0;
 
         for v in &self.videos {
@@ -398,15 +394,12 @@ impl FluxApp {
             } else {
                 count_static += 1;
             }
-            if v.is_downloaded {
-                count_downloaded += 1;
-            }
             if self.favorites_set.contains(v.path.to_string_lossy().as_ref()) {
                 count_favorites += 1;
             }
         }
 
-        self.category_counts = (count_all, count_live, count_static, count_downloaded, count_favorites);
+        self.category_counts = (count_all, count_live, count_static, count_favorites);
     }
 
     pub(crate) fn sort_videos(&mut self) {
@@ -494,11 +487,11 @@ impl FluxApp {
     }
 }
 
-impl cosmic::Application for FluxApp {
+impl cosmic::Application for ToriApp {
     type Executor = cosmic::executor::Default;
-    type Flags = FluxFlags;
+    type Flags = ToriFlags;
     type Message = Message;
-    const APP_ID: &'static str = "io.github.flux.Flux";
+    const APP_ID: &'static str = "io.github.tori.Tori";
 
     fn core(&self) -> &Core {
         &self.core
@@ -639,7 +632,7 @@ impl cosmic::Application for FluxApp {
             library_sort,
             library_limit: 48,
             favorites_set,
-            category_counts: (0, 0, 0, 0, 0),
+            category_counts: (0, 0, 0, 0),
             switcher_is_layer_shell: false,
             switcher_window_id: None,
             closing_switcher_window_id: None,
@@ -756,23 +749,40 @@ impl cosmic::Application for FluxApp {
     }
 
     fn header_start(&self) -> Vec<Element<'_, Self::Message>> {
+        let logo = widget::icon::from_svg_bytes(
+            include_bytes!("../resources/icons/hicolor/scalable/apps/io.github.tori.Tori.svg").as_slice(),
+        )
+        .icon()
+        .size(26);
+        let count = self.language.header_wallpapers_count(self.videos.len());
+        let count = count.trim_matches(|c| c == '(' || c == ')').to_string();
         vec![
-            Element::from(widget::text::title3("Flux")),
-            Element::from(widget::text::body(self.language.header_wallpapers_count(self.videos.len()))),
+            Element::from(
+                widget::row::with_capacity(3)
+                    .spacing(10)
+                    .align_y(cosmic::iced::Alignment::Center)
+                    .push(logo)
+                    .push(widget::text::title4("Tori"))
+                    .push(
+                        widget::container(widget::text::caption_heading(count))
+                            .padding([2, 10])
+                            .class(crate::ui::style::badge_accent(true)),
+                    ),
+            ),
         ]
     }
 
     fn header_end(&self) -> Vec<Element<'_, Self::Message>> {
         vec![
             Element::from(
+                widget::button::standard(self.language.header_add_folder())
+                    .leading_icon(widget::icon::from_name("folder-new-symbolic"))
+                    .on_press(Message::PickFolder)
+            ),
+            Element::from(
                 widget::button::suggested(self.language.header_add_video())
                     .leading_icon(widget::icon::from_name("list-add-symbolic"))
                     .on_press(Message::PickVideoFile)
-            ),
-            Element::from(
-                widget::button::standard(self.language.header_add_folder())
-                    .leading_icon(widget::icon::from_name("folder-symbolic"))
-                    .on_press(Message::PickFolder)
             ),
         ]
     }
@@ -1206,13 +1216,13 @@ impl cosmic::Application for FluxApp {
 
                 let is_fullscreen_overlay = matches!(self.config.switcher_style, crate::config::SwitcherStyle::Cinematic | crate::config::SwitcherStyle::Honeycomb);
                 let surface_action = app_layer_shell(
-                    move |_app: &FluxApp| {
+                    move |_app: &ToriApp| {
                         LiveSettings {
                             blur: Some(is_fullscreen_overlay),
                             ..Default::default()
                         }
                     },
-                    move |_app: &mut FluxApp| {
+                    move |_app: &mut ToriApp| {
                         let mut settings = SctkLayerSurfaceSettings {
                             id,
                             layer: Layer::Overlay,
@@ -1220,7 +1230,7 @@ impl cosmic::Application for FluxApp {
                             anchor: Anchor::TOP.union(Anchor::BOTTOM).union(Anchor::LEFT).union(Anchor::RIGHT),
                             margin: IcedMargin::default(),
                             size: None,
-                            namespace: "flux-switcher".to_string(),
+                            namespace: "tori-switcher".to_string(),
                             ..Default::default()
                         };
                         if is_fullscreen_overlay {
@@ -1870,7 +1880,7 @@ impl cosmic::Application for FluxApp {
             Message::CopySwitcherCommand => {
                 let msg = self.language.settings_switcher_copied().to_string();
                 return Task::batch([
-                    cosmic::iced::clipboard::write("flux switcher".to_string()),
+                    cosmic::iced::clipboard::write("tori switcher".to_string()),
                     self.notify(msg),
                 ]);
             }
@@ -1986,20 +1996,12 @@ impl cosmic::Application for FluxApp {
             }
 
             Message::OpenGitHub => {
-                let _ = open::that_detached("https://github.com/Galaxy3p1c/Flux");
-            }
-
-            Message::OpenYouTube => {
-                let _ = open::that_detached("https://www.youtube.com/@antwny");
-            }
-
-            Message::OpenPayPal => {
-                let _ = open::that_detached("https://www.paypal.com/donate/?business=antwnyab@gmail.com&no_recurring=0&currency_code=USD");
+                let _ = open::that_detached("https://github.com/Galaxy3p1c/Flex-Live-wallpapers");
             }
 
             Message::RestartApp => {
                 let home = std::env::var("HOME").unwrap_or_default();
-                let local_bin = std::path::PathBuf::from(&home).join(".local/bin/flux");
+                let local_bin = std::path::PathBuf::from(&home).join(".local/bin/tori");
                 let exe_path = if local_bin.is_file() {
                     local_bin.to_string_lossy().to_string()
                 } else if let Ok(current) = std::env::current_exe() {
@@ -2009,7 +2011,7 @@ impl cosmic::Application for FluxApp {
                     }
                     s
                 } else {
-                    "flux".to_string()
+                    "tori".to_string()
                 };
 
                 // Detach and delay slightly (400ms) to allow the current instance to fully
@@ -2085,7 +2087,7 @@ impl cosmic::Application for FluxApp {
                     }
                     Err(e) => {
                         let err_text = e.to_string();
-                        eprintln!("[Flux] Fallo al aplicar fondo: {}", err_text);
+                        eprintln!("[Tori] Fallo al aplicar fondo: {}", err_text);
                         self.status_message = Some(format!("Error: {}", err_text));
                         self.status_timer = 8;
                         return self.notify(format!("⚠️ {}", err_text));
@@ -2643,7 +2645,7 @@ impl cosmic::Application for FluxApp {
     }
 }
 
-impl FluxApp {
+impl ToriApp {
     pub fn build_nav(lang: crate::i18n::Language, active_page: Page) -> nav_bar::Model {
         let mut nav = nav_bar::Model::default();
 

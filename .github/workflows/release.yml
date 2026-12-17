@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    name: Build & Release Flux
+    name: Build & Release Tori
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -70,12 +70,14 @@ jobs:
       - name: Prepare Packaging Tarball
         run: |
           VERSION="${{ steps.get_version.outputs.VERSION }}"
-          PKG_NAME="flux-v${VERSION}-x86_64-linux"
+          PKG_NAME="tori-v${VERSION}-x86_64-linux"
           mkdir -p "target/package/${PKG_NAME}"
-          cp target/release/flux "target/package/${PKG_NAME}/"
-          cp resources/io.github.flux.Flux.desktop "target/package/${PKG_NAME}/"
-          cp resources/icons/hicolor/scalable/apps/io.github.flux.Flux.svg "target/package/${PKG_NAME}/"
-          cp resources/io.github.flux.Flux.metainfo.xml "target/package/${PKG_NAME}/"
+          cp target/release/tori "target/package/${PKG_NAME}/"
+          cp resources/io.github.tori.Tori.desktop "target/package/${PKG_NAME}/"
+          cp resources/icons/hicolor/scalable/apps/io.github.tori.Tori.svg "target/package/${PKG_NAME}/"
+          mkdir -p "target/package/${PKG_NAME}/icons"
+          cp -r resources/icons/hicolor "target/package/${PKG_NAME}/icons/"
+          cp resources/io.github.tori.Tori.metainfo.xml "target/package/${PKG_NAME}/"
           cp LICENSE "target/package/${PKG_NAME}/"
           if [ -f "packaging/mpvpaper" ]; then
             cp packaging/mpvpaper "target/package/${PKG_NAME}/"
@@ -94,6 +96,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            target/package/flux-v${{ steps.get_version.outputs.VERSION }}-x86_64-linux.tar.gz
-            target/package/flux-v${{ steps.get_version.outputs.VERSION }}-x86_64-linux.tar.gz.sha256
+            target/package/tori-v${{ steps.get_version.outputs.VERSION }}-x86_64-linux.tar.gz
+            target/package/tori-v${{ steps.get_version.outputs.VERSION }}-x86_64-linux.tar.gz.sha256
           generate_release_notes: true

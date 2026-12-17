@@ -16,7 +16,7 @@ pub enum TrayAction {
 }
 
 #[derive(Clone)]
-pub struct FluxTray {
+pub struct ToriTray {
     pub tx: UnboundedSender<TrayAction>,
     pub current_name: Arc<Mutex<String>>,
     pub is_paused: Arc<Mutex<bool>>,
@@ -24,17 +24,17 @@ pub struct FluxTray {
     pub language: Arc<Mutex<crate::i18n::Language>>,
 }
 
-impl Tray for FluxTray {
+impl Tray for ToriTray {
     fn id(&self) -> String {
-        "io.github.flux.Flux".into()
+        "io.github.tori.Tori".into()
     }
 
     fn title(&self) -> String {
-        "Flux".into()
+        "Tori Wallpaper".into()
     }
 
     fn icon_name(&self) -> String {
-        "io.github.flux.Flux".into()
+        "io.github.tori.Tori".into()
     }
 
     fn tool_tip(&self) -> ToolTip {
@@ -46,9 +46,9 @@ impl Tray for FluxTray {
             lang.tray_tooltip_playing(&name)
         };
         ToolTip {
-            title: "Flux • Live Wallpaper".into(),
+            title: "Tori Wallpaper".into(),
             description: desc,
-            icon_name: "io.github.flux.Flux".into(),
+            icon_name: "io.github.tori.Tori".into(),
             icon_pixmap: Vec::new(),
         }
     }
@@ -65,7 +65,7 @@ impl Tray for FluxTray {
         vec![
             StandardItem {
                 label: lang.tray_switcher().into(),
-                activate: Box::new(|tray: &mut FluxTray| {
+                activate: Box::new(|tray: &mut ToriTray| {
                     let _ = tray.tx.send(TrayAction::OpenSwitcher);
                 }),
                 ..Default::default()
@@ -73,7 +73,7 @@ impl Tray for FluxTray {
             .into(),
             StandardItem {
                 label: lang.tray_open().into(),
-                activate: Box::new(|tray: &mut FluxTray| {
+                activate: Box::new(|tray: &mut ToriTray| {
                     let _ = tray.tx.send(TrayAction::ShowApp);
                 }),
                 ..Default::default()
@@ -86,7 +86,7 @@ impl Tray for FluxTray {
                     lang.tray_pause().into()
                 },
                 enabled: has_wall,
-                activate: Box::new(|tray: &mut FluxTray| {
+                activate: Box::new(|tray: &mut ToriTray| {
                     let _ = tray.tx.send(TrayAction::TogglePause);
                 }),
                 ..Default::default()
@@ -95,7 +95,7 @@ impl Tray for FluxTray {
             StandardItem {
                 label: lang.tray_next().into(),
                 enabled: has_wall,
-                activate: Box::new(|tray: &mut FluxTray| {
+                activate: Box::new(|tray: &mut ToriTray| {
                     let _ = tray.tx.send(TrayAction::NextWallpaper);
                 }),
                 ..Default::default()
@@ -104,7 +104,7 @@ impl Tray for FluxTray {
             StandardItem {
                 label: lang.tray_stop().into(),
                 enabled: has_wall,
-                activate: Box::new(|tray: &mut FluxTray| {
+                activate: Box::new(|tray: &mut ToriTray| {
                     let _ = tray.tx.send(TrayAction::StopWallpaper);
                 }),
                 ..Default::default()
@@ -113,7 +113,7 @@ impl Tray for FluxTray {
             MenuItem::Separator,
             StandardItem {
                 label: lang.tray_quit().into(),
-                activate: Box::new(|tray: &mut FluxTray| {
+                activate: Box::new(|tray: &mut ToriTray| {
                     let _ = tray.tx.send(TrayAction::QuitApp);
                 }),
                 ..Default::default()
@@ -130,7 +130,7 @@ pub struct TrayController {
     pub is_paused: Arc<Mutex<bool>>,
     pub has_wallpaper: Arc<Mutex<bool>>,
     pub language: Arc<Mutex<crate::i18n::Language>>,
-    pub handle: Arc<Mutex<Option<Handle<FluxTray>>>>,
+    pub handle: Arc<Mutex<Option<Handle<ToriTray>>>>,
 }
 
 static TRAY_RX: std::sync::OnceLock<Arc<TokioMutex<UnboundedReceiver<TrayAction>>>> = std::sync::OnceLock::new();
@@ -140,7 +140,7 @@ pub fn get_tray_rx() -> Option<Arc<TokioMutex<UnboundedReceiver<TrayAction>>>> {
 }
 
 impl TrayController {
-    pub fn new(lang: crate::i18n::Language) -> (Self, FluxTray) {
+    pub fn new(lang: crate::i18n::Language) -> (Self, ToriTray) {
         let (tx, rx) = unbounded_channel();
         let rx = Arc::new(TokioMutex::new(rx));
         let _ = TRAY_RX.set(rx.clone());
@@ -150,7 +150,7 @@ impl TrayController {
         let language = Arc::new(Mutex::new(lang));
         let handle = Arc::new(Mutex::new(None));
 
-        let tray = FluxTray {
+        let tray = ToriTray {
             tx,
             current_name: current_name.clone(),
             is_paused: is_paused.clone(),
@@ -193,7 +193,7 @@ impl TrayController {
         }
     }
 
-    pub fn spawn_service(&self, tray: FluxTray) {
+    pub fn spawn_service(&self, tray: ToriTray) {
         let handle_store = self.handle.clone();
         tokio::spawn(async move {
             let is_sandboxed = std::path::Path::new("/.flatpak-info").exists()
@@ -214,7 +214,7 @@ impl TrayController {
                     }
                     Err(e) => {
                         if attempt == 15 {
-                            eprintln!("[Flux Tray] Error al registrar StatusNotifierItem tras 15 intentos: {:?}", e);
+                            eprintln!("[Tori Tray] Error al registrar StatusNotifierItem tras 15 intentos: {:?}", e);
                         } else {
                             tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
                         }

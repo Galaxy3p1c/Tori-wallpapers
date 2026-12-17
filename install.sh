@@ -2,7 +2,7 @@
 set -e
 
 # ==============================================================================
-# Flux - Instalador web rápido
+# Tori - Instalador web rápido
 #
 # Uso:
 #   curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh | bash
@@ -19,14 +19,14 @@ YELLOW="$(tput setaf 3 2>/dev/null || printf '')"
 RED="$(tput setaf 1 2>/dev/null || printf '')"
 RESET="$(tput sgr0 2>/dev/null || printf '')"
 
-echo "${BLUE}${BOLD}🌌 Flux — Instalador de fondos animados para Linux${RESET}"
+echo "${BLUE}${BOLD}🌌 Tori — Instalador de fondos animados para Linux${RESET}"
 echo "────────────────────────────────────────────────────────────"
 
 OS="$(uname -s)"
 ARCH="$(uname -m)"
 
 if [ "$OS" != "Linux" ]; then
-    echo "${RED}Error: Flux solo es compatible con Linux.${RESET}"
+    echo "${RED}Error: Tori solo es compatible con Linux.${RESET}"
     exit 1
 fi
 
@@ -36,7 +36,7 @@ case "$ARCH" in
         ;;
     aarch64|arm64)
         echo "${RED}Error: por ahora solo se publican binarios x86_64.${RESET}"
-        echo "Puedes compilar Flux desde el código fuente: https://github.com/Galaxy3p1c/Flex-Live-wallpapers"
+        echo "Puedes compilar Tori desde el código fuente: https://github.com/Galaxy3p1c/Flex-Live-wallpapers"
         exit 1
         ;;
     *)
@@ -79,7 +79,7 @@ done
 
 # Resolver la última versión.
 if [ -z "$TARGET_VERSION" ]; then
-    echo "🔍 Buscando la última versión de Flux…"
+    echo "🔍 Buscando la última versión de Tori…"
     LATEST_TAG=""
     # Método 1: API de GitHub (más fiable)
     if command -v curl >/dev/null 2>&1; then
@@ -105,21 +105,21 @@ echo "📦 Versión seleccionada: ${GREEN}v${VERSION}${RESET}"
 
 # Verificación proactiva de la existencia del release
 if command -v curl >/dev/null 2>&1; then
-    if curl -sSf "https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases/download/${LATEST_TAG}/flux-v${VERSION}-x86_64-linux.tar.gz" > /dev/null; then
+    if curl -sSf "https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases/download/${LATEST_TAG}/tori-v${VERSION}-x86_64-linux.tar.gz" > /dev/null; then
         : # El archivo existe
     else
         echo "${YELLOW}${BOLD}⚠️  No se encontró una versión precompilada en GitHub Releases.${RESET}"
         echo "Esto es normal si el proyecto es nuevo o no tiene versiones publicadas."
-        echo "Puedes instalar Flux compilándolo desde el código fuente siguiendo las instrucciones del README.md"
+        echo "Puedes instalar Tori compilándolo desde el código fuente siguiendo las instrucciones del README.md"
         echo ""
         exit 0
     fi
 fi
 
-TMP_DIR="$(mktemp -d -t flux-install-XXXXXX)"
+TMP_DIR="$(mktemp -d -t tori-install-XXXXXX)"
 trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
 
-TARBALL="flux-v${VERSION}-x86_64-linux.tar.gz"
+TARBALL="tori-v${VERSION}-x86_64-linux.tar.gz"
 DOWNLOAD_URL="https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases/download/${LATEST_TAG}/${TARBALL}"
 CHECKSUM_URL="https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases/download/${LATEST_TAG}/${TARBALL}.sha256"
 
@@ -149,12 +149,12 @@ fi
 echo "📂 Descomprimiendo…"
 tar -xzf "${TMP_DIR}/${TARBALL}" -C "$TMP_DIR"
 
-EXTRACTED_DIR="${TMP_DIR}/flux-v${VERSION}-x86_64-linux"
+EXTRACTED_DIR="${TMP_DIR}/tori-v${VERSION}-x86_64-linux"
 if [ ! -d "$EXTRACTED_DIR" ]; then
     EXTRACTED_DIR="$TMP_DIR"
 fi
 
-echo "⚙️  Instalando Flux…"
+echo "⚙️  Instalando Tori…"
 DEPS_MISSING_FLAG=0
 if [ -f "${EXTRACTED_DIR}/install.sh" ]; then
     chmod +x "${EXTRACTED_DIR}/install.sh"
@@ -187,24 +187,24 @@ DESKTOP_LABEL="${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-Linux}}"
 SESSION_LABEL="${XDG_SESSION_TYPE:-desconocida}"
 
 echo ""
-echo "${GREEN}${BOLD}✨ ¡Flux v${VERSION} instalado!${RESET}"
+echo "${GREEN}${BOLD}✨ ¡Tori v${VERSION} instalado!${RESET}"
 echo "────────────────────────────────────────────────────────────"
 echo "🖥️  Escritorio: ${DESKTOP_LABEL} (${SESSION_LABEL})"
 echo ""
-echo "🚀 Para abrir Flux:"
-echo "  • Desde la terminal: ${BOLD}flux${RESET}"
-echo "  • O búscalo como '${BOLD}Flux${RESET}' en el lanzador de aplicaciones"
+echo "🚀 Para abrir Tori:"
+echo "  • Desde la terminal: ${BOLD}tori${RESET}"
+echo "  • O búscalo como '${BOLD}Tori${RESET}' en el lanzador de aplicaciones"
 echo ""
 echo "🌌 Comandos útiles:"
-echo "  • Ver estado y backend:  ${BOLD}flux status${RESET}"
-echo "  • Cambiar de fondo:      ${BOLD}flux next${RESET}"
-echo "  • Pausar/Reanudar:       ${BOLD}flux toggle-pause${RESET}"
-echo "  • Aplicar un archivo:    ${BOLD}flux apply <ruta>${RESET}"
+echo "  • Ver estado y backend:  ${BOLD}tori status${RESET}"
+echo "  • Cambiar de fondo:      ${BOLD}tori next${RESET}"
+echo "  • Pausar/Reanudar:       ${BOLD}tori toggle-pause${RESET}"
+echo "  • Aplicar un archivo:    ${BOLD}tori apply <ruta>${RESET}"
 
 if [ "$DEPS_MISSING_FLAG" -eq 1 ]; then
     echo ""
     echo "${YELLOW}${BOLD}⚠️  Faltan dependencias multimedia.${RESET}"
     echo "Revisa las instrucciones mostradas arriba por el instalador."
-    echo "Sin ellas, Flux usará fondos estáticos en lugar de vídeo."
+    echo "Sin ellas, Tori usará fondos estáticos en lugar de vídeo."
 fi
 echo ""

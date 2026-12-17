@@ -13,7 +13,7 @@ pub fn get_cache_dir() -> PathBuf {
         let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
         PathBuf::from(home).join(".cache")
     };
-    base.join("flux/thumbs")
+    base.join("tori/thumbs")
 }
 
 pub fn get_scaled_cache_dir() -> PathBuf {
@@ -28,7 +28,7 @@ pub fn get_scaled_cache_dir() -> PathBuf {
         let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
         PathBuf::from(home).join(".cache")
     };
-    base.join("flux/scaled")
+    base.join("tori/scaled")
 }
 
 pub fn get_cinematic_cache_dir() -> PathBuf {
@@ -43,7 +43,7 @@ pub fn get_cinematic_cache_dir() -> PathBuf {
         let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
         PathBuf::from(home).join(".cache")
     };
-    base.join("flux/cinematic_v2")
+    base.join("tori/cinematic_v2")
 }
 
 pub fn get_honeycomb_cache_dir() -> PathBuf {
@@ -58,7 +58,7 @@ pub fn get_honeycomb_cache_dir() -> PathBuf {
         let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
         PathBuf::from(home).join(".cache")
     };
-    base.join("flux/honeycomb_v2")
+    base.join("tori/honeycomb_v2")
 }
 
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -674,7 +674,7 @@ pub fn optimize_wallpaper_image(image_path: &Path, max_w: u32, max_h: u32) -> Pa
             }
         }
         Err(e) => {
-            eprintln!("[Flux Engine] No se pudo reescalar imagen {}: {}", image_path.display(), e);
+            eprintln!("[Tori Engine] No se pudo reescalar imagen {}: {}", image_path.display(), e);
         }
     }
 
@@ -732,7 +732,7 @@ mod tests {
 
     #[test]
     fn test_cinematic_thumb_generation() {
-        let test_dir = std::env::temp_dir().join("flux_test_cinematic");
+        let test_dir = std::env::temp_dir().join("tori_test_cinematic");
         let _ = std::fs::create_dir_all(&test_dir);
         let src_img_path = test_dir.join("test_sample.png");
 
@@ -760,7 +760,7 @@ mod tests {
 
     #[test]
     fn test_honeycomb_thumb_generation() {
-        let test_dir = std::env::temp_dir().join("flux_test_honeycomb");
+        let test_dir = std::env::temp_dir().join("tori_test_honeycomb");
         let _ = std::fs::create_dir_all(&test_dir);
         let src_img_path = test_dir.join("test_hex_sample.png");
 

@@ -30,7 +30,6 @@ local_tests/
 .opencode/
 agent/
 skills-lock.json
-aura-portable.zip
 
 # Flatpak build artifacts
 packaging/flatpak/.flatpak-builder/

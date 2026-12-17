@@ -1,12 +1,12 @@
 [package]
-name = "flux"
+name = "tori"
 version = "2.0.0"
 edition = "2021"
 description = "Live wallpaper manager for every Linux desktop: COSMIC, KDE Plasma, GNOME, wlroots (Hyprland/Sway) and X11"
-authors = ["Antwny", "Flux contributors"]
+authors = ["Galaxy3p1c"]
 license = "GPL-3.0-or-later"
-repository = "https://github.com/Galaxy3p1c/Flux"
-homepage = "https://github.com/Galaxy3p1c/Flux"
+repository = "https://github.com/Galaxy3p1c/Flex-Live-wallpapers"
+homepage = "https://github.com/Galaxy3p1c/Flex-Live-wallpapers"
 readme = "README.md"
 keywords = ["wallpaper", "linux", "wayland", "kde", "gnome", "live-wallpaper"]
 categories = ["gui", "multimedia", "desktop-environment"]
@@ -23,7 +23,6 @@ futures = "0.3"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
 ksni = "0.3.6"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 libc = "0.2"
 zbus = { version = "5", default-features = false, features = ["tokio"] }
 

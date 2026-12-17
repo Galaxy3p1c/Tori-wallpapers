@@ -1,7 +1,7 @@
-Source: flux
+Source: tori
 Section: utils
 Priority: optional
-Maintainer: Flux contributors <galaxy3p1c@users.noreply.github.com>
+Maintainer: Galaxy3p1c <galaxy3p1c@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13),
                cargo,
                rustc,
@@ -18,12 +18,12 @@ Build-Depends: debhelper-compat (= 13),
                desktop-file-utils,
                appstream
 Standards-Version: 4.7.0
-Homepage: https://github.com/Galaxy3p1c/Flux
+Homepage: https://github.com/Galaxy3p1c/Flex-Live-wallpapers
 Rules-Requires-Root: no
-Vcs-Git: https://github.com/Galaxy3p1c/Flux.git
-Vcs-Browser: https://github.com/Galaxy3p1c/Flux
+Vcs-Git: https://github.com/Galaxy3p1c/Flex-Live-wallpapers.git
+Vcs-Browser: https://github.com/Galaxy3p1c/Flex-Live-wallpapers
 
-Package: flux
+Package: tori
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}, ffmpeg
 Recommends: mpv,
@@ -33,11 +33,11 @@ Recommends: mpv,
 Suggests: xwinwrap,
           feh | xwallpaper
 Description: live wallpaper manager for every Linux desktop
- Flux plays videos and static wallpapers on COSMIC, KDE Plasma 6,
+ Tori plays videos and static wallpapers on COSMIC, KDE Plasma 6,
  Hyprland, Sway and any Wayland compositor exposing zwlr_layer_shell_v1
  through mpvpaper. On X11 it can use xwinwrap + mpv, and on desktops without
  live wallpaper support it falls back to native static wallpaper setters
  (GNOME, Xfce, Cinnamon, MATE, LXQt, swaybg).
  .
  It also synchronises accent colours and dark/light mode on COSMIC, KDE
- Plasma and GNOME, and migrates existing Aura configurations automatically.
+ Plasma and GNOME. Wallpapers come only from the user's own files.

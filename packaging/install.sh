@@ -2,7 +2,7 @@
 set -e
 
 # ==============================================================================
-# Flux - Instalador autónomo
+# Tori - Instalador autónomo
 #
 # Funciona en cualquier distribución Linux y detecta automáticamente el
 # escritorio (COSMIC, KDE Plasma, GNOME, Xfce, Hyprland, Sway, X11…) para
@@ -21,11 +21,11 @@ if [ -n "$SCRIPT_DIR" ] && [ -d "$SCRIPT_DIR" ]; then
 fi
 
 # Si se ejecuta sin binarios preextraídos, delega en el instalador web.
-if [ ! -f "flux" ]; then
+if [ ! -f "tori" ]; then
     if command -v curl >/dev/null 2>&1; then
-        exec bash -c "$(curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flux/main/install.sh)" -- "$@"
+        exec bash -c "$(curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh)" -- "$@"
     elif command -v wget >/dev/null 2>&1; then
-        exec bash -c "$(wget -qO- https://raw.githubusercontent.com/Galaxy3p1c/Flux/main/install.sh)" -- "$@"
+        exec bash -c "$(wget -qO- https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh)" -- "$@"
     fi
 fi
 
@@ -70,10 +70,10 @@ APPS_DIR="${DATA_DIR}/applications"
 ICONS_DIR="${DATA_DIR}/icons/hicolor/scalable/apps"
 META_DIR="${DATA_DIR}/metainfo"
 
-echo "Instalando Flux (${INSTALL_TYPE}) en ${PREFIX}…"
+echo "Instalando Tori (${INSTALL_TYPE}) en ${PREFIX}…"
 
 install -d "${BIN_DIR}" "${APPS_DIR}" "${ICONS_DIR}" "${META_DIR}"
-install -m 755 flux "${BIN_DIR}/flux"
+install -m 755 tori "${BIN_DIR}/tori"
 
 # Motor Wayland incluido en el paquete oficial (si existe).
 if [ -f "mpvpaper" ]; then
@@ -85,23 +85,28 @@ if [ -f "xwinwrap" ]; then
     install -m 755 xwinwrap "${BIN_DIR}/xwinwrap"
 fi
 
-# Icono, AppStream y entrada de escritorio.
-if [ -f "io.github.flux.Flux.svg" ]; then
-    install -m 644 io.github.flux.Flux.svg "${ICONS_DIR}/io.github.flux.Flux.svg"
+# Icono (SVG escalable + PNG en todos los tamaños), AppStream y entrada de escritorio.
+if [ -d "icons/hicolor" ]; then
+    for icon in icons/hicolor/*/apps/io.github.tori.Tori.*; do
+        [ -f "$icon" ] || continue
+        rel="${icon#icons/hicolor/}"
+        install -Dm644 "$icon" "${DATA_DIR}/icons/hicolor/${rel}"
+    done
+elif [ -f "io.github.tori.Tori.svg" ]; then
+    install -m 644 io.github.tori.Tori.svg "${ICONS_DIR}/io.github.tori.Tori.svg"
 fi
-if [ -f "io.github.flux.Flux.metainfo.xml" ]; then
-    install -m 644 io.github.flux.Flux.metainfo.xml "${META_DIR}/io.github.flux.Flux.metainfo.xml"
+if [ -f "io.github.tori.Tori.metainfo.xml" ]; then
+    install -m 644 io.github.tori.Tori.metainfo.xml "${META_DIR}/io.github.tori.Tori.metainfo.xml"
 fi
-rm -f "${DATA_DIR}/icons/hicolor"/*/apps/io.github.flux.Flux.png 2>/dev/null || true
 
-if [ -f "io.github.flux.Flux.desktop" ]; then
-    install -m 644 io.github.flux.Flux.desktop "${APPS_DIR}/io.github.flux.Flux.desktop"
+if [ -f "io.github.tori.Tori.desktop" ]; then
+    install -m 644 io.github.tori.Tori.desktop "${APPS_DIR}/io.github.tori.Tori.desktop"
     # Ruta absoluta para que los lanzadores no dependan del PATH de la sesión.
-    sed -i "s|^Exec=.*|Exec=${BIN_DIR}/flux|" "${APPS_DIR}/io.github.flux.Flux.desktop"
-    if grep -q "^TryExec=" "${APPS_DIR}/io.github.flux.Flux.desktop"; then
-        sed -i "s|^TryExec=.*|TryExec=${BIN_DIR}/flux|" "${APPS_DIR}/io.github.flux.Flux.desktop"
+    sed -i "s|^Exec=.*|Exec=${BIN_DIR}/tori|" "${APPS_DIR}/io.github.tori.Tori.desktop"
+    if grep -q "^TryExec=" "${APPS_DIR}/io.github.tori.Tori.desktop"; then
+        sed -i "s|^TryExec=.*|TryExec=${BIN_DIR}/tori|" "${APPS_DIR}/io.github.tori.Tori.desktop"
     else
-        sed -i "/^Exec=/i TryExec=${BIN_DIR}/flux" "${APPS_DIR}/io.github.flux.Flux.desktop"
+        sed -i "/^Exec=/i TryExec=${BIN_DIR}/tori" "${APPS_DIR}/io.github.tori.Tori.desktop"
     fi
 fi
 
@@ -109,13 +114,13 @@ command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$
 command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -f -t "${DATA_DIR}/icons/hicolor" 2>/dev/null || true
 
 # Si ya había autostart, apunta al binario recién instalado.
-AUTOSTART_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/io.github.flux.Flux.desktop"
+AUTOSTART_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/io.github.tori.Tori.desktop"
 if [ -f "${AUTOSTART_FILE}" ]; then
-    sed -i "s|^Exec=.*|Exec=${BIN_DIR}/flux --hidden|" "${AUTOSTART_FILE}"
+    sed -i "s|^Exec=.*|Exec=${BIN_DIR}/tori --hidden|" "${AUTOSTART_FILE}"
     if grep -q "^TryExec=" "${AUTOSTART_FILE}"; then
-        sed -i "s|^TryExec=.*|TryExec=${BIN_DIR}/flux|" "${AUTOSTART_FILE}"
+        sed -i "s|^TryExec=.*|TryExec=${BIN_DIR}/tori|" "${AUTOSTART_FILE}"
     else
-        sed -i "/^Exec=/i TryExec=${BIN_DIR}/flux" "${AUTOSTART_FILE}"
+        sed -i "/^Exec=/i TryExec=${BIN_DIR}/tori" "${AUTOSTART_FILE}"
     fi
 fi
 
@@ -127,7 +132,7 @@ if [ "$USER_INSTALL" -eq 1 ]; then
             MODIFIED=0
             for rc in "$HOME/.bashrc" "$HOME/.profile" "$HOME/.zshrc"; do
                 if [ -f "$rc" ] && ! grep -q '\.local/bin' "$rc"; then
-                    printf '\n# Added by Flux installer\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$rc"
+                    printf '\n# Added by Tori installer\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$rc"
                     MODIFIED=1
                 fi
             done
@@ -383,7 +388,7 @@ if [ "$CHECK_DEPS" -eq 1 ] && [ "$DEPS_MISSING" -eq 1 ] && [ -t 0 ] && [ -t 1 ];
 fi
 
 echo ""
-echo "✅ Flux instalado en ${BIN_DIR}/flux"
+echo "✅ Tori instalado en ${BIN_DIR}/tori"
 
 if [ "$DEPS_MISSING" -eq 1 ]; then
     echo ""
@@ -392,15 +397,15 @@ if [ "$DEPS_MISSING" -eq 1 ]; then
     echo "────────────────────────────────────────────────────────────────────────"
     case "$DEPS_NOTE" in
         mpvpaper)
-            echo "Flux no encontró un motor de vídeo Wayland funcional."
+            echo "Tori no encontró un motor de vídeo Wayland funcional."
             echo ""
-            echo "• Usa el paquete oficial de Flux (incluye mpvpaper) o compílalo:"
+            echo "• Usa el paquete oficial de Tori (incluye mpvpaper) o compílalo:"
             echo "    https://github.com/GhostNaN/mpvpaper"
             echo "• Asegúrate de tener libmpv instalada:"
             echo "    ${INSTALL_CMD}"
             ;;
         x11)
-            echo "Flux no encontró xwinwrap y/o mpv para fondos animados en X11."
+            echo "Tori no encontró xwinwrap y/o mpv para fondos animados en X11."
             echo ""
             echo "• Dependencias multimedia:"
             echo "    ${INSTALL_CMD}"
@@ -411,7 +416,7 @@ if [ "$DEPS_MISSING" -eq 1 ]; then
             ;;
         static)
             echo "Este escritorio no admite fondos animados nativos."
-            echo "Flux funcionará con imágenes estáticas. Para asegurarte de tener"
+            echo "Tori funcionará con imágenes estáticas. Para asegurarte de tener"
             echo "el colocador de fondos adecuado:"
             echo "    ${STATIC_CMD}"
             ;;

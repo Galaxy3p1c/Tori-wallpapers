@@ -59,9 +59,9 @@ fn main() -> cosmic::iced::Result {
 
     let (hidden, action, action_args) = cli::parse_flags(&args);
     if let Some(ref act) = action {
-        println!("🌌 Flux: Procesando acción '{}'...", act);
+        println!("🌌 Tori: Procesando acción '{}'...", act);
     }
-    let flags = app::FluxFlags {
+    let flags = app::ToriFlags {
         hidden,
         action,
         args: action_args,
@@ -79,5 +79,12 @@ fn main() -> cosmic::iced::Result {
         settings = settings.no_main_window(true);
     }
 
-    cosmic::app::run_single_instance::<app::FluxApp>(settings, flags)
+    let family = desktop::DesktopEnv::get().family;
+    if family != desktop::DesktopFamily::Cosmic {
+        settings = settings
+            .theme(theme::brand_theme())
+            .default_icon_theme(theme::system_icon_theme(family));
+    }
+
+    cosmic::app::run_single_instance::<app::ToriApp>(settings, flags)
 }

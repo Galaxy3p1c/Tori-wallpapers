@@ -1,10 +1,10 @@
-use crate::app::{FluxApp, Message};
+use crate::app::{ToriApp, Message};
 use cosmic::iced::alignment::Horizontal;
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget;
 use cosmic::Element;
 
-impl FluxApp {
+impl ToriApp {
     pub(crate) fn view_about(&self) -> Element<'_, Message> {
         let col = widget::column::with_capacity(6)
             .spacing(18)
@@ -12,9 +12,9 @@ impl FluxApp {
             .align_x(Horizontal::Center)
             .width(Length::Fill);
 
-        // Official high-resolution vector logo (green "F" mark, vectorised from logo.png)
+        // Official vector logo: purple line-art mountains on a black rounded square.
         let logo_widget = widget::icon::from_svg_bytes(
-            include_bytes!("../../resources/icons/hicolor/scalable/apps/io.github.flux.Flux.svg")
+            include_bytes!("../../resources/icons/hicolor/scalable/apps/io.github.tori.Tori.svg")
         )
         .icon()
         .size(96);
@@ -22,7 +22,7 @@ impl FluxApp {
         let title_box = widget::column::with_capacity(3)
             .spacing(6)
             .align_x(Horizontal::Center)
-            .push(widget::text::title1("Flux"))
+            .push(widget::text::title1("Tori Wallpaper"))
             .push(widget::text::body(self.language.about_tagline()))
             .push(widget::text::caption(self.language.about_version_info()));
 
@@ -35,7 +35,7 @@ impl FluxApp {
                     .spacing(20)
                     .align_y(Alignment::Center)
                     .push(widget::text::body(self.language.about_developer_lbl()).width(Length::Fixed(140.0)))
-                    .push(widget::text::body("Flux contributors"))
+                    .push(widget::text::body("Galaxy3p1c"))
             )
             .push(
                 widget::row::with_capacity(2)

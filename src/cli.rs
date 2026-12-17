@@ -22,7 +22,7 @@ pub fn handle_pure_cli(args: &[String]) {
         "status" => cmd_status(),
         "help" | "--help" | "-h" => print_help(),
         "version" | "--version" | "-v" | "-V" => {
-            println!("Flux Live Wallpaper v{}", env!("CARGO_PKG_VERSION"));
+            println!("Tori Wallpaper v{}", env!("CARGO_PKG_VERSION"));
         }
         _ => {}
     }
@@ -59,7 +59,7 @@ pub fn parse_flags(args: &[String]) -> (bool, Option<String>, Vec<String>) {
                 }
                 (true, Some("apply".into()), vec![target.to_string_lossy().to_string()])
             } else {
-                eprintln!("Uso: flux apply <ruta_al_video_o_imagen>");
+                eprintln!("Uso: tori apply <ruta_al_video_o_imagen>");
                 std::process::exit(1);
             }
         }
@@ -71,11 +71,11 @@ pub fn parse_flags(args: &[String]) -> (bool, Option<String>, Vec<String>) {
                     let target = resolve_path(other);
                     (true, Some("apply".into()), vec![target.to_string_lossy().to_string()])
                 } else {
-                    eprintln!("Comando desconocido: '{}'. Ejecuta 'flux help' para ver opciones.", other);
+                    eprintln!("Comando desconocido: '{}'. Ejecuta 'tori help' para ver opciones.", other);
                     std::process::exit(1);
                 }
             } else {
-                eprintln!("Comando desconocido: '{}'. Ejecuta 'flux help' para ver opciones.", other);
+                eprintln!("Comando desconocido: '{}'. Ejecuta 'tori help' para ver opciones.", other);
                 std::process::exit(1);
             }
         }
@@ -135,7 +135,7 @@ fn cmd_next() {
             }
         }
 
-        println!("✨ Flux: Fondo cambiado a '{}' (PID: {})", video.name, pid);
+        println!("✨ Tori: Fondo cambiado a '{}' (PID: {})", video.name, pid);
     } else {
         eprintln!("Error al cambiar el fondo con mpvpaper.");
     }
@@ -185,7 +185,7 @@ fn cmd_prev() {
             }
         }
 
-        println!("✨ Flux: Fondo anterior activado: '{}' (PID: {})", video.name, pid);
+        println!("✨ Tori: Fondo anterior activado: '{}' (PID: {})", video.name, pid);
     }
 }
 
@@ -197,7 +197,7 @@ fn cmd_stop() {
     config.wallpapers.clear();
     config.current = None;
     let _ = config.save();
-    println!("⏹ Flux: Fondo animado detenido.");
+    println!("⏹ Tori: Fondo animado detenido.");
 }
 
 #[allow(dead_code)]
@@ -211,9 +211,9 @@ fn cmd_toggle_pause() {
     let mut engine = WallpaperEngine::new();
     let is_paused = engine.toggle_pause();
     if is_paused {
-        println!("⏸ Flux: Fondo pausado (0% GPU/CPU).");
+        println!("⏸ Tori: Fondo pausado (0% GPU/CPU).");
     } else {
-        println!("▶ Flux: Fondo reanudado.");
+        println!("▶ Tori: Fondo reanudado.");
     }
 }
 
@@ -264,7 +264,7 @@ fn cmd_apply(path_arg: &str) {
                 apply_system_theme(&thumb, config.auto_theme, config.theme_mode);
             }
 
-            println!("✨ Flux: Fondo aplicado exitosamente (PID: {}) -> {}", pid, full_path.display());
+            println!("✨ Tori: Fondo aplicado exitosamente (PID: {}) -> {}", pid, full_path.display());
         }
         Err(e) => {
             eprintln!("Error al aplicar fondo: {}", e);
@@ -274,7 +274,7 @@ fn cmd_apply(path_arg: &str) {
 
 fn cmd_status() {
     let config = Config::load();
-    println!("🌌 Flux Live Wallpaper — Estado del Sistema");
+    println!("🌌 Tori Wallpaper — Estado del Sistema");
     println!("──────────────────────────────────────────");
 
     let desktop = crate::desktop::DesktopEnv::get();
@@ -303,7 +303,7 @@ fn cmd_status() {
             );
             println!("                       En {}: {}", distro, cmd);
             if desktop.missing_live_commands().contains(&"mpvpaper") {
-                println!("                       mpvpaper: usa el instalador de Flux (incluye el binario)");
+                println!("                       mpvpaper: usa el instalador de Tori (incluye el binario)");
                 println!("                       o compílalo: https://github.com/GhostNaN/mpvpaper");
             }
             if desktop.missing_live_commands().contains(&"xwinwrap") {
@@ -378,10 +378,10 @@ fn cmd_theme_mode(args: &[String]) {
             crate::config::ThemeMode::Auto => "auto (dinámico según luminancia del fondo)",
             crate::config::ThemeMode::Dark => "dark (oscuro fijo y persistente)",
             crate::config::ThemeMode::Light => "light (claro fijo y persistente)",
-            crate::config::ThemeMode::Manual => "manual (sin alterar por Flux)",
+            crate::config::ThemeMode::Manual => "manual (sin alterar por Tori)",
         };
         println!("Modo actual de apariencia: {}", mode_str);
-        println!("Uso: flux mode <dark|light|auto|manual>");
+        println!("Uso: tori mode <dark|light|auto|manual>");
         return;
     }
 
@@ -418,24 +418,24 @@ fn cmd_theme_mode(args: &[String]) {
         crate::config::ThemeMode::Manual => {}
     }
 
-    println!("✨ Flux: Modo de apariencia cambiado a {:?}", target_mode);
+    println!("✨ Tori: Modo de apariencia cambiado a {:?}", target_mode);
 }
 
 fn print_help() {
-    println!("🌌 Flux — Gestor de Fondos Animados para Linux");
+    println!("🌌 Tori — Gestor de Fondos Animados para Linux");
     println!("\nUso:");
-    println!("  flux                  Abre la interfaz gráfica");
-    println!("  flux switcher         Abre el selector rápido de fondos en el centro (HUD)");
-    println!("  flux next             Cambia al siguiente fondo de pantalla");
-    println!("  flux prev             Regresa al fondo anterior");
-    println!("  flux stop             Detiene la reproducción de fondos");
-    println!("  flux toggle-pause     Pausa o reanuda la reproducción (0% GPU al pausar)");
-    println!("  flux apply <archivo>  Aplica inmediatamente un archivo de video");
-    println!("  flux status           Muestra información del fondo y pantallas");
-    println!("  flux mode <modo>      Cambia el modo de tema: dark, light, auto, manual");
-    println!("  flux --version, -v    Muestra la versión de Flux");
-    println!("  flux help             Muestra esta ayuda");
-    println!("\nConsejo: asigna 'flux switcher' o 'flux next' a un atajo de teclado en los ajustes de tu escritorio.");
+    println!("  tori                  Abre la interfaz gráfica");
+    println!("  tori switcher         Abre el selector rápido de fondos en el centro (HUD)");
+    println!("  tori next             Cambia al siguiente fondo de pantalla");
+    println!("  tori prev             Regresa al fondo anterior");
+    println!("  tori stop             Detiene la reproducción de fondos");
+    println!("  tori toggle-pause     Pausa o reanuda la reproducción (0% GPU al pausar)");
+    println!("  tori apply <archivo>  Aplica inmediatamente un archivo de video");
+    println!("  tori status           Muestra información del fondo y pantallas");
+    println!("  tori mode <modo>      Cambia el modo de tema: dark, light, auto, manual");
+    println!("  tori --version, -v    Muestra la versión de Tori");
+    println!("  tori help             Muestra esta ayuda");
+    println!("\nConsejo: asigna 'tori switcher' o 'tori next' a un atajo de teclado en los ajustes de tu escritorio.");
 }
 
 #[cfg(test)]
@@ -444,44 +444,44 @@ mod tests {
 
     #[test]
     fn test_is_pure_cli() {
-        assert_eq!(is_pure_cli(&["flux".into()]), false);
-        assert_eq!(is_pure_cli(&["flux".into(), "gui".into()]), false);
-        assert_eq!(is_pure_cli(&["flux".into(), "--hidden".into()]), false);
-        assert_eq!(is_pure_cli(&["flux".into(), "next".into()]), false);
-        assert_eq!(is_pure_cli(&["flux".into(), "help".into()]), true);
-        assert_eq!(is_pure_cli(&["flux".into(), "--help".into()]), true);
-        assert_eq!(is_pure_cli(&["flux".into(), "-h".into()]), true);
-        assert_eq!(is_pure_cli(&["flux".into(), "version".into()]), true);
-        assert_eq!(is_pure_cli(&["flux".into(), "-v".into()]), true);
-        assert_eq!(is_pure_cli(&["flux".into(), "status".into()]), true);
-        assert_eq!(is_pure_cli(&["flux".into(), "mode".into()]), true);
-        assert_eq!(is_pure_cli(&["flux".into(), "theme-mode".into()]), true);
+        assert_eq!(is_pure_cli(&["tori".into()]), false);
+        assert_eq!(is_pure_cli(&["tori".into(), "gui".into()]), false);
+        assert_eq!(is_pure_cli(&["tori".into(), "--hidden".into()]), false);
+        assert_eq!(is_pure_cli(&["tori".into(), "next".into()]), false);
+        assert_eq!(is_pure_cli(&["tori".into(), "help".into()]), true);
+        assert_eq!(is_pure_cli(&["tori".into(), "--help".into()]), true);
+        assert_eq!(is_pure_cli(&["tori".into(), "-h".into()]), true);
+        assert_eq!(is_pure_cli(&["tori".into(), "version".into()]), true);
+        assert_eq!(is_pure_cli(&["tori".into(), "-v".into()]), true);
+        assert_eq!(is_pure_cli(&["tori".into(), "status".into()]), true);
+        assert_eq!(is_pure_cli(&["tori".into(), "mode".into()]), true);
+        assert_eq!(is_pure_cli(&["tori".into(), "theme-mode".into()]), true);
     }
 
     #[test]
     fn test_parse_flags() {
-        let (hidden, action, args) = parse_flags(&["flux".into()]);
+        let (hidden, action, args) = parse_flags(&["tori".into()]);
         assert_eq!(hidden, false);
         assert_eq!(action, None);
         assert!(args.is_empty());
 
-        let (hidden, action, _) = parse_flags(&["flux".into(), "--hidden".into()]);
+        let (hidden, action, _) = parse_flags(&["tori".into(), "--hidden".into()]);
         assert_eq!(hidden, true);
         assert_eq!(action, None);
 
-        let (hidden, action, _) = parse_flags(&["flux".into(), "next".into()]);
+        let (hidden, action, _) = parse_flags(&["tori".into(), "next".into()]);
         assert_eq!(hidden, true);
         assert_eq!(action, Some("next".into()));
 
-        let (hidden, action, _) = parse_flags(&["flux".into(), "toggle-pause".into()]);
+        let (hidden, action, _) = parse_flags(&["tori".into(), "toggle-pause".into()]);
         assert_eq!(hidden, true);
         assert_eq!(action, Some("toggle-pause".into()));
 
-        let (hidden, action, _) = parse_flags(&["flux".into(), "switcher".into()]);
+        let (hidden, action, _) = parse_flags(&["tori".into(), "switcher".into()]);
         assert_eq!(hidden, true);
         assert_eq!(action, Some("switcher".into()));
 
-        let (hidden, action, _) = parse_flags(&["flux".into(), "stop".into()]);
+        let (hidden, action, _) = parse_flags(&["tori".into(), "stop".into()]);
         assert_eq!(hidden, true);
         assert_eq!(action, Some("stop".into()));
     }

@@ -21,7 +21,6 @@ pub struct VideoItem {
     pub modified: u64,
     pub thumb_path: Option<PathBuf>,
     pub is_video: bool,
-    pub is_downloaded: bool,
 }
 
 impl VideoItem {
@@ -48,7 +47,6 @@ impl VideoItem {
             modified,
             thumb_path,
             is_video,
-            is_downloaded: false,
         }
     }
 
@@ -62,12 +60,6 @@ impl VideoItem {
     #[inline]
     pub fn is_image(&self) -> bool {
         !self.is_video
-    }
-
-    #[allow(dead_code)]
-    #[inline]
-    pub fn is_downloaded(&self) -> bool {
-        self.is_downloaded
     }
 }
 
@@ -222,7 +214,7 @@ mod tests {
     #[test]
     fn test_video_item_methods() {
         let vid = VideoItem::new(
-            PathBuf::from("/home/antwny/Videos/cool.mp4"),
+            PathBuf::from("/home/user/Videos/cool.mp4"),
             "cool".into(),
             10_000_000,
             "10 MB".into(),
@@ -236,7 +228,7 @@ mod tests {
 
         let img = VideoItem::new(
             PathBuf::from("/tmp/test_image.jpg"),
-            "bing_123".into(),
+            "sunset".into(),
             2_000_000,
             "2 MB".into(),
             1700000500,

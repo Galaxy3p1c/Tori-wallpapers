@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/assets/img/logo.png" alt="Flux Logo" width="100" height="100" />
+<img src="docs/assets/img/logo.png" alt="Tori Wallpaper" width="100" height="100" />
 
-# Flux
+# Tori Wallpaper
 
 ### Fondos animados para Linux. En cualquier escritorio.
 
@@ -28,14 +28,16 @@ curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/mai
 
 ---
 
+<p align="center"><img src="docs/screenshots/library.png" alt="Biblioteca de Tori Wallpaper" width="860" /></p>
+
 ## ✨ Características
 
+- **Tu biblioteca, tus archivos**: añade tus propios vídeos e imágenes con *Añadir vídeo* o carpetas completas con *Añadir carpeta*. Tori no descarga nada de internet ni depende de catálogos externos.
 - **Multi-escritorio real**: COSMIC, KDE Plasma, GNOME, Xfce, Cinnamon, MATE, LXQt, Hyprland, Sway, River, Wayfire, Labwc, Niri y sesiones X11 genéricas.
 - **Wayland layer-shell**: vídeo a 60 FPS sin tearing mediante `mpvpaper` en cualquier compositor que exponga `zwlr_layer_shell_v1`.
 - **X11 nativo**: fondos animados con `xwinwrap` + `mpv` cuando no hay layer-shell.
-- **Modo estático universal**: si tu escritorio no permite vídeo (por ejemplo GNOME Wayland), Flux extrae un fotograma con `ffmpeg` y lo aplica con el setter nativo de tu escritorio.
+- **Modo estático universal**: si tu escritorio no permite vídeo (por ejemplo GNOME Wayland), Tori extrae un fotograma con `ffmpeg` y lo aplica con el setter nativo de tu escritorio.
 - **Pausa inteligente (0 % CPU / 0 % GPU)**: detiene la reproducción al cubrir el escritorio con ventanas, al abrir juegos a pantalla completa o al usar la batería.
-- **Catálogos online**: MotionBGS, Wallhaven, Bing Daily y DenverCoder1.
 - **Auto-tema dinámico**: extrae la paleta del fondo y ajusta acentos en COSMIC, KDE Plasma y GNOME.
 - **Multi-monitor**: fondo, escala (Fit/Fill/Stretch) y disposición independientes por pantalla, con hotplug.
 - **HUD Quick Switcher**: selector flotante con tres estilos (Honeycomb, Cinematic, Classic), invocable con un atajo global.
@@ -44,10 +46,10 @@ curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/mai
 
 ## 🖥️ Compatibilidad
 
-Flux detecta la sesión al arrancar y elige el mejor backend disponible. Consulta siempre el resultado real con:
+Tori detecta la sesión al arrancar y elige el mejor backend disponible. Consulta siempre el resultado real con:
 
 ```bash
-flux status
+tori status
 ```
 
 | Escritorio / sesión | Vídeo en el escritorio | Imágenes estáticas | Backend |
@@ -71,7 +73,7 @@ flux status
 
 El instalador oficial incluye el binario de `mpvpaper` y ofrece instalar automáticamente las librerías multimedia de tu distribución.
 
-> **Nota para X11:** `xwinwrap` dibuja el vídeo sobre la ventana del escritorio, por lo que los iconos del escritorio pueden quedar ocultos mientras hay un fondo animado activo. Es una limitación de X11, no de Flux. Al detener el vídeo con `flux stop`, los iconos vuelven a mostrarse.
+> **Nota para X11:** `xwinwrap` dibuja el vídeo sobre la ventana del escritorio, por lo que los iconos del escritorio pueden quedar ocultos mientras hay un fondo animado activo. Es una limitación de X11, no de Tori. Al detener el vídeo con `tori stop`, los iconos vuelven a mostrarse.
 
 ---
 
@@ -86,16 +88,16 @@ curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/mai
 Para instalar en `/usr/local`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flux/main/install.sh | bash -s -- --system
+curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh | bash -s -- --system
 ```
 
 ### Paquete precompilado
 
-Descarga `flux-v2.0.0-x86_64-linux.tar.gz` desde [GitHub Releases](https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases):
+Descarga `tori-v2.0.0-x86_64-linux.tar.gz` desde [GitHub Releases](https://github.com/Galaxy3p1c/Flex-Live-wallpapers/releases):
 
 ```bash
-tar -xzf flux-v2.0.0-x86_64-linux.tar.gz
-cd flux-v2.0.0-x86_64-linux
+tar -xzf tori-v2.0.0-x86_64-linux.tar.gz
+cd tori-v2.0.0-x86_64-linux
 ./install.sh          # usuario (~/.local)
 ./install.sh --system # sistema (/usr/local)
 ```
@@ -106,9 +108,9 @@ Requisitos: Rust estable, `pkg-config`, `libxkbcommon`, cabeceras de Wayland/X11
 
 ```bash
 git clone https://github.com/Galaxy3p1c/Flex-Live-wallpapers.git
-cd Flux
+cd Flex-Live-wallpapers
 cargo build --release
-install -m 755 target/release/flux ~/.local/bin/flux
+install -m 755 target/release/tori ~/.local/bin/tori
 ```
 
 Dependencias de compilación por distribución:
@@ -134,21 +136,20 @@ sudo dnf install gcc gcc-c++ make pkgconf-pkg-config rust cargo libxkbcommon-dev
 Hay recetas en `packaging/`:
 
 - `packaging/arch/PKGBUILD` — Arch / CachyOS / Manjaro
-- `packaging/fedora/flux.spec` — Fedora / Nobara (RPM)
+- `packaging/fedora/tori.spec` — Fedora / Nobara (RPM)
 - `packaging/debian/` — Debian / Ubuntu (`debuild`)
 - `packaging/flatpak/` — Flatpak (limitado: el sandbox puede impedir layer-shell)
 
 ---
 
-## 🔄 Migración desde Aura
+## 📁 Añadir tus fondos
 
-Flux es un fork de [Aura](https://github.com/antwny/aura). En el primer arranque importa automáticamente:
+Tori solo usa los archivos que tú le das:
 
-- `~/.config/aura` → `~/.config/flux`
-- `~/.cache/aura` → `~/.cache/flux`
-- Elimina el autostart antiguo y regenera el de Flux con la ruta correcta.
-
-No se borra nada del proyecto original: la migración solo copia si el destino no existe.
+- **Añadir vídeo**: elige uno o varios archivos (`mp4`, `webm`, `mkv`, `mov`, `avi`, `jpg`, `png`, `webp`).
+- **Añadir carpeta**: Tori vigila la carpeta y muestra todo lo que contenga.
+- **Carpeta propia**: copia tus fondos a `~/.config/tori/wallpapers` o a `~/Imágenes/Wallpapers` / `~/Vídeos/Wallpapers`; se detectan solos.
+- **Desde la terminal**: `tori apply ~/Vídeos/mi-fondo.mp4`.
 
 ---
 
@@ -156,13 +157,13 @@ No se borra nada del proyecto original: la migración solo copia si el destino n
 
 | Acción | Comando | Atajo sugerido |
 |:---|:---|:---|
-| **HUD Quick Switcher** | `flux switcher` | <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>W</kbd> |
-| **Siguiente fondo** | `flux next` | <kbd>Super</kbd> + <kbd>W</kbd> |
-| **Fondo anterior** | `flux prev` | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> |
-| **Pausar / Reanudar** (0 % GPU) | `flux toggle-pause` | <kbd>Super</kbd> + <kbd>P</kbd> |
-| **Aplicar archivo** | `flux apply <archivo>` | Integración con gestor de archivos |
-| **Detener fondo** | `flux stop` | Terminal / script |
-| **Estado del sistema** | `flux status` | Comprueba escritorio, backend y motor |
+| **HUD Quick Switcher** | `tori switcher` | <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>W</kbd> |
+| **Siguiente fondo** | `tori next` | <kbd>Super</kbd> + <kbd>W</kbd> |
+| **Fondo anterior** | `tori prev` | <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> |
+| **Pausar / Reanudar** (0 % GPU) | `tori toggle-pause` | <kbd>Super</kbd> + <kbd>P</kbd> |
+| **Aplicar archivo** | `tori apply <archivo>` | Integración con gestor de archivos |
+| **Detener fondo** | `tori stop` | Terminal / script |
+| **Estado del sistema** | `tori status` | Comprueba escritorio, backend y motor |
 
 Configura los atajos en los ajustes de tu escritorio (KDE → Atajos, GNOME → Teclado, Hyprland → `bind`, Sway → `bindsym`…).
 
@@ -188,11 +189,19 @@ Configura los atajos en los ajustes de tu escritorio (KDE → Atajos, GNOME → 
 
 ---
 
+## 🖼️ Capturas
+
+| Ajustes | Acerca de |
+|:---:|:---:|
+| <img src="docs/screenshots/settings.png" width="420" /> | <img src="docs/screenshots/about.png" width="420" /> |
+
+---
+
 ## 📊 Rendimiento
 
 *Medido en Linux / COSMIC y KDE Plasma (AMD Ryzen 5 4500U, Radeon Graphics, Wayland layer-shell):*
 
-| Métrica | Flux (Rust) | Herramientas Python/GTK |
+| Métrica | Tori (Rust) | Herramientas Python/GTK |
 |:---|:---:|:---:|
 | **Arranque en frío** | **< 20 ms** | ~1.120 ms |
 | **CPU en pausa / ocluido** | **0,00 %** | 3,5 % – 8,0 % |
@@ -206,18 +215,18 @@ Configura los atajos en los ajustes de tu escritorio (KDE → Atajos, GNOME → 
 **No hay vídeo en el escritorio**
 
 ```bash
-flux status
+tori status
 ```
 
 Comprueba que el backend detectado sea `mpvpaper (layer-shell)` o `xwinwrap + mpv`, y que las dependencias aparezcan como listas.
 
 **GNOME Wayland solo muestra imágenes**
 
-Es lo esperado: GNOME no implementa `zwlr_layer_shell_v1`. Flux usa el fotograma estático del vídeo. Para vídeo real necesitas KDE, COSMIC, Hyprland, Sway u otro compositor con layer-shell.
+Es lo esperado: GNOME no implementa `zwlr_layer_shell_v1`. Tori usa el fotograma estático del vídeo. Para vídeo real necesitas KDE, COSMIC, Hyprland, Sway u otro compositor con layer-shell.
 
 **KDE no cambia el acento**
 
-Flux solo cambia el modo claro/oscuro en esquemas Breeze para no sobrescribir temas personalizados (por ejemplo WhiteSur). El acento sí se aplica siempre.
+Tori solo cambia el modo claro/oscuro en esquemas Breeze para no sobrescribir temas personalizados (por ejemplo WhiteSur). El acento sí se aplica siempre.
 
 **El HUD no aparece en GNOME/X11**
 
@@ -225,10 +234,8 @@ El HUD usa layer-shell cuando está disponible y, si no, una ventana fullscreen 
 
 ---
 
-## Agradecimientos y licencia
+## Licencia
 
-Flux es software libre bajo **GNU General Public License v3.0** (GPL-3.0). Consulta [LICENSE](LICENSE).
+Tori Wallpaper es software libre bajo **GNU General Public License v3.0** (GPL-3.0). Consulta [LICENSE](LICENSE).
 
-- Fork de **Aura** por [@antwny](https://github.com/antwny), con la interfaz original construida sobre [libcosmic](https://github.com/pop-os/libcosmic).
-- Motor de vídeo: [mpvpaper](https://github.com/GhostNaN/mpvpaper) y [mpv](https://mpv.io/).
-- Inspiraciones: [Papyrus](https://github.com/PSGtatitos/papyrus) y [skwd-wall](https://github.com/liixini/skwd-wall).
+Construido con [libcosmic](https://github.com/pop-os/libcosmic), [mpvpaper](https://github.com/GhostNaN/mpvpaper) y [mpv](https://mpv.io/). Parte del código deriva de Aura (© antwny), también GPL-3.0.

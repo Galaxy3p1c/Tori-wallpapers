@@ -9,13 +9,14 @@ override_dh_auto_test:
 	cargo test --release --locked || true
 
 override_dh_auto_install:
-	install -Dm755 target/release/flux debian/flux/usr/bin/flux
-	install -Dm644 resources/io.github.flux.Flux.desktop \
-		debian/flux/usr/share/applications/io.github.flux.Flux.desktop
-	install -Dm644 resources/icons/hicolor/scalable/apps/io.github.flux.Flux.svg \
-		debian/flux/usr/share/icons/hicolor/scalable/apps/io.github.flux.Flux.svg
-	install -Dm644 resources/io.github.flux.Flux.metainfo.xml \
-		debian/flux/usr/share/metainfo/io.github.flux.Flux.metainfo.xml
+	install -Dm755 target/release/tori debian/tori/usr/bin/tori
+	install -Dm644 resources/io.github.tori.Tori.desktop \
+		debian/tori/usr/share/applications/io.github.tori.Tori.desktop
+	cd resources/icons/hicolor && for icon in */apps/io.github.tori.Tori.*; do \
+		install -Dm644 "$$icon" "$(CURDIR)/debian/tori/usr/share/icons/hicolor/$$icon"; \
+	done
+	install -Dm644 resources/io.github.tori.Tori.metainfo.xml \
+		debian/tori/usr/share/metainfo/io.github.tori.Tori.metainfo.xml
 
 override_dh_auto_clean:
 	cargo clean || true

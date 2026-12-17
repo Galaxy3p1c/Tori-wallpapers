@@ -49,23 +49,23 @@ fn binary_available(bin: &std::ffi::OsStr) -> bool {
 pub fn socket_dir() -> PathBuf {
     if let Some(xdg) = std::env::var_os("XDG_RUNTIME_DIR") {
         if !xdg.is_empty() {
-            return PathBuf::from(xdg).join("flux");
+            return PathBuf::from(xdg).join("tori");
         }
     }
     let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
-    PathBuf::from(home).join(".cache/flux/ipc")
+    PathBuf::from(home).join(".cache/tori/ipc")
 }
 
 pub fn shader_cache_dir() -> PathBuf {
     if let Some(xdg) = std::env::var_os("XDG_CACHE_HOME") {
         if !xdg.is_empty() {
-            let p = PathBuf::from(xdg).join("flux/mpv_shaders");
+            let p = PathBuf::from(xdg).join("tori/mpv_shaders");
             let _ = std::fs::create_dir_all(&p);
             return p;
         }
     }
     let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
-    let p = PathBuf::from(home).join(".cache/flux/mpv_shaders");
+    let p = PathBuf::from(home).join(".cache/tori/mpv_shaders");
     let _ = std::fs::create_dir_all(&p);
     p
 }
@@ -229,7 +229,7 @@ pub fn find_mpvpaper_pids() -> Vec<u32> {
     pids
 }
 
-/// Finds processes owned by Flux whose command line contains `marker`.
+/// Finds processes owned by Tori whose command line contains `marker`.
 fn find_pids_with_marker(marker: &str) -> Vec<u32> {
     let mut pids = Vec::new();
     if let Ok(entries) = std::fs::read_dir("/proc") {
@@ -258,7 +258,7 @@ fn find_pids_with_marker(marker: &str) -> Vec<u32> {
     pids
 }
 
-/// Finds every process owned by this Flux instance: `mpvpaper`, `mpv` or
+/// Finds every process owned by this Tori instance: `mpvpaper`, `mpv` or
 /// `xwinwrap` processes whose command line references our private socket
 /// directory. This avoids touching unrelated mpv/mpvpaper processes.
 pub fn find_engine_pids() -> Vec<u32> {
@@ -320,7 +320,7 @@ pub fn detect_distro_command() -> (&'static str, &'static str) {
     }
     (
         "Linux",
-        "install mpv + ffmpeg with your package manager (or use the Flux installer, which detects it automatically)",
+        "install mpv + ffmpeg with your package manager (or use the Tori installer, which detects it automatically)",
     )
 }
 
@@ -625,10 +625,10 @@ impl WallpaperEngine {
         if !binary_available(&mpv_bin) {
             let (distro, cmd_str) = detect_distro_command();
             let err_msg = format!(
-                "No se encontró 'mpvpaper'. Usa el instalador de Flux (incluye el binario) o compílalo desde https://github.com/GhostNaN/mpvpaper. En {}: {}",
+                "No se encontró 'mpvpaper'. Usa el instalador de Tori (incluye el binario) o compílalo desde https://github.com/GhostNaN/mpvpaper. En {}: {}",
                 distro, cmd_str
             );
-            eprintln!("[Flux Engine] {}", err_msg);
+            eprintln!("[Tori Engine] {}", err_msg);
             return Err(std::io::Error::new(std::io::ErrorKind::NotFound, err_msg));
         }
         let use_systemd_run = can_use_systemd_run();
@@ -714,7 +714,7 @@ impl WallpaperEngine {
                             } else {
                                 format!("Error al iniciar mpvpaper: {} (output: {}, video: {})", fe, output, video_path)
                             };
-                            eprintln!("[Flux Engine] {}", err_msg);
+                            eprintln!("[Tori Engine] {}", err_msg);
                             return Err(std::io::Error::new(std::io::ErrorKind::Other, err_msg));
                         }
                     }
@@ -725,7 +725,7 @@ impl WallpaperEngine {
                     } else {
                         format!("Error al iniciar mpvpaper: {} (output: {}, video: {})", e, output, video_path)
                     };
-                    eprintln!("[Flux Engine] {}", err_msg);
+                    eprintln!("[Tori Engine] {}", err_msg);
                     return Err(std::io::Error::new(std::io::ErrorKind::Other, err_msg));
                 }
             }
@@ -746,7 +746,7 @@ impl WallpaperEngine {
                     status.code()
                 )
             };
-            eprintln!("[Flux Engine] {}", err_msg);
+            eprintln!("[Tori Engine] {}", err_msg);
             return Err(std::io::Error::new(std::io::ErrorKind::Other, err_msg));
         }
 
@@ -1013,7 +1013,7 @@ impl WallpaperEngine {
     }
 
     pub fn autostart_file() -> PathBuf {
-        Self::autostart_dir().join("io.github.flux.Flux.desktop")
+        Self::autostart_dir().join("io.github.tori.Tori.desktop")
     }
 
     pub fn write_autostart() -> std::io::Result<()> {
@@ -1025,28 +1025,28 @@ impl WallpaperEngine {
             || std::env::var_os("SNAP").is_some();
 
         let (exec_cmd, try_exec) = if is_sandboxed {
-            ("flatpak run io.github.flux.Flux --hidden".to_string(), "flatpak".to_string())
+            ("flatpak run io.github.tori.Tori --hidden".to_string(), "flatpak".to_string())
         } else {
             let home = std::env::var("HOME").unwrap_or_default();
-            let user_bin = PathBuf::from(&home).join(".local/bin/flux");
+            let user_bin = PathBuf::from(&home).join(".local/bin/tori");
             if user_bin.exists() {
                 (format!("{} --hidden", user_bin.display()), user_bin.display().to_string())
             } else if let Ok(exe) = std::env::current_exe() {
                 (format!("{} --hidden", exe.display()), exe.display().to_string())
             } else {
-                ("flux --hidden".to_string(), "flux".to_string())
+                ("tori --hidden".to_string(), "tori".to_string())
             }
         };
 
         let desktop_content = format!(
             "[Desktop Entry]\n\
             Type=Application\n\
-            Name=Flux\n\
+            Name=Tori Wallpaper\n\
             GenericName=Live Wallpaper Manager\n\
             Comment=Animated live wallpaper manager for Linux desktops\n\
             TryExec={}\n\
             Exec={}\n\
-            Icon=io.github.flux.Flux\n\
+            Icon=io.github.tori.Tori\n\
             Terminal=false\n\
             StartupNotify=false\n\
             X-GNOME-Autostart-enabled=true\n\

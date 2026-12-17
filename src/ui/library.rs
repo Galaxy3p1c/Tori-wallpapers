@@ -1,91 +1,75 @@
-use crate::app::{FluxApp, LibraryFilter, LibrarySort, Message};
+use crate::app::{ToriApp, LibraryFilter, LibrarySort, Message};
 use cosmic::iced::alignment::{Horizontal, Vertical};
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget;
 use cosmic::Element;
 
-impl FluxApp {
+use super::style;
+
+impl ToriApp {
     pub(crate) fn view_library(&self) -> Element<'_, Message> {
-        let search_input = widget::text_input::search_input(self.language.library_search_placeholder(), &self.search_query)
+        let lang = self.language;
+        let (count_all, count_live, count_static, count_favorites) = self.category_counts;
+
+        // Section heading: title + one-line summary of the library.
+        let heading = widget::column::with_capacity(2)
+            .spacing(2)
+            .width(Length::Fill)
+            .push(widget::text::title2(lang.nav_library()))
+            .push(widget::text::body(lang.library_summary(count_all, count_live, count_static)).class(style::muted_text()));
+
+        let search_input = widget::text_input::search_input(lang.library_search_placeholder(), &self.search_query)
             .on_input(Message::SearchChanged)
-            .width(Length::Fill);
+            .width(Length::Fixed(300.0));
 
         let (sort_icon, sort_label) = match self.library_sort {
-            LibrarySort::Newest => ("view-sort-descending-symbolic", self.language.library_sort_newest()),
-            LibrarySort::Oldest => ("view-sort-ascending-symbolic", self.language.library_sort_oldest()),
+            LibrarySort::Newest => ("view-sort-descending-symbolic", lang.library_sort_newest()),
+            LibrarySort::Oldest => ("view-sort-ascending-symbolic", lang.library_sort_oldest()),
         };
-
-        let sort_btn = widget::button::standard(sort_label)
-            .leading_icon(widget::icon::from_name(sort_icon))
+        let sort_btn = widget::button::icon(widget::icon::from_name(sort_icon))
+            .tooltip(sort_label)
             .on_press(Message::ToggleLibrarySort);
 
-        let search_row = widget::row::with_capacity(2)
+        let heading_row = widget::row::with_capacity(3)
             .spacing(10)
             .align_y(Alignment::Center)
+            .push(heading)
             .push(search_input)
             .push(sort_btn);
 
-        // Quick category filter counts (precalculated in O(1))
-        let (count_all, count_live, count_static, count_downloaded, count_favorites) = self.category_counts;
+        // Filter chips: label + count, solid purple when selected.
+        let chip = |label: &'static str, icon: &'static str, count: usize, filter: LibraryFilter| {
+            let selected = self.library_filter == filter;
+            let content = widget::row::with_capacity(3)
+                .spacing(8)
+                .align_y(Alignment::Center)
+                .push(widget::icon::from_name(icon).size(16))
+                .push(widget::text::body(label))
+                .push(widget::text::caption(count.to_string()));
+            widget::button::custom(content)
+                .padding([7, 14])
+                .class(style::chip(selected))
+                .on_press(Message::SelectLibraryFilter(filter))
+        };
 
-        let all_btn = if self.library_filter == LibraryFilter::All {
-            widget::button::suggested(format!("{} ({})", self.language.library_filter_all(), count_all))
-        } else {
-            widget::button::standard(format!("{} ({})", self.language.library_filter_all(), count_all))
-        }
-        .leading_icon(widget::icon::from_name("view-grid-symbolic"))
-        .on_press(Message::SelectLibraryFilter(LibraryFilter::All));
-
-        let live_btn = if self.library_filter == LibraryFilter::Live {
-            widget::button::suggested(format!("{} ({})", self.language.library_filter_live(), count_live))
-        } else {
-            widget::button::standard(format!("{} ({})", self.language.library_filter_live(), count_live))
-        }
-        .leading_icon(widget::icon::from_name("video-x-generic-symbolic"))
-        .on_press(Message::SelectLibraryFilter(LibraryFilter::Live));
-
-        let static_btn = if self.library_filter == LibraryFilter::Static {
-            widget::button::suggested(format!("{} ({})", self.language.library_filter_static(), count_static))
-        } else {
-            widget::button::standard(format!("{} ({})", self.language.library_filter_static(), count_static))
-        }
-        .leading_icon(widget::icon::from_name("image-x-generic-symbolic"))
-        .on_press(Message::SelectLibraryFilter(LibraryFilter::Static));
-
-        let downloaded_btn = if self.library_filter == LibraryFilter::Downloaded {
-            widget::button::suggested(format!("{} ({})", self.language.library_filter_downloaded(), count_downloaded))
-        } else {
-            widget::button::standard(format!("{} ({})", self.language.library_filter_downloaded(), count_downloaded))
-        }
-        .leading_icon(widget::icon::from_name("folder-download-symbolic"))
-        .on_press(Message::SelectLibraryFilter(LibraryFilter::Downloaded));
-
-        let favorites_btn = if self.library_filter == LibraryFilter::Favorites {
-            widget::button::suggested(format!("{} ({})", self.language.library_filter_favorites(), count_favorites))
-        } else {
-            widget::button::standard(format!("{} ({})", self.language.library_filter_favorites(), count_favorites))
-        }
-        .leading_icon(widget::icon::from_name("emblem-favorite-symbolic"))
-        .on_press(Message::SelectLibraryFilter(LibraryFilter::Favorites));
-
-        let open_folder_btn = widget::button::standard(self.language.open_in_file_manager())
-            .leading_icon(widget::icon::from_name("folder-open-symbolic"))
+        let open_folder_btn = widget::button::icon(widget::icon::from_name("folder-open-symbolic"))
+            .tooltip(lang.library_open_folder_tip())
             .on_press(Message::OpenWallpapersFolder);
 
         let filter_bar = widget::row::with_capacity(6)
             .spacing(8)
             .align_y(Alignment::Center)
-            .push(all_btn)
-            .push(live_btn)
-            .push(static_btn)
-            .push(downloaded_btn)
-            .push(favorites_btn)
+            .push(chip(lang.library_filter_all(), "view-grid-symbolic", count_all, LibraryFilter::All))
+            .push(chip(lang.library_filter_live(), "video-x-generic-symbolic", count_live, LibraryFilter::Live))
+            .push(chip(lang.library_filter_static(), "image-x-generic-symbolic", count_static, LibraryFilter::Static))
+            .push(chip(lang.library_filter_favorites(), "emblem-favorite-symbolic", count_favorites, LibraryFilter::Favorites))
+            .push(widget::space::horizontal())
             .push(open_folder_btn);
 
         let mut top_section = widget::column::with_capacity(4)
-            .spacing(10)
-            .push(search_row)
-            .push(widget::scrollable::horizontal(filter_bar));
+            .spacing(16)
+            .push(heading_row)
+            .push(filter_bar);
 
         // Favorites quick-rotation banner when browsing Favorites filter tab
         if self.library_filter == LibraryFilter::Favorites && count_favorites > 0 {
@@ -138,8 +122,9 @@ impl FluxApp {
                 .push(banner_actions);
 
             let banner_box = widget::container(banner_row)
-                .padding(12)
-                .width(Length::Fill);
+                .padding([12, 16])
+                .width(Length::Fill)
+                .class(style::panel());
 
             top_section = top_section.push(banner_box);
         }
@@ -178,28 +163,44 @@ impl FluxApp {
         }
 
         if self.videos.is_empty() {
-            let empty_msg = widget::column::with_capacity(4)
-                .spacing(14)
-                .align_x(Horizontal::Center)
-                .push(widget::text::title2(self.language.library_empty_title()))
-                .push(widget::text::body(self.language.library_empty_desc()))
+            let logo = widget::icon::from_svg_bytes(
+                include_bytes!("../../resources/icons/hicolor/scalable/apps/io.github.tori.Tori.svg").as_slice(),
+            )
+            .icon()
+            .size(112);
+
+            let actions = widget::row::with_capacity(2)
+                .spacing(12)
                 .push(
-                    widget::row::with_capacity(2)
-                        .spacing(12)
-                        .push(
-                            widget::button::suggested(self.language.library_btn_add_video())
-                                .leading_icon(widget::icon::from_name("list-add-symbolic"))
-                                .on_press(Message::PickVideoFile)
-                        )
-                        .push(
-                            widget::button::standard(self.language.library_btn_add_folder())
-                                .leading_icon(widget::icon::from_name("folder-symbolic"))
-                                .on_press(Message::PickFolder)
-                        )
+                    widget::button::standard(lang.library_btn_add_folder())
+                        .leading_icon(widget::icon::from_name("folder-new-symbolic"))
+                        .on_press(Message::PickFolder),
+                )
+                .push(
+                    widget::button::suggested(lang.library_btn_add_video())
+                        .leading_icon(widget::icon::from_name("list-add-symbolic"))
+                        .on_press(Message::PickVideoFile),
                 );
 
+            let empty_card = widget::container(
+                widget::column::with_capacity(4)
+                    .spacing(16)
+                    .align_x(Horizontal::Center)
+                    .push(logo)
+                    .push(widget::text::title2(lang.library_empty_title()))
+                    .push(
+                        widget::text::body(lang.library_empty_desc())
+                            .class(style::muted_text())
+                            .align_x(Horizontal::Center),
+                    )
+                    .push(actions),
+            )
+            .padding([40, 48])
+            .max_width(560.0)
+            .class(style::panel());
+
             return Element::from(
-                widget::container(empty_msg)
+                widget::container(empty_card)
                     .width(Length::Fill)
                     .height(Length::Fill)
                     .align_x(Horizontal::Center)
@@ -219,7 +220,6 @@ impl FluxApp {
                 LibraryFilter::All => true,
                 LibraryFilter::Live => v.is_video,
                 LibraryFilter::Static => !v.is_video,
-                LibraryFilter::Downloaded => v.is_downloaded,
                 LibraryFilter::Favorites => self.favorites_set.contains(v.path.to_string_lossy().as_ref()),
             };
 
@@ -290,104 +290,152 @@ impl FluxApp {
         let displayed_videos: Vec<_> = filtered_videos.into_iter().take(display_limit).collect();
         let load_more_label = self.language.library_btn_load_more();
 
+        let kind_video = lang.library_kind_video();
+        let kind_image = lang.library_kind_image();
+        let active_label = lang.library_active();
+        let apply_label = lang.library_apply();
+        let extracting_label = lang.library_extracting_frame();
+        let remove_tip = lang.library_remove_from_library();
+        let (fav_add_tip, fav_remove_tip) = (lang.library_fav_add(), lang.library_fav_remove());
+
         let grid = widget::responsive(move |size| {
-            let card_w = 264.0f32;
-            let gap = 16.0f32;
-            let available_w = size.width.max(280.0);
-            let cols = ((available_w + gap) / (card_w + gap)).floor().max(1.0) as usize;
+            // Cards stretch to fill the row: as many columns of at least
+            // MIN_CARD_W as fit, then share the leftover width evenly.
+            const MIN_CARD_W: f32 = 250.0;
+            const GAP: f32 = 18.0;
+            const PAD: f32 = 8.0;
+            let available_w = (size.width - 14.0).max(MIN_CARD_W);
+            let cols = ((available_w + GAP) / (MIN_CARD_W + GAP)).floor().max(1.0) as usize;
+            let card_w = ((available_w - GAP * (cols as f32 - 1.0)) / cols as f32).floor();
+            let thumb_h = ((card_w - PAD * 2.0) * 9.0 / 16.0).round();
 
             let mut cards_column = widget::column::with_capacity(displayed_videos.len() / cols + 2)
-                .spacing(gap)
-                .width(Length::Fill)
-                .align_x(Horizontal::Center);
+                .spacing(GAP)
+                .width(Length::Fill);
 
             for chunk in displayed_videos.chunks(cols) {
-                let mut card_row = widget::row::with_capacity(chunk.len())
-                    .spacing(gap)
-                    .align_y(Alignment::Center);
+                let mut card_row = widget::row::with_capacity(chunk.len()).spacing(GAP);
 
                 for video in chunk {
                     let path_str = video.path.to_string_lossy().to_string();
                     let is_active = active_paths.contains(path_str.as_str());
+                    let is_fav = favorites_set.contains(path_str.as_str());
+                    let apply_msg = Message::ApplyWallpaper {
+                        video_path: video.path.clone(),
+                        output: selected_output.clone(),
+                    };
 
-                    let mut card_content = widget::column::with_capacity(5).spacing(8).padding(12);
-
-                    if let Some(thumb) = &video.thumb_path {
-                        let mut img_btn = widget::button::image(thumb.clone())
-                            .width(240.0)
-                            .selected(is_active);
-                        if !is_active {
-                            img_btn = img_btn.on_press(Message::ApplyWallpaper {
-                                video_path: video.path.clone(),
-                                output: selected_output.clone(),
-                            });
-                        }
-                        card_content = card_content.push(img_btn);
-                    } else {
-                        let placeholder = widget::container(widget::text::body(self.language.library_extracting_frame()))
-                            .width(Length::Fixed(240.0))
-                            .height(Length::Fixed(135.0))
+                    // Thumbnail, clickable to apply.
+                    let thumb: Element<'_, Message> = match &video.thumb_path {
+                        Some(thumb) => widget::image(thumb.clone())
+                            .width(Length::Fill)
+                            .height(Length::Fixed(thumb_h))
+                            .content_fit(cosmic::iced::ContentFit::Cover)
+                            .border_radius(style::THUMB_RADIUS)
+                            .into(),
+                        None => widget::container(widget::text::caption(extracting_label))
+                            .width(Length::Fill)
+                            .height(Length::Fixed(thumb_h))
                             .align_x(Horizontal::Center)
-                            .align_y(Vertical::Center);
-                        card_content = card_content.push(placeholder);
+                            .align_y(Vertical::Center)
+                            .class(style::badge())
+                            .into(),
+                    };
+                    let mut thumb_area = widget::mouse_area(thumb);
+                    if !is_active {
+                        thumb_area = thumb_area.on_press(apply_msg.clone());
                     }
 
-                    let title = widget::text::body(&video.name).size(14);
-                    let size_lbl = widget::text::caption(&video.size_formatted);
-                    card_content = card_content.push(title).push(size_lbl);
-
-                    let apply_btn = if is_active {
-                        widget::button::suggested(self.language.library_active())
-                            .leading_icon(widget::icon::from_name("emblem-ok-symbolic"))
+                    // Overlays: kind badge (left) and favourite / remove (right).
+                    let (kind_icon, kind_text) = if video.is_video {
+                        ("video-x-generic-symbolic", kind_video)
                     } else {
-                        widget::button::standard(self.language.library_apply())
-                            .leading_icon(widget::icon::from_name("view-fullscreen-symbolic"))
-                            .on_press(Message::ApplyWallpaper {
-                                video_path: video.path.clone(),
-                                output: selected_output.clone(),
-                            })
+                        ("image-x-generic-symbolic", kind_image)
                     };
+                    let kind_badge = widget::container(
+                        widget::row::with_capacity(2)
+                            .spacing(5)
+                            .align_y(Alignment::Center)
+                            .push(widget::icon::from_name(kind_icon).size(12))
+                            .push(widget::text::caption(kind_text)),
+                    )
+                    .padding([3, 9])
+                    .class(style::badge());
 
-                    let is_fav = favorites_set.contains(path_str.as_str());
-                    let fav_tooltip = if is_fav {
-                        self.language.library_fav_remove()
-                    } else {
-                        self.language.library_fav_add()
-                    };
-
-                    let mut fav_btn = widget::button::icon(widget::icon::from_name("emblem-favorite-symbolic"))
-                        .tooltip(fav_tooltip)
+                    let fav_btn = widget::button::icon(widget::icon::from_name("emblem-favorite-symbolic"))
+                        .extra_small()
+                        .class(style::overlay_button(is_fav))
+                        .tooltip(if is_fav { fav_remove_tip } else { fav_add_tip })
                         .on_press(Message::ToggleFavorite(video.path.clone()));
 
-                    if is_fav {
-                        fav_btn = fav_btn.class(cosmic::theme::Button::Suggested);
+                    let mut overlay_row = widget::row::with_capacity(4)
+                        .spacing(6)
+                        .align_y(Alignment::Center)
+                        .push(kind_badge)
+                        .push(widget::space::horizontal());
+                    // Files added one by one can be removed (the file stays on disk).
+                    if custom_videos.contains(&path_str) {
+                        overlay_row = overlay_row.push(
+                            widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
+                                .extra_small()
+                                .class(style::overlay_button(false))
+                                .tooltip(remove_tip)
+                                .on_press(Message::RemoveWallpaperFromLibrary(video.path.clone())),
+                        );
                     }
+                    overlay_row = overlay_row.push(fav_btn);
 
-                    let mut action_row = widget::row::with_capacity(3)
+                    let thumb_stack = cosmic::iced::widget::Stack::new()
+                        .width(Length::Fill)
+                        .push(thumb_area)
+                        .push(widget::container(overlay_row).padding(8).width(Length::Fill));
+
+                    // Footer: name + size, and the apply action or "active" tag.
+                    let name: String = if video.name.chars().count() > 26 {
+                        format!("{}…", video.name.chars().take(25).collect::<String>())
+                    } else {
+                        video.name.clone()
+                    };
+                    let info = widget::column::with_capacity(2)
+                        .spacing(2)
+                        .width(Length::Fill)
+                        .push(widget::text::heading(name))
+                        .push(widget::text::caption(video.size_formatted.clone()).class(style::muted_text()));
+
+                    let action: Element<'_, Message> = if is_active {
+                        widget::container(
+                            widget::row::with_capacity(2)
+                                .spacing(6)
+                                .align_y(Alignment::Center)
+                                .push(widget::icon::from_name("emblem-ok-symbolic").size(14))
+                                .push(widget::text::caption_heading(active_label)),
+                        )
+                        .padding([5, 12])
+                        .class(style::badge_accent(false))
+                        .into()
+                    } else {
+                        widget::button::custom(widget::text::caption_heading(apply_label))
+                            .padding([5, 14])
+                            .class(style::chip(false))
+                            .on_press(apply_msg)
+                            .into()
+                    };
+
+                    let footer = widget::row::with_capacity(2)
                         .spacing(8)
                         .align_y(Alignment::Center)
-                        .push(apply_btn)
-                        .push(fav_btn);
+                        .padding([10, 6, 4, 6])
+                        .push(info)
+                        .push(action);
 
-                    // Safe delete vs remove: distinguish online download vs user file
-                    if video.is_downloaded {
-                        action_row = action_row.push(
-                            widget::button::icon(widget::icon::from_name("user-trash-symbolic"))
-                                .on_press(Message::RemoveWallpaperFromLibrary(video.path.clone()))
-                        );
-                    } else if custom_videos.contains(&path_str) {
-                        action_row = action_row.push(
-                            widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
-                                .on_press(Message::RemoveWallpaperFromLibrary(video.path.clone()))
-                        );
-                    }
+                    let card = widget::container(
+                        widget::column::with_capacity(2).push(thumb_stack).push(footer),
+                    )
+                    .padding(PAD)
+                    .width(Length::Fixed(card_w))
+                    .class(style::card(is_active));
 
-                    card_content = card_content.push(action_row);
-
-                    let card_container = widget::container(card_content)
-                        .width(Length::Fixed(card_w));
-
-                    card_row = card_row.push(card_container);
+                    card_row = card_row.push(card);
                 }
                 cards_column = cards_column.push(card_row);
             }
@@ -397,19 +445,20 @@ impl FluxApp {
                     .leading_icon(widget::icon::from_name("go-down-symbolic"))
                     .on_press(Message::LoadMoreLibraryWallpapers);
 
-                let load_more_container = widget::container(load_more_btn)
-                    .width(Length::Fill)
-                    .align_x(Horizontal::Center)
-                    .padding(16);
-
-                cards_column = cards_column.push(load_more_container);
+                cards_column = cards_column.push(
+                    widget::container(load_more_btn)
+                        .width(Length::Fill)
+                        .align_x(Horizontal::Center)
+                        .padding(16),
+                );
             }
 
-            cards_column.into()
+            // Bottom padding so the last row's shadow is not clipped.
+            widget::container(cards_column).padding([4, 14, 18, 0]).into()
         });
 
         let main_layout = widget::column::with_capacity(2)
-            .spacing(14)
+            .spacing(20)
             .push(top_section)
             .push(widget::scrollable(grid).height(Length::Fill));
 

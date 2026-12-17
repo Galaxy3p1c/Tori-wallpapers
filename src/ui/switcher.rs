@@ -1,4 +1,4 @@
-use crate::app::{FluxApp, Message};
+use crate::app::{ToriApp, Message};
 use crate::config::SwitcherStyle;
 use crate::theme::colors::*;
 use cosmic::iced::alignment::{Horizontal, Vertical};
@@ -6,7 +6,7 @@ use cosmic::iced::{Alignment, Length};
 use cosmic::widget;
 use cosmic::Element;
 
-impl FluxApp {
+impl ToriApp {
     pub(crate) fn view_quick_switcher(&self) -> Element<'_, Message> {
         match self.config.switcher_style {
             SwitcherStyle::Classic => self.view_classic_switcher(),
@@ -391,7 +391,7 @@ pub(crate) fn cinematic_hit_test(
     None
 }
 
-impl FluxApp {
+impl ToriApp {
     pub(crate) fn view_cinematic_switcher(&self) -> Element<'_, Message> {
         let pool = self.switcher_pool();
         let n = pool.len();

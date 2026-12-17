@@ -285,11 +285,11 @@ pub fn video_poster_frame(video: &Path) -> Result<PathBuf, String> {
 fn frames_cache_dir() -> PathBuf {
     if let Ok(xdg) = std::env::var("XDG_CACHE_HOME") {
         if !xdg.is_empty() {
-            return PathBuf::from(xdg).join("flux").join("frames");
+            return PathBuf::from(xdg).join("tori").join("frames");
         }
     }
     let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
-    PathBuf::from(home).join(".cache/flux/frames")
+    PathBuf::from(home).join(".cache/tori/frames")
 }
 
 fn file_hash(path: &Path) -> String {
@@ -387,10 +387,10 @@ const STATIC_PID_FILE: &str = "static_wallpaper.pid";
 
 fn static_pid_path() -> PathBuf {
     let dir = if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR") {
-        PathBuf::from(runtime).join("flux")
+        PathBuf::from(runtime).join("tori")
     } else {
         let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
-        PathBuf::from(home).join(".cache/flux/run")
+        PathBuf::from(home).join(".cache/tori/run")
     };
     let _ = std::fs::create_dir_all(&dir);
     dir.join(STATIC_PID_FILE)
@@ -442,14 +442,14 @@ mod tests {
     #[test]
     fn test_file_hash_changes_with_path() {
         assert_ne!(
-            file_hash(Path::new("/tmp/flux_a.jpg")),
-            file_hash(Path::new("/tmp/flux_b.jpg"))
+            file_hash(Path::new("/tmp/tori_a.jpg")),
+            file_hash(Path::new("/tmp/tori_b.jpg"))
         );
     }
 
     #[test]
     fn test_missing_static_wallpaper_errors() {
-        let result = set_static_wallpaper(Path::new("/nonexistent/flux.jpg"), None);
+        let result = set_static_wallpaper(Path::new("/nonexistent/tori.jpg"), None);
         assert!(result.is_err());
     }
 }

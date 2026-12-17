@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.tori.Tori</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Tori Wallpaper</name>
+  <summary>Animated live wallpaper manager for every Linux desktop</summary>
+  <description>
+    <p>
+      Tori is an elegant, high-performance animated live wallpaper manager built natively
+      with Rust. It runs on COSMIC, KDE Plasma 6, GNOME, Hyprland, Sway and any other
+      Wayland compositor with layer-shell support, as well as X11 desktops.
+    </p>
+    <p>
+      Designed to deliver immersive desktop aesthetics without compromising system efficiency,
+      Tori adapts its wallpaper engine and system theming to the desktop it is running on.
+    </p>
+    <ul>
+      <li>Your files, your library: add your own videos, images or whole folders. Nothing is downloaded behind your back.</li>
+      <li>60fps Native Performance: built with Rust, libcosmic and wgpu for smooth rendering.</li>
+      <li>Hardware-Accelerated GPU Decoding: High-efficiency video playback keeping CPU overhead and battery drain near zero.</li>
+      <li>Multi-Desktop Auto-Theming: Synchronises accent colours and dark/light mode on COSMIC, KDE Plasma and GNOME.</li>
+      <li>Distro Agnostic: Works on Arch, Fedora, Debian/Ubuntu, openSUSE, Void, Alpine and any other distribution.</li>
+      <li>Adaptive Backends: Wayland layer-shell (mpvpaper), X11 (xwinwrap) and native static wallpapers for desktops without live support.</li>
+      <li>Intelligent Resource Throttling: Automatically pauses or throttles playback when fullscreen windows or games are active.</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.tori.Tori.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Your own library of live and static wallpapers</caption>
+      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/docs/screenshots/library.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>About Tori Wallpaper</caption>
+      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/docs/screenshots/about.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings: performance, smart pause and auto-theming</caption>
+      <image type="source">https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/docs/screenshots/settings.png</image>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <id>com.system76.CosmicApplication</id>
+    <binary>tori</binary>
+  </provides>
+  <categories>
+    <category>Settings</category>
+    <category>DesktopSettings</category>
+  </categories>
+  <developer id="io.github.galaxy3p1c">
+    <name>Galaxy3p1c</name>
+  </developer>
+  <url type="homepage">https://github.com/Galaxy3p1c/Flex-Live-wallpapers</url>
+  <url type="bugtracker">https://github.com/Galaxy3p1c/Flex-Live-wallpapers/issues</url>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="2.0.0" date="2026-12-17">
+      <description>
+        <p>First release of Tori Wallpaper.</p>
+        <ul>
+          <li>Live and static wallpapers from your own videos, images and folders.</li>
+          <li>Runs on COSMIC, KDE Plasma, GNOME, Hyprland, Sway, other layer-shell compositors and X11.</li>
+          <li>Per-display wallpapers, smart pause at 0% GPU and automatic accent theming.</li>
+          <li>Quick switcher (tori switcher) and command-line control.</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>
