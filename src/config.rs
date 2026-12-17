@@ -203,7 +203,7 @@ pub fn default_library_dirs() -> Vec<String> {
 impl Default for Config {
     fn default() -> Self {
         Self {
-            version: Some("2.0.0".into()),
+            version: Some(env!("CARGO_PKG_VERSION").into()),
             current: None,
             wallpapers: HashMap::new(),
             dirs: default_library_dirs(),

@@ -1,5 +1,5 @@
 Name:           tori
-Version:        2.0.0
+Version:        2.1.0
 Release:        1%{?dist}
 Summary:        Live wallpaper manager for every Linux desktop
 
@@ -74,6 +74,6 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &> /dev/null || :
 %{_datadir}/metainfo/io.github.tori.Tori.metainfo.xml
 
 %changelog
-* Thu Dec 17 2026 Galaxy3p1c <galaxy3p1c@users.noreply.github.com> - 2.0.0-1
+* Thu Dec 17 2026 Galaxy3p1c <galaxy3p1c@users.noreply.github.com> - 2.1.0-1
 - First release of Tori Wallpaper
 - Live and static wallpapers from the user's own files on any Linux desktop

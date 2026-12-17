@@ -1,6 +1,6 @@
 [package]
 name = "tori"
-version = "2.0.0"
+version = "2.1.0"
 edition = "2021"
 description = "Live wallpaper manager for every Linux desktop: COSMIC, KDE Plasma, GNOME, wlroots (Hyprland/Sway) and X11"
 authors = ["Galaxy3p1c"]

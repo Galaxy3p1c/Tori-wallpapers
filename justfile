@@ -81,7 +81,7 @@ uninstall:
     @echo "Tori uninstalled from ~/.local"
 
 # Package binary and assets for release
-package version="2.0.0": build
+package version="2.1.0": build
     @rm -rf "target/package/tori-v{{version}}-x86_64-linux"
     @mkdir -p "target/package/tori-v{{version}}-x86_64-linux"
     cp target/release/tori "target/package/tori-v{{version}}-x86_64-linux/"
@@ -102,7 +102,7 @@ package version="2.0.0": build
     @echo "Package created at target/package/tori-v{{version}}-x86_64-linux.tar.gz"
 
 # Build an AppImage (requires linuxdeploy + appimagetool)
-appimage version="2.0.0":
+appimage version="2.1.0":
     bash packaging/appimage/build.sh {{version}}
 
 # Build an Arch package (requires makepkg)
