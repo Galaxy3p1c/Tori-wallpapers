@@ -1,9 +1,9 @@
-use crate::app::{FluxApp, Message};
+use crate::app::{ToriApp, Message};
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget;
 use cosmic::Element;
 
-impl FluxApp {
+impl ToriApp {
     pub(crate) fn view_settings(&self) -> Element<'_, Message> {
         let mut col = widget::column::with_capacity(7)
             .spacing(18)
@@ -429,7 +429,7 @@ impl FluxApp {
                             .spacing(12)
                             .align_y(Alignment::Center)
                             .push(
-                                widget::container(widget::text::body("flux switcher").size(13))
+                                widget::container(widget::text::body("tori switcher").size(13))
                                     .padding([6, 12])
                                     .class(cosmic::theme::Container::Card)
                             )

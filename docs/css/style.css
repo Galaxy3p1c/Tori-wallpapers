@@ -1,5 +1,5 @@
 /* ==========================================================================
-   EPWALLS — Live Wallpaper Engine for every Linux desktop
+   TORI — Live Wallpaper Engine for every Linux desktop
    Design System Inspired by Noctis (noctisapp.cc)
    Typography: Hanken Grotesk + JetBrains Mono
    ========================================================================== */
@@ -8,7 +8,7 @@
 
 :root {
   /* Surface & Base Colors (Pure Pitch Black Aesthetic) */
-  --bg-0: #000000;
+  --bg-0: #0B0A0F;
   --bg-1: #0e0e10;
   --bg-2: #161618;
   --bg-elevated: #1e1e22;
@@ -23,15 +23,15 @@
   --ink-dim: #55555c;
 
   /* Project Accent (Vivid Cosmic Purple) */
-  --accent-50: rgba(168, 85, 247, 0.08);
-  --accent-100: rgba(168, 85, 247, 0.16);
-  --accent-300: #d8b4fe;
-  --accent-400: #c084fc;
-  --accent-500: #a855f7;
-  --accent-600: #9333ea;
-  --accent-700: #7e22ce;
-  --accent-glow: rgba(168, 85, 247, 0.45);
-  --accent-violet: #a855f7;
+  --accent-50: rgba(139, 92, 246, 0.08);
+  --accent-100: rgba(139, 92, 246, 0.16);
+  --accent-300: #c4b5fd;
+  --accent-400: #a78bfa;
+  --accent-500: #8B5CF6;
+  --accent-600: #7c3aed;
+  --accent-700: #6d28d9;
+  --accent-glow: rgba(139, 92, 246, 0.45);
+  --accent-violet: #8B5CF6;
   --accent-cyan: #38bdf8;
   --ok: #3fb950;
 
@@ -336,7 +336,7 @@ body {
   width: 100vw;
   max-width: 1300px;
   height: 650px;
-  background: radial-gradient(circle at 35% 30%, rgba(168, 85, 247, 0.22) 0%, transparent 60%),
+  background: radial-gradient(circle at 35% 30%, rgba(139, 92, 246, 0.22) 0%, transparent 60%),
               radial-gradient(circle at 65% 35%, rgba(147, 51, 234, 0.16) 0%, transparent 60%),
               radial-gradient(circle at 50% 65%, rgba(56, 189, 248, 0.08) 0%, transparent 70%);
   filter: blur(85px);
@@ -491,7 +491,7 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent-400);
-  background: rgba(168, 85, 247, 0.14);
+  background: rgba(139, 92, 246, 0.14);
   padding: 2px 8px;
   border-radius: var(--r-pill);
   font-weight: 600;
@@ -549,13 +549,13 @@ body {
   border: 1px solid var(--line);
   background: var(--bg-1);
   overflow: hidden;
-  box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.95), 0 0 50px -10px rgba(168, 85, 247, 0.2);
+  box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.95), 0 0 50px -10px rgba(139, 92, 246, 0.2);
   position: relative;
   transition: box-shadow 0.4s var(--ease), border-color 0.4s var(--ease);
 }
 .hero__stage:hover {
   border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 30px 85px -15px rgba(0, 0, 0, 0.98), 0 0 65px -5px rgba(168, 85, 247, 0.32);
+  box-shadow: 0 30px 85px -15px rgba(0, 0, 0, 0.98), 0 0 65px -5px rgba(139, 92, 246, 0.32);
 }
 
 .hero__video {
@@ -867,7 +867,7 @@ body {
   display: inline-block;
 }
 .swatch-pip.amber { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-.swatch-pip.violet { background: #a855f7; box-shadow: 0 0 8px #a855f7; }
+.swatch-pip.violet { background: #8B5CF6; box-shadow: 0 0 8px #8B5CF6; }
 
 /* Mechanical 3D Keycaps (<kbd>) */
 .cosmic-keycap {
@@ -916,7 +916,7 @@ body {
 .wallpaper-pill.active {
   color: var(--ink-0);
   border-color: var(--accent-500);
-  background: rgba(168, 85, 247, 0.14);
+  background: rgba(139, 92, 246, 0.14);
   transform: translateY(-1px);
 }
 
@@ -984,7 +984,7 @@ body {
   font-size: 0.72rem;
   text-transform: uppercase;
   color: var(--accent-400);
-  background: rgba(168, 85, 247, 0.14);
+  background: rgba(139, 92, 246, 0.14);
   padding: 4px 10px;
   border-radius: var(--r-pill);
   width: fit-content;
@@ -1035,7 +1035,7 @@ body {
 .cmp__table th.highlight,
 .cmp__table td.highlight {
   color: var(--ink-0);
-  background: rgba(168, 85, 247, 0.06);
+  background: rgba(139, 92, 246, 0.06);
 }
 
 .cmp__table tbody tr:last-child td {
@@ -1060,7 +1060,7 @@ body {
 .cmp__check-icon {
   color: var(--accent-400);
   flex-shrink: 0;
-  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.4));
+  filter: drop-shadow(0 0 6px rgba(139, 92, 246, 0.4));
 }
 
 /* ==========================================================================
@@ -1174,17 +1174,17 @@ body {
 }
 
 .dl__card.featured {
-  border-color: rgba(168, 85, 247, 0.45);
-  background: radial-gradient(100% 50% at 50% 0%, rgba(168, 85, 247, 0.12) 0%, transparent 100%), var(--bg-1);
-  box-shadow: 0 10px 40px -10px rgba(168, 85, 247, 0.18);
+  border-color: rgba(139, 92, 246, 0.45);
+  background: radial-gradient(100% 50% at 50% 0%, rgba(139, 92, 246, 0.12) 0%, transparent 100%), var(--bg-1);
+  box-shadow: 0 10px 40px -10px rgba(139, 92, 246, 0.18);
 }
 
 .dl__badge {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--accent-400);
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.35);
   padding: 3px 10px;
   border-radius: var(--r-pill);
   text-transform: uppercase;
@@ -1292,12 +1292,12 @@ body {
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   overflow: hidden;
-  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.95), 0 0 40px -10px rgba(168, 85, 247, 0.12);
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.95), 0 0 40px -10px rgba(139, 92, 246, 0.12);
   transition: border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
 }
 .cli-console:hover {
-  border-color: rgba(168, 85, 247, 0.35);
-  box-shadow: 0 28px 75px -16px rgba(0, 0, 0, 0.98), 0 0 55px -8px rgba(168, 85, 247, 0.2);
+  border-color: rgba(139, 92, 246, 0.35);
+  box-shadow: 0 28px 75px -16px rgba(0, 0, 0, 0.98), 0 0 55px -8px rgba(139, 92, 246, 0.2);
 }
 
 .cli-console__header {
@@ -1367,7 +1367,7 @@ body {
   color: var(--ink-0);
 }
 .cli-filter-btn.active {
-  background: rgba(168, 85, 247, 0.18);
+  background: rgba(139, 92, 246, 0.18);
   color: var(--accent-400);
   font-weight: 600;
 }
@@ -1393,7 +1393,7 @@ body {
   border-bottom: none;
 }
 .cli-row:hover {
-  background: rgba(168, 85, 247, 0.05);
+  background: rgba(139, 92, 246, 0.05);
 }
 
 .cli-row.hidden {
@@ -1435,7 +1435,7 @@ body {
 }
 .cli-row .row-copy-btn:hover {
   color: var(--accent-400);
-  background: rgba(168, 85, 247, 0.12);
+  background: rgba(139, 92, 246, 0.12);
 }
 
 .cli-console__footer {

@@ -1,7 +1,7 @@
 //! Runtime detection of the Linux session, desktop environment and the
 //! capabilities each one exposes.
 //!
-//! Flux supports three wallpaper backends:
+//! Tori supports three wallpaper backends:
 //!
 //! * `mpvpaper` on Wayland compositors that implement `zwlr_layer_shell_v1`
 //!   (COSMIC, KDE Plasma 6, Hyprland, Sway, River, Wayfire, Labwc, Niri…).
@@ -221,7 +221,7 @@ impl DesktopEnv {
             .collect()
     }
 
-    /// Human readable one-liner used in About/Settings and `flux status`.
+    /// Human readable one-liner used in About/Settings and `tori status`.
     pub fn summary(&self) -> String {
         format!(
             "{} · {} · {}",

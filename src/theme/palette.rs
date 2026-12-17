@@ -40,7 +40,7 @@ pub fn extract_palette(thumb_path: &Path) -> Option<PaletteResult> {
     let sample = image::imageops::resize(&img, 100, 100, image::imageops::FilterType::Nearest);
 
     let mut best_vibrancy = -1.0f32;
-    let mut best_color = RgbColor { r: 0.2235, g: 1.0, b: 0.0784 };
+    let mut best_color = RgbColor { r: 0.5451, g: 0.3608, b: 0.9647 }; // Tori purple #8B5CF6
     let mut total_lum = 0.0;
     let count = (sample.width() * sample.height()) as f64;
 
@@ -294,7 +294,7 @@ mod tests {
 
     #[test]
     fn test_atomic_write() {
-        let temp_dir = std::env::temp_dir().join(format!("flux_test_theme_{}", std::process::id()));
+        let temp_dir = std::env::temp_dir().join(format!("tori_test_theme_{}", std::process::id()));
         let target = temp_dir.join("test_file");
         atomic_write(&target, "hello world");
         assert_eq!(std::fs::read_to_string(&target).unwrap(), "hello world");

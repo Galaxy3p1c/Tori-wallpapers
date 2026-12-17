@@ -1,6 +1,6 @@
 //! Cross-desktop integration layer.
 //!
-//! Flux is no longer tied to COSMIC: this module detects the running
+//! Tori is no longer tied to COSMIC: this module detects the running
 //! session and provides the right wallpaper setters and theming hooks for
 //! Wayland layer-shell compositors, X11 and GNOME-like desktops.
 

@@ -1,11 +1,11 @@
-use crate::app::{FluxApp, Message};
+use crate::app::{ToriApp, Message};
 use crate::scanner::IMAGE_EXTENSIONS;
 use cosmic::iced::alignment::Horizontal;
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget;
 use cosmic::Element;
 
-impl FluxApp {
+impl ToriApp {
     pub(crate) fn view_monitors(&self) -> Element<'_, Message> {
         let mut col = widget::column::with_capacity(self.outputs.len() + 3)
             .spacing(18)

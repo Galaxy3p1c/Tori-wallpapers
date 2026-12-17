@@ -1,10 +1,10 @@
-use crate::app::{FluxApp, Message};
+use crate::app::{ToriApp, Message};
 use cosmic::iced::alignment::Horizontal;
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget;
 use cosmic::Element;
 
-impl FluxApp {
+impl ToriApp {
     pub(crate) fn view_now_playing_bar(&self) -> Element<'_, Message> {
         let has_wallpapers = !self.config.wallpapers.is_empty();
 

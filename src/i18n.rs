@@ -507,8 +507,8 @@ impl Language {
 
     pub fn settings_theme_mode_manual_desc(&self) -> &'static str {
         match self {
-            Language::Es => "Flux no modificará el modo oscuro/claro del sistema, respetando tu configuración manual o programada.",
-            Language::En => "Flux will not alter the system dark/light mode, respecting your manual or scheduled system settings.",
+            Language::Es => "Tori no modificará el modo oscuro/claro del sistema, respetando tu configuración manual o programada.",
+            Language::En => "Tori will not alter the system dark/light mode, respecting your manual or scheduled system settings.",
         }
     }
 
@@ -535,8 +535,8 @@ impl Language {
 
     pub fn status_theme_mode_manual(&self) -> &'static str {
         match self {
-            Language::Es => "✨ Modo del sistema sin alterar por Flux",
-            Language::En => "✨ System theme mode left unaltered by Flux",
+            Language::Es => "✨ Modo del sistema sin alterar por Tori",
+            Language::En => "✨ System theme mode left unaltered by Tori",
         }
     }
 
@@ -580,8 +580,8 @@ impl Language {
     #[allow(dead_code)]
     pub fn settings_persistence_desc(&self) -> &'static str {
         match self {
-            Language::Es => "Flux funciona como centro de control. Al cerrar esta ventana, tu fondo animado continuará reproduciéndose sin problemas en tu compositor Wayland a través de mpvpaper, liberando el 100% de la memoria de la interfaz.",
-            Language::En => "Flux serves as a control center. When this window is closed, your live wallpaper keeps playing seamlessly in your Wayland compositor via mpvpaper, freeing 100% of the UI memory.",
+            Language::Es => "Tori funciona como centro de control. Al cerrar esta ventana, tu fondo animado continuará reproduciéndose sin problemas en tu compositor Wayland a través de mpvpaper, liberando el 100% de la memoria de la interfaz.",
+            Language::En => "Tori serves as a control center. When this window is closed, your live wallpaper keeps playing seamlessly in your Wayland compositor via mpvpaper, freeing 100% of the UI memory.",
         }
     }
 
@@ -634,8 +634,8 @@ impl Language {
     #[allow(dead_code)]
     pub fn about_summary_desc(&self) -> &'static str {
         match self {
-            Language::Es => "Flux fue concebido para transformar la experiencia de fondos de pantalla animados en Linux. Aprovechando el poder nativo de Rust y libcosmic, ofrece un rendimiento fluido de 60 FPS con huella de memoria ultraligera, decodificación completa por GPU y sincronización automática de color.",
-            Language::En => "Flux was engineered to redefine animated live wallpapers on Linux. Harnessing native Rust and libcosmic, it delivers smooth 60 FPS playback with minimal memory footprint, full GPU hardware acceleration, and dynamic system color synchronization.",
+            Language::Es => "Tori fue concebido para transformar la experiencia de fondos de pantalla animados en Linux. Aprovechando el poder nativo de Rust y libcosmic, ofrece un rendimiento fluido de 60 FPS con huella de memoria ultraligera, decodificación completa por GPU y sincronización automática de color.",
+            Language::En => "Tori was engineered to redefine animated live wallpapers on Linux. Harnessing native Rust and libcosmic, it delivers smooth 60 FPS playback with minimal memory footprint, full GPU hardware acceleration, and dynamic system color synchronization.",
         }
     }
 
@@ -691,8 +691,8 @@ impl Language {
 
     pub fn about_up_to_date(&self) -> &'static str {
         match self {
-            Language::Es => "Flux está al día con la última versión.",
-            Language::En => "Flux is up to date.",
+            Language::Es => "Tori está al día con la última versión.",
+            Language::En => "Tori is up to date.",
         }
     }
 
@@ -719,8 +719,8 @@ impl Language {
 
     pub fn about_restart_btn(&self) -> &'static str {
         match self {
-            Language::Es => "Reiniciar Flux",
-            Language::En => "Restart Flux",
+            Language::Es => "Reiniciar Tori",
+            Language::En => "Restart Tori",
         }
     }
 
@@ -1066,8 +1066,8 @@ impl Language {
 
     pub fn tray_open(&self) -> &'static str {
         match self {
-            Language::Es => "Abrir Flux",
-            Language::En => "Open Flux",
+            Language::Es => "Abrir Tori",
+            Language::En => "Open Tori",
         }
     }
 
@@ -1101,8 +1101,8 @@ impl Language {
 
     pub fn tray_quit(&self) -> &'static str {
         match self {
-            Language::Es => "Salir de Flux",
-            Language::En => "Quit Flux",
+            Language::Es => "Salir de Tori",
+            Language::En => "Quit Tori",
         }
     }
 
@@ -1761,8 +1761,8 @@ impl Language {
 
     pub fn settings_switcher_copied(&self) -> &'static str {
         match self {
-            Language::Es => "Comando copiado al portapapeles: flux switcher",
-            Language::En => "Command copied to clipboard: flux switcher",
+            Language::Es => "Comando copiado al portapapeles: tori switcher",
+            Language::En => "Command copied to clipboard: tori switcher",
         }
     }
 

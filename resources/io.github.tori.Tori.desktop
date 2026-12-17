@@ -1,11 +1,11 @@
 [Desktop Entry]
 Version=1.5
 Type=Application
-Name=Flux
+Name=Tori Wallpaper
 GenericName=Live Wallpaper Manager
 Comment=Animated live wallpaper manager for Linux desktops
-Exec=flux
-Icon=io.github.flux.Flux
+Exec=tori
+Icon=io.github.tori.Tori
 Terminal=false
 StartupNotify=true
 Categories=Settings;DesktopSettings;

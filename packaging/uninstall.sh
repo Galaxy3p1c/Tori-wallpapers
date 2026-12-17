@@ -2,12 +2,12 @@
 set -e
 
 # ==============================================================================
-# Flux - Desinstalador
+# Tori - Desinstalador
 #
 # Uso:
 #   ./uninstall.sh            Desinstala de ~/.local
 #   ./uninstall.sh --system   Desinstala de /usr/local (requiere sudo)
-#   ./uninstall.sh --purge    Elimina también ~/.config/flux y ~/.cache/flux
+#   ./uninstall.sh --purge    Elimina también ~/.config/tori y ~/.cache/tori
 # ==============================================================================
 
 MODE="auto"
@@ -33,19 +33,19 @@ done
 remove_runtime_files() {
     # Detiene el motor y elimina sockets/PID temporales de la sesión.
     local runtime="${XDG_RUNTIME_DIR:-/tmp}"
-    rm -rf "${runtime}/flux" 2>/dev/null || true
-    rm -rf "${HOME}/.cache/flux/ipc" "${HOME}/.cache/flux/run" 2>/dev/null || true
+    rm -rf "${runtime}/tori" 2>/dev/null || true
+    rm -rf "${HOME}/.cache/tori/ipc" "${HOME}/.cache/tori/run" 2>/dev/null || true
 }
 
 remove_from_prefix() {
     local P="$1"
     local REMOVED=0
     for file in \
-        "${P}/bin/flux" \
+        "${P}/bin/tori" \
         "${P}/bin/mpvpaper" \
-        "${P}/share/applications/io.github.flux.Flux.desktop" \
-        "${P}/share/icons/hicolor/scalable/apps/io.github.flux.Flux.svg" \
-        "${P}/share/metainfo/io.github.flux.Flux.metainfo.xml"; do
+        "${P}/share/applications/io.github.tori.Tori.desktop" \
+        "${P}/share/icons/hicolor"/*/apps/io.github.tori.Tori.* \
+        "${P}/share/metainfo/io.github.tori.Tori.metainfo.xml"; do
         if [ -f "$file" ]; then
             rm -f "$file"
             REMOVED=1
@@ -55,9 +55,9 @@ remove_from_prefix() {
     if [ "$REMOVED" -eq 1 ]; then
         command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "${P}/share/applications" 2>/dev/null || true
         command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -f -t "${P}/share/icons/hicolor" 2>/dev/null || true
-        echo "Flux desinstalado de ${P}"
+        echo "Tori desinstalado de ${P}"
     else
-        echo "No se encontró una instalación de Flux en ${P}"
+        echo "No se encontró una instalación de Tori en ${P}"
     fi
 }
 
@@ -65,7 +65,7 @@ remove_runtime_files
 
 # Autostart (siempre pertenece al usuario actual).
 AUTOSTART_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
-rm -f "${AUTOSTART_DIR}/io.github.flux.Flux.desktop" 2>/dev/null || true
+rm -f "${AUTOSTART_DIR}/io.github.tori.Tori.desktop" 2>/dev/null || true
 
 if [ "$MODE" = "system" ]; then
     if [ "$(id -u)" -ne 0 ]; then
@@ -84,10 +84,10 @@ else
 fi
 
 if [ "$PURGE" -eq 1 ]; then
-    rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/flux" 2>/dev/null || true
-    rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/flux" 2>/dev/null || true
-    echo "Configuración y caché de Flux eliminadas."
+    rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/tori" 2>/dev/null || true
+    rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/tori" 2>/dev/null || true
+    echo "Configuración y caché de Tori eliminadas."
 fi
 
 echo ""
-echo "Desinstalación de Flux completada."
+echo "Desinstalación de Tori completada."

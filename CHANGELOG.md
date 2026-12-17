@@ -8,7 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- **Nuevo logo**: la marca "F" verde (`docs/assets/img/logo.png`) sustituye al emblema anterior. Se ha vectorizado a SVG para el icono de la aplicación (`resources/icons/hicolor/scalable/apps/io.github.flux.Flux.svg`), el diálogo Acerca de, la barra de tareas, el favicon y la web.
+- **Rebrand a Tori Wallpaper**: Flux pasa a llamarse **Tori Wallpaper**. El binario es ahora `tori` (`tori next`, `tori switcher`…), el ID de la aplicación `io.github.tori.Tori` y los datos viven en `~/.config/tori` y `~/.cache/tori`.
+- **Nuevo logo**: montañas en línea morada sobre un cuadrado negro redondeado, vectorizado a SVG y exportado en PNG de 16 a 512 px. Se usa en la app, el diálogo Acerca de, la bandeja, los paquetes, el favicon y la web.
+- **Nueva paleta de marca**: negro `#0B0A0F` y morado `#8B5CF6` sustituyen al verde de Flux en los tokens de la interfaz, el acento por defecto del auto-tema y la web.
+
+### Migration
+- Al primer arranque, Tori importa la configuración y la caché de Flux (o de Aura) y sustituye su entrada de autoarranque. El instalador elimina el binario, el lanzador y los iconos de Flux.
 
 ## [2.0.0] - 2026-10-21
 

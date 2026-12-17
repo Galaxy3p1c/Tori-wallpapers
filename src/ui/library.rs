@@ -1,10 +1,10 @@
-use crate::app::{FluxApp, LibraryFilter, LibrarySort, Message};
+use crate::app::{ToriApp, LibraryFilter, LibrarySort, Message};
 use cosmic::iced::alignment::{Horizontal, Vertical};
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget;
 use cosmic::Element;
 
-impl FluxApp {
+impl ToriApp {
     pub(crate) fn view_library(&self) -> Element<'_, Message> {
         let search_input = widget::text_input::search_input(self.language.library_search_placeholder(), &self.search_query)
             .on_input(Message::SearchChanged)

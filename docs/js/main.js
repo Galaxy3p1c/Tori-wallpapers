@@ -1,5 +1,5 @@
 /**
- * EPWALLS — Interactive Behavior
+ * TORI — Interactive Behavior
  * Minimalist, high-performance vanilla JavaScript. Inspired by Noctis.
  */
 
@@ -194,19 +194,19 @@ document.addEventListener('DOMContentLoaded', () => {
   if (copyCliAllBtn) {
     copyCliAllBtn.addEventListener('click', () => {
       const cliCommands = [
-        'flux switcher',
-        'flux next',
-        'flux prev',
-        'flux toggle-pause',
-        'flux',
-        'flux apply ~/Pictures/Wallpapers/space.mp4',
-        'flux stop',
-        'flux status',
-        'flux check-update',
-        'flux update',
-        'flux --daemon',
-        'flux --version',
-        'flux help'
+        'tori switcher',
+        'tori next',
+        'tori prev',
+        'tori toggle-pause',
+        'tori',
+        'tori apply ~/Pictures/Wallpapers/space.mp4',
+        'tori stop',
+        'tori status',
+        'tori check-update',
+        'tori update',
+        'tori --daemon',
+        'tori --version',
+        'tori help'
       ].join('\n');
 
       navigator.clipboard.writeText(cliCommands).then(() => {

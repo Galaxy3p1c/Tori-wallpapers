@@ -1,8 +1,8 @@
-# Contributing to Flux 🌌
+# Contributing to Tori 🌌
 
-Thank you for your interest in contributing to **Flux**! 
+Thank you for your interest in contributing to **Tori**! 
 
-Flux is designed to be a high-performance, rock-solid, and aesthetically native live wallpaper manager for the COSMIC desktop environment across Linux distributions. We welcome community contributions, bug reports, and feature proposals.
+Tori is designed to be a high-performance, rock-solid, and aesthetically native live wallpaper manager for the COSMIC desktop environment across Linux distributions. We welcome community contributions, bug reports, and feature proposals.
 
 ---
 
@@ -29,13 +29,13 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 Clone the repository and build:
 
 ```bash
-git clone https://github.com/Galaxy3p1c/Flux.git
-cd flux
+git clone https://github.com/Galaxy3p1c/Flex-Live-wallpapers.git
+cd tori
 
 # Check code for compilation issues
 just check
 
-# Run Flux in debug mode
+# Run Tori in debug mode
 just run
 
 # Build an optimized release binary
@@ -75,4 +75,4 @@ just build
 ## 💬 Community & Support
 
 - **Bug Reports**: If you find an issue or unexpected behavior, open an issue on GitHub with steps to reproduce and system details (`cosmic-randr list`, GPU model, etc.).
-- **License**: By contributing to Flux, you agree that your contributions will be licensed under the **GNU General Public License v3.0**.
+- **License**: By contributing to Tori, you agree that your contributions will be licensed under the **GNU General Public License v3.0**.

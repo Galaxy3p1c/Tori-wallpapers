@@ -7,7 +7,7 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
-/// Resolves `xwinwrap` even when Flux was launched from a desktop entry whose
+/// Resolves `xwinwrap` even when Tori was launched from a desktop entry whose
 /// PATH does not include `~/.local/bin` or `/usr/local/bin`.
 pub fn resolve_xwinwrap_binary() -> OsString {
     resolve_binary("xwinwrap")

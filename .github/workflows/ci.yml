@@ -34,8 +34,8 @@ jobs:
 
       - name: Validate Desktop Entry & AppStream Metadata
         run: |
-          desktop-file-validate resources/io.github.flux.Flux.desktop
-          appstreamcli validate --pedantic --no-net resources/io.github.flux.Flux.metainfo.xml
+          desktop-file-validate resources/io.github.tori.Tori.desktop
+          appstreamcli validate --pedantic --no-net resources/io.github.tori.Tori.metainfo.xml
 
       - name: Cargo Check
         run: cargo check --verbose

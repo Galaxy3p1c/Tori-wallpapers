@@ -1,15 +1,15 @@
 {
-  "name": "Flux — Animated Live Wallpaper Engine",
-  "short_name": "Flux",
+  "name": "Tori Wallpaper — Animated Live Wallpaper Engine",
+  "short_name": "Tori",
   "description": "Next-generation animated live wallpaper manager built natively in pure Rust for every Linux desktop: COSMIC, KDE Plasma, GNOME, wlroots and X11.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0a0c14",
-  "theme_color": "#f59e0b",
+  "background_color": "#0B0A0F",
+  "theme_color": "#8B5CF6",
   "icons": [
     {
       "src": "assets/img/logo.png",
-      "sizes": "1254x1254",
+      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
     },

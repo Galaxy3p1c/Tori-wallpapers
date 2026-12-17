@@ -1522,7 +1522,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "flux"
+name = "tori"
 version = "2.0.0"
 dependencies = [
  "futures",

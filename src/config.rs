@@ -271,11 +271,11 @@ impl Config {
     pub fn config_dir() -> PathBuf {
         if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME") {
             if !xdg.is_empty() {
-                return PathBuf::from(xdg).join("flux");
+                return PathBuf::from(xdg).join("tori");
             }
         }
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-        PathBuf::from(home).join(".config").join("flux")
+        PathBuf::from(home).join(".config").join("tori")
     }
 
     pub fn config_file() -> PathBuf {
@@ -452,8 +452,8 @@ mod tests {
     fn test_config_paths() {
         let dir = Config::config_dir();
         let file = Config::config_file();
-        assert!(dir.ends_with(".config/flux"));
-        assert!(file.ends_with(".config/flux/config.json"));
+        assert!(dir.ends_with(".config/tori"));
+        assert!(file.ends_with(".config/tori/config.json"));
     }
 
     #[test]
