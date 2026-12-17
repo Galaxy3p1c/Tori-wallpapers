@@ -99,15 +99,15 @@ impl Language {
 
     pub fn library_empty_title(&self) -> &'static str {
         match self {
-            Language::Es => "Tu Biblioteca de Fondos está vacía",
-            Language::En => "Your Wallpaper Library is empty",
+            Language::Es => "Tu biblioteca está vacía",
+            Language::En => "Your library is empty",
         }
     }
 
     pub fn library_empty_desc(&self) -> &'static str {
         match self {
-            Language::Es => "Añade videos o carpetas para empezar a personalizar tu escritorio:",
-            Language::En => "Add videos or folders to start customizing your desktop:",
+            Language::Es => "Añade tus vídeos e imágenes, o una carpeta entera, y conviértelos en tu fondo de escritorio.",
+            Language::En => "Add your own videos and images, or a whole folder, and turn them into your desktop wallpaper.",
         }
     }
 
@@ -289,6 +289,13 @@ impl Language {
     }
 
     // --- Bottom Bar ("Now Playing") ---
+    pub fn bar_now_playing(&self) -> &'static str {
+        match self {
+            Language::Es => "REPRODUCIENDO",
+            Language::En => "NOW PLAYING",
+        }
+    }
+
     pub fn bar_idle_title(&self) -> &'static str {
         match self {
             Language::Es => "Ningún fondo en reproducción",

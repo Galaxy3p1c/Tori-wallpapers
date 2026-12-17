@@ -44,16 +44,40 @@ Los tests: `cargo test` (deben pasar todos antes de hacer commit).
 | # | Paso | Estado |
 |---|------|--------|
 | 1 | Iconos visibles fuera de COSMIC (tema de iconos del sistema) | hecho |
-| 2 | Cabecera: logo + nombre + contador como «pill» | pendiente |
+| 2 | Cabecera: logo + nombre + contador como «pill» | hecho |
 | 3 | Biblioteca: título de sección, filtros tipo chip, búsqueda | hecho |
 | 4 | Tarjetas: miniatura grande redondeada, insignia Vídeo/Imagen, favorito, estado activo en morado | hecho |
-| 5 | Barra inferior «reproduciendo»: tarjeta con miniatura, título y controles centrados | pendiente |
-| 6 | Estado vacío atractivo (sin fondos) | pendiente |
+| 5 | Barra inferior «reproduciendo»: tarjeta con miniatura, título y controles centrados | hecho |
+| 6 | Estado vacío atractivo (sin fondos) | hecho |
 | 7 | Capturas nuevas en `docs/screenshots/` y README | pendiente |
 
 ## Registro de cambios
 
 _(lo más reciente arriba)_
+
+- **Pasos 2, 5 y 6 — Cabecera, barra de reproducción y estado vacío.**
+  - **Cabecera** (`header_start` / `header_end` en `src/app.rs`): logo SVG de
+    26 px + «Tori» + contador en pastilla morada suave
+    (`style::badge_accent(true)`; se quitan los paréntesis del texto de
+    `header_wallpapers_count`). Botones: «Añadir carpeta» (secundario, icono
+    `folder-new-symbolic`) y después «Añadir vídeo» (principal, morado).
+  - **Barra inferior** (`src/ui/bar.rs`): tarjeta `style::panel()` en tres
+    zonas. Izquierda: miniatura 80×45 del fondo en uso (o icono si no hay),
+    «REPRODUCIENDO» en morado, nombre y pantallas («*» se muestra como «Todas
+    las pantallas»). Centro: anterior, play/pausa grande y circular
+    (`style::play_button()`, tamaño `medium`), siguiente, volumen con
+    deslizador de 90 px y detener (ya sin rojo). Derecha: escritorio y motor
+    reales (`DesktopEnv::family_name()` + `backend_name()`) en lugar del
+    texto fijo «Wayland Layer-Shell», y aceleración GPU. Texto nuevo:
+    `bar_now_playing`.
+  - **Estado vacío** (`src/ui/library.rs`): tarjeta centrada con el logo a
+    112 px, título «Tu biblioteca está vacía», descripción y botones
+    «Añadir carpeta» / «Añadir vídeo».
+  - Capturas: `docs/rediseno/paso5-biblioteca-activa.png` (con un fondo en
+    uso y dos favoritos) y `docs/rediseno/paso6-vacio.png`.
+  - Para simular un fondo activo en las capturas, escribe
+    `~/.config/tori/config.json` con `"current"` y `"wallpapers": {"*": ...}`
+    apuntando a un archivo de la biblioteca (ver campos en `src/config.rs`).
 
 - **Pasos 3 y 4 — Biblioteca y tarjetas.**
   - Nuevo **`src/ui/style.rs`**: estilos reutilizables que leen los colores

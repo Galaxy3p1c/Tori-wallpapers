@@ -163,28 +163,44 @@ impl ToriApp {
         }
 
         if self.videos.is_empty() {
-            let empty_msg = widget::column::with_capacity(4)
-                .spacing(14)
-                .align_x(Horizontal::Center)
-                .push(widget::text::title2(self.language.library_empty_title()))
-                .push(widget::text::body(self.language.library_empty_desc()))
+            let logo = widget::icon::from_svg_bytes(
+                include_bytes!("../../resources/icons/hicolor/scalable/apps/io.github.tori.Tori.svg").as_slice(),
+            )
+            .icon()
+            .size(112);
+
+            let actions = widget::row::with_capacity(2)
+                .spacing(12)
                 .push(
-                    widget::row::with_capacity(2)
-                        .spacing(12)
-                        .push(
-                            widget::button::suggested(self.language.library_btn_add_video())
-                                .leading_icon(widget::icon::from_name("list-add-symbolic"))
-                                .on_press(Message::PickVideoFile)
-                        )
-                        .push(
-                            widget::button::standard(self.language.library_btn_add_folder())
-                                .leading_icon(widget::icon::from_name("folder-symbolic"))
-                                .on_press(Message::PickFolder)
-                        )
+                    widget::button::standard(lang.library_btn_add_folder())
+                        .leading_icon(widget::icon::from_name("folder-new-symbolic"))
+                        .on_press(Message::PickFolder),
+                )
+                .push(
+                    widget::button::suggested(lang.library_btn_add_video())
+                        .leading_icon(widget::icon::from_name("list-add-symbolic"))
+                        .on_press(Message::PickVideoFile),
                 );
 
+            let empty_card = widget::container(
+                widget::column::with_capacity(4)
+                    .spacing(16)
+                    .align_x(Horizontal::Center)
+                    .push(logo)
+                    .push(widget::text::title2(lang.library_empty_title()))
+                    .push(
+                        widget::text::body(lang.library_empty_desc())
+                            .class(style::muted_text())
+                            .align_x(Horizontal::Center),
+                    )
+                    .push(actions),
+            )
+            .padding([40, 48])
+            .max_width(560.0)
+            .class(style::panel());
+
             return Element::from(
-                widget::container(empty_msg)
+                widget::container(empty_card)
                     .width(Length::Fill)
                     .height(Length::Fill)
                     .align_x(Horizontal::Center)

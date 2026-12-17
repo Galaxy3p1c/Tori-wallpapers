@@ -749,23 +749,40 @@ impl cosmic::Application for ToriApp {
     }
 
     fn header_start(&self) -> Vec<Element<'_, Self::Message>> {
+        let logo = widget::icon::from_svg_bytes(
+            include_bytes!("../resources/icons/hicolor/scalable/apps/io.github.tori.Tori.svg").as_slice(),
+        )
+        .icon()
+        .size(26);
+        let count = self.language.header_wallpapers_count(self.videos.len());
+        let count = count.trim_matches(|c| c == '(' || c == ')').to_string();
         vec![
-            Element::from(widget::text::title3("Tori")),
-            Element::from(widget::text::body(self.language.header_wallpapers_count(self.videos.len()))),
+            Element::from(
+                widget::row::with_capacity(3)
+                    .spacing(10)
+                    .align_y(cosmic::iced::Alignment::Center)
+                    .push(logo)
+                    .push(widget::text::title4("Tori"))
+                    .push(
+                        widget::container(widget::text::caption_heading(count))
+                            .padding([2, 10])
+                            .class(crate::ui::style::badge_accent(true)),
+                    ),
+            ),
         ]
     }
 
     fn header_end(&self) -> Vec<Element<'_, Self::Message>> {
         vec![
             Element::from(
+                widget::button::standard(self.language.header_add_folder())
+                    .leading_icon(widget::icon::from_name("folder-new-symbolic"))
+                    .on_press(Message::PickFolder)
+            ),
+            Element::from(
                 widget::button::suggested(self.language.header_add_video())
                     .leading_icon(widget::icon::from_name("list-add-symbolic"))
                     .on_press(Message::PickVideoFile)
-            ),
-            Element::from(
-                widget::button::standard(self.language.header_add_folder())
-                    .leading_icon(widget::icon::from_name("folder-symbolic"))
-                    .on_press(Message::PickFolder)
             ),
         ]
     }
