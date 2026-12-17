@@ -79,8 +79,11 @@ fn main() -> cosmic::iced::Result {
         settings = settings.no_main_window(true);
     }
 
-    if desktop::DesktopEnv::get().family != desktop::DesktopFamily::Cosmic {
-        settings = settings.theme(theme::brand_theme());
+    let family = desktop::DesktopEnv::get().family;
+    if family != desktop::DesktopFamily::Cosmic {
+        settings = settings
+            .theme(theme::brand_theme())
+            .default_icon_theme(theme::system_icon_theme(family));
     }
 
     cosmic::app::run_single_instance::<app::ToriApp>(settings, flags)

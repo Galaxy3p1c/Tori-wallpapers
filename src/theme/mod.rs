@@ -74,3 +74,62 @@ pub fn brand_theme() -> cosmic::Theme {
         .build();
     cosmic::Theme::custom(std::sync::Arc::new(theme))
 }
+
+/// Icon theme of the running desktop, for desktops other than COSMIC.
+///
+/// libcosmic looks icons up in the COSMIC icon theme by default; elsewhere
+/// that theme is usually missing and every symbolic icon renders blank. This
+/// returns the theme the user has chosen on their desktop instead.
+pub fn system_icon_theme(family: DesktopFamily) -> String {
+    if family == DesktopFamily::Kde {
+        let config = std::env::var_os("XDG_CONFIG_HOME")
+            .map(std::path::PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| Path::new(&h).join(".config")));
+        if let Some(theme) = config
+            .and_then(|dir| std::fs::read_to_string(dir.join("kdeglobals")).ok())
+            .and_then(|text| kde_icon_theme(&text))
+        {
+            return theme;
+        }
+        return "breeze".into();
+    }
+
+    std::process::Command::new("gsettings")
+        .args(["get", "org.gnome.desktop.interface", "icon-theme"])
+        .output()
+        .ok()
+        .filter(|out| out.status.success())
+        .map(|out| String::from_utf8_lossy(&out.stdout).trim().trim_matches('\'').to_string())
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| "Adwaita".into())
+}
+
+/// Reads `Theme=` from the `[Icons]` group of a `kdeglobals` file.
+fn kde_icon_theme(kdeglobals: &str) -> Option<String> {
+    let mut in_icons = false;
+    for line in kdeglobals.lines().map(str::trim) {
+        if line.starts_with('[') {
+            in_icons = line == "[Icons]";
+        } else if in_icons {
+            if let Some(value) = line.strip_prefix("Theme=") {
+                let value = value.trim();
+                if !value.is_empty() {
+                    return Some(value.to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_kde_icon_theme_reads_icons_group_only() {
+        let cfg = "[General]\nTheme=wrong\n\n[Icons]\nTheme=Papirus-Dark\n";
+        assert_eq!(kde_icon_theme(cfg).as_deref(), Some("Papirus-Dark"));
+        assert_eq!(kde_icon_theme("[General]\nTheme=x\n"), None);
+    }
+}
