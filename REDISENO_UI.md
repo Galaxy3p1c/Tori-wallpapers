@@ -45,8 +45,8 @@ Los tests: `cargo test` (deben pasar todos antes de hacer commit).
 |---|------|--------|
 | 1 | Iconos visibles fuera de COSMIC (tema de iconos del sistema) | hecho |
 | 2 | Cabecera: logo + nombre + contador como «pill» | pendiente |
-| 3 | Biblioteca: título de sección, filtros tipo chip, búsqueda | pendiente |
-| 4 | Tarjetas: miniatura grande redondeada, insignia Vídeo/Imagen, favorito, estado activo en morado | pendiente |
+| 3 | Biblioteca: título de sección, filtros tipo chip, búsqueda | hecho |
+| 4 | Tarjetas: miniatura grande redondeada, insignia Vídeo/Imagen, favorito, estado activo en morado | hecho |
 | 5 | Barra inferior «reproduciendo»: tarjeta con miniatura, título y controles centrados | pendiente |
 | 6 | Estado vacío atractivo (sin fondos) | pendiente |
 | 7 | Capturas nuevas en `docs/screenshots/` y README | pendiente |
@@ -54,6 +54,30 @@ Los tests: `cargo test` (deben pasar todos antes de hacer commit).
 ## Registro de cambios
 
 _(lo más reciente arriba)_
+
+- **Pasos 3 y 4 — Biblioteca y tarjetas.**
+  - Nuevo **`src/ui/style.rs`**: estilos reutilizables que leen los colores
+    del tema activo (funcionan con el tema de marca y con COSMIC, claro u
+    oscuro): `card(active)`, `panel()`, `badge()`, `badge_accent(soft)`,
+    `chip(selected)`, `overlay_button(on)`, `play_button()`, `muted_text()` y
+    constantes `CARD_RADIUS` (16), `THUMB_RADIUS` (12), `PILL_RADIUS`.
+  - **`src/ui/library.rs`**: cabecera de sección (título «Biblioteca» +
+    resumen «N fondos · X vídeos · Y imágenes»), búsqueda de 300 px y botón
+    de orden como icono; filtros como chips (icono + texto + contador,
+    morado sólido si está seleccionado); «Abrir carpeta» pasa a icono a la
+    derecha. Banner de favoritos dentro de `style::panel()`.
+  - Tarjetas: la rejilla rellena todo el ancho (columnas de ≥ 250 px que se
+    reparten el sobrante). Miniatura 16:9 con esquinas de 12 px y
+    `ContentFit::Cover`, clic en la miniatura = aplicar. Encima (con
+    `iced::widget::Stack`): insignia «Vídeo/Imagen» a la izquierda y botones
+    redondos de quitar (solo archivos añadidos a mano) y favorito (morado si
+    ya es favorito). Pie: nombre (recortado a 26 caracteres) + tamaño, y
+    botón «Aplicar» tipo chip o etiqueta morada «En uso». La tarjeta activa
+    lleva borde morado de 2 px y resplandor.
+  - Textos nuevos en `src/i18n.rs`: `library_summary`, `library_kind_video`,
+    `library_kind_image`, `library_remove_from_library`,
+    `library_open_folder_tip`.
+  - Captura: `docs/rediseno/paso3-biblioteca.png`.
 
 - **Paso 1 — Iconos fuera de COSMIC.** libcosmic busca los iconos en el
   tema «Cosmic»; en KDE, GNOME, etc. no existe y los botones salían vacíos.

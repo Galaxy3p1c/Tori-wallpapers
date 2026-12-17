@@ -140,6 +140,41 @@ impl Language {
         }
     }
 
+    pub fn library_summary(&self, total: usize, live: usize, still: usize) -> String {
+        match self {
+            Language::Es => format!("{} fondos · {} vídeos · {} imágenes", total, live, still),
+            Language::En => format!("{} wallpapers · {} videos · {} images", total, live, still),
+        }
+    }
+
+    pub fn library_kind_video(&self) -> &'static str {
+        match self {
+            Language::Es => "Vídeo",
+            Language::En => "Video",
+        }
+    }
+
+    pub fn library_kind_image(&self) -> &'static str {
+        match self {
+            Language::Es => "Imagen",
+            Language::En => "Image",
+        }
+    }
+
+    pub fn library_remove_from_library(&self) -> &'static str {
+        match self {
+            Language::Es => "Quitar de la biblioteca (no borra el archivo)",
+            Language::En => "Remove from library (keeps the file)",
+        }
+    }
+
+    pub fn library_open_folder_tip(&self) -> &'static str {
+        match self {
+            Language::Es => "Abrir la carpeta de fondos",
+            Language::En => "Open wallpapers folder",
+        }
+    }
+
     pub fn library_filter_all(&self) -> &'static str {
         match self {
             Language::Es => "Todos",
@@ -1417,6 +1452,10 @@ mod tests {
             assert!(!lang.status_paused().is_empty());
             assert!(!lang.status_resumed().is_empty());
             assert!(!lang.library_filter_all().is_empty());
+            assert!(!lang.library_kind_video().is_empty());
+            assert!(!lang.library_kind_image().is_empty());
+            assert!(!lang.library_remove_from_library().is_empty());
+            assert!(!lang.library_open_folder_tip().is_empty());
             assert!(!lang.library_filter_live().is_empty());
             assert!(!lang.library_filter_static().is_empty());
             assert!(!lang.library_filter_empty().is_empty());
