@@ -22,7 +22,7 @@
 curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh | bash
 ```
 
-*Un solo comando. Detecta tu distribución y tu escritorio, e instala el motor adecuado.*
+*Un solo comando. Detecta tu distribución y tu escritorio, e instala solo todo lo que falte (te pedirá la contraseña de `sudo`).*
 
 </div>
 
@@ -83,6 +83,12 @@ El instalador oficial incluye el binario de `mpvpaper` y ofrece instalar automá
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh | bash
+```
+
+El instalador detecta tu distribución (Arch, Debian/Ubuntu, Fedora, openSUSE, Void, Alpine, Solus) y tu escritorio, e instala automáticamente las dependencias que falten (`mpv`/`libmpv`, `ffmpeg`, `xrandr`, `swaybg`, `feh`…). Solo te pedirá la contraseña de `sudo`. Si prefieres instalarlas tú, añade `--no-deps`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/install.sh | bash -s -- --no-deps
 ```
 
 Para instalar en `/usr/local`:

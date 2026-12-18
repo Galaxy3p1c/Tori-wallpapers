@@ -69,7 +69,7 @@ for arg in "$@"; do
             echo "Opciones:"
             echo "  --user          Instalar en ~/.local (por defecto si no eres root)"
             echo "  --system        Instalar en /usr/local (requiere sudo)"
-            echo "  --no-deps       Omitir la comprobación de dependencias multimedia"
+            echo "  --no-deps       No instalar dependencias (por defecto se instalan solas)"
             echo "  --version=X.Y.Z Instalar una versión específica"
             echo "  --help          Mostrar esta ayuda"
             exit 0
@@ -156,6 +156,15 @@ fi
 
 echo "⚙️  Instalando Tori…"
 DEPS_MISSING_FLAG=0
+# Usa el instalador interno más reciente de main (instala las dependencias
+# automáticamente) salvo que se haya pedido una versión concreta.
+if [ -z "$TARGET_VERSION" ] && command -v curl >/dev/null 2>&1; then
+    if curl -fsSL "https://raw.githubusercontent.com/Galaxy3p1c/Flex-Live-wallpapers/main/packaging/install.sh" -o "${TMP_DIR}/install-latest.sh" 2>/dev/null \
+        && bash -n "${TMP_DIR}/install-latest.sh" 2>/dev/null; then
+        cp "${TMP_DIR}/install-latest.sh" "${EXTRACTED_DIR}/install.sh"
+    fi
+fi
+
 if [ -f "${EXTRACTED_DIR}/install.sh" ]; then
     chmod +x "${EXTRACTED_DIR}/install.sh"
     cd "$EXTRACTED_DIR"
@@ -203,8 +212,8 @@ echo "  • Aplicar un archivo:    ${BOLD}tori apply <ruta>${RESET}"
 
 if [ "$DEPS_MISSING_FLAG" -eq 1 ]; then
     echo ""
-    echo "${YELLOW}${BOLD}⚠️  Faltan dependencias multimedia.${RESET}"
-    echo "Revisa las instrucciones mostradas arriba por el instalador."
+    echo "${YELLOW}${BOLD}⚠️  No se pudieron instalar todas las dependencias.${RESET}"
+    echo "Arriba tienes el comando para instalarlas a mano."
     echo "Sin ellas, Tori usará fondos estáticos en lugar de vídeo."
 fi
 echo ""
