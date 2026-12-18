@@ -12,7 +12,7 @@ set -e
 #   ./install.sh              Instala en ~/.local (por defecto si no eres root)
 #   ./install.sh --system     Instala en /usr/local (requiere root/sudo)
 #   ./install.sh --user       Fuerza instalación de usuario
-#   ./install.sh --no-deps    No comprueba ni instala dependencias multimedia
+#   ./install.sh --no-deps    No instala las dependencias (por defecto se instalan solas)
 # ==============================================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
@@ -42,7 +42,7 @@ for arg in "$@"; do
             echo "Opciones:"
             echo "  --user     Instalar en ~/.local (por defecto si no eres root)"
             echo "  --system   Instalar en /usr/local (requiere root / sudo)"
-            echo "  --no-deps  Omitir la comprobación de dependencias multimedia"
+            echo "  --no-deps  No instalar dependencias (por defecto se instalan solas)"
             echo "  --help     Mostrar esta ayuda"
             exit 0
             ;;
@@ -254,33 +254,130 @@ detect_desktop() {
     fi
 }
 
-media_install_cmd() {
-    case "$PKG_MGR" in
-        pacman) echo "sudo pacman -S --needed mpv ffmpeg" ;;
-        apt)    echo "sudo apt install -y mpv ffmpeg" ;;
-        dnf)    echo "sudo dnf install -y mpv mpv-libs ffmpeg-free" ;;
-        zypper) echo "sudo zypper install -y mpv ffmpeg" ;;
-        xbps)   echo "sudo xbps-install -S mpv ffmpeg" ;;
-        apk)    echo "sudo apk add mpv ffmpeg" ;;
-        emerge) echo "sudo emerge --ask media-video/mpv media-video/ffmpeg" ;;
-        eopkg)  echo "sudo eopkg install mpv ffmpeg" ;;
-        nix)    echo "nix-shell -p mpv ffmpeg   # o añádelos a configuration.nix" ;;
-        *)      echo "instala 'mpv' (o libmpv) y 'ffmpeg' con tu gestor de paquetes" ;;
+# ==============================================================================
+# Dependencias: se detectan las que faltan y se instalan automáticamente
+# con el gestor de paquetes de la distribución (pide la contraseña de sudo).
+# ==============================================================================
+
+# Privilegios para el gestor de paquetes.
+SUDO=""
+CAN_INSTALL=1
+if [ "$(id -u)" -ne 0 ]; then
+    if command -v sudo >/dev/null 2>&1; then
+        SUDO="sudo"
+    elif command -v doas >/dev/null 2>&1; then
+        SUDO="doas"
+    else
+        CAN_INSTALL=0
+    fi
+fi
+
+LDCONFIG=""
+for candidate in ldconfig /sbin/ldconfig /usr/sbin/ldconfig; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+        LDCONFIG="$candidate"
+        break
+    fi
+done
+
+has_cmd() { command -v "$1" >/dev/null 2>&1; }
+
+# Devuelve 0 si la biblioteca está instalada (o si no se puede comprobar).
+has_lib() {
+    [ -z "$LDCONFIG" ] && return 0
+    "$LDCONFIG" -p 2>/dev/null | grep -q "$1"
+}
+
+# Traduce una dependencia lógica a los paquetes de cada distribución.
+pkgs_for() {
+    case "$1:$PKG_MGR" in
+        ffmpeg:dnf) echo "ffmpeg-free" ;;
+        ffmpeg:*) echo "ffmpeg" ;;
+
+        libmpv:pacman) echo "mpv" ;;
+        libmpv:apt) echo "libmpv2" ;;
+        libmpv:dnf) echo "mpv-libs" ;;
+        libmpv:zypper) echo "libmpv2" ;;
+        libmpv:xbps) echo "libmpv" ;;
+        libmpv:apk) echo "mpv-libs" ;;
+        libmpv:*) echo "mpv" ;;
+
+        mpv:*) echo "mpv" ;;
+
+        xrandr:pacman) echo "xorg-xrandr" ;;
+        xrandr:apt) echo "x11-xserver-utils" ;;
+        xrandr:*) echo "xrandr" ;;
+
+        xkbcommon:apt|xkbcommon:zypper) echo "libxkbcommon0 libxkbcommon-x11-0" ;;
+        xkbcommon:apk|xkbcommon:eopkg) echo "libxkbcommon" ;;
+        xkbcommon:*) echo "libxkbcommon libxkbcommon-x11" ;;
+
+        wayland:pacman|wayland:xbps) echo "wayland libglvnd" ;;
+        wayland:apt) echo "libwayland-client0 libwayland-egl1 libegl1" ;;
+        wayland:dnf) echo "libwayland-client libwayland-egl libglvnd-egl" ;;
+        wayland:zypper) echo "libwayland-client0 libwayland-egl1 libEGL1" ;;
+        wayland:apk) echo "wayland-libs-client wayland-libs-egl mesa-egl" ;;
+        wayland:*) echo "wayland" ;;
+
+        swaybg:*) echo "swaybg" ;;
+        feh:*) echo "feh" ;;
     esac
 }
 
-static_install_cmd() {
+# Comprueba si el repositorio ofrece el paquete (evita fallos por nombres
+# que no existen en versiones antiguas de la distribución).
+pkg_available() {
     case "$PKG_MGR" in
-        pacman) echo "sudo pacman -S --needed feh xwallpaper swaybg" ;;
-        apt)    echo "sudo apt install -y feh xwallpaper swaybg" ;;
-        dnf)    echo "sudo dnf install -y feh swaybg" ;;
-        zypper) echo "sudo zypper install -y feh swaybg" ;;
-        xbps)   echo "sudo xbps-install -S feh swaybg" ;;
-        apk)    echo "sudo apk add feh swaybg" ;;
-        emerge) echo "sudo emerge --ask media-gfx/feh gui-wm/swaybg" ;;
-        eopkg)  echo "sudo eopkg install feh" ;;
-        nix)    echo "nix-shell -p feh swaybg" ;;
-        *)      echo "instala 'feh' o 'swaybg' con tu gestor de paquetes" ;;
+        pacman) pacman -Si "$1" >/dev/null 2>&1 ;;
+        apt)    [ -n "$(apt-cache policy "$1" 2>/dev/null | grep 'Candidate:' | grep -v '(none)')" ] ;;
+        dnf)    dnf -q list "$1" >/dev/null 2>&1 ;;
+        zypper) zypper -q info "$1" 2>/dev/null | grep -q '^Name' ;;
+        xbps)   xbps-query -R "$1" >/dev/null 2>&1 ;;
+        apk)    [ -n "$(apk search -qe "$1" 2>/dev/null)" ] ;;
+        *)      return 0 ;;
+    esac
+}
+
+# Rellena MISSING con las dependencias lógicas que faltan para este escritorio.
+MISSING=""
+collect_missing() {
+    MISSING=""
+    has_lib "libxkbcommon.so.0" && has_lib "libxkbcommon-x11.so.0" || MISSING="$MISSING xkbcommon"
+    has_cmd ffmpeg || MISSING="$MISSING ffmpeg"
+
+    case "$BACKEND" in
+        wayland)
+            has_lib "libwayland-client.so.0" && has_lib "libwayland-egl.so.1" && has_lib "libEGL.so.1" || MISSING="$MISSING wayland"
+            has_lib "libmpv.so.2" || MISSING="$MISSING libmpv"
+            ;;
+        x11)
+            has_cmd mpv || MISSING="$MISSING mpv"
+            has_cmd xrandr || MISSING="$MISSING xrandr"
+            # Colocador de fondo estático para cuando no haya vídeo activo.
+            has_cmd feh || has_cmd xwallpaper || has_cmd hsetroot || has_cmd nitrogen || MISSING="$MISSING feh"
+            ;;
+        static)
+            case "$FAMILY" in
+                sway|hyprland|river|wayfire|labwc|niri|wlroots) has_cmd swaybg || MISSING="$MISSING swaybg" ;;
+                x11) has_cmd feh || has_cmd xwallpaper || has_cmd hsetroot || MISSING="$MISSING feh" ;;
+            esac
+            ;;
+    esac
+}
+
+# Comando para instalar los paquetes dados (también se muestra si falla).
+install_cmd_for() {
+    local p="$SUDO${SUDO:+ }"
+    case "$PKG_MGR" in
+        pacman) echo "${p}pacman -S --needed --noconfirm $*" ;;
+        apt)    echo "${p}env DEBIAN_FRONTEND=noninteractive apt-get install -y $*" ;;
+        dnf)    echo "${p}dnf install -y $*" ;;
+        zypper) echo "${p}zypper --non-interactive install $*" ;;
+        xbps)   echo "${p}xbps-install -Sy $*" ;;
+        apk)    echo "${p}apk add $*" ;;
+        eopkg)  echo "${p}eopkg install -y $*" ;;
+        emerge) echo "${p}emerge --noreplace $*" ;;
+        *)      echo "" ;;
     esac
 }
 
@@ -291,99 +388,78 @@ echo ""
 echo "Distribución detectada: ${DISTRO_NAME}"
 echo "Escritorio detectado:   ${DESKTOP_NAME} (${SESSION_TYPE})"
 
-if [ "$CHECK_DEPS" -eq 0 ]; then
-    DEPS_MISSING=0
-    DEPS_NOTE=""
-else
-    DEPS_MISSING=0
-    DEPS_NOTE=""
+DEPS_MISSING=0
+MANUAL_CMD=""
 
-    case "$BACKEND" in
-        wayland)
-            MPVPAPER_BIN=""
-            for candidate in "${BIN_DIR}/mpvpaper" "$(command -v mpvpaper 2>/dev/null || true)"; do
-                if [ -n "$candidate" ] && [ -x "$candidate" ]; then
-                    MPVPAPER_BIN="$candidate"
-                    break
-                fi
-            done
+if [ "$CHECK_DEPS" -eq 1 ]; then
+    collect_missing
 
-            if [ -n "$MPVPAPER_BIN" ] && "$MPVPAPER_BIN" -h >/dev/null 2>&1; then
-                echo "  [OK] mpvpaper + libmpv"
-            else
-                echo "  [FALTA] mpvpaper o libmpv"
-                DEPS_MISSING=1
-                DEPS_NOTE="mpvpaper"
+    if [ -n "$MISSING" ]; then
+        PKGS=""
+        for dep in $MISSING; do
+            PKGS="$PKGS $(pkgs_for "$dep")"
+        done
+        # shellcheck disable=SC2086
+        set -- $PKGS
+        echo ""
+        echo "Faltan dependencias:$MISSING"
+
+        if [ "$PKG_MGR" = "nix" ] || [ "$PKG_MGR" = "unknown" ] || [ "$PKG_MGR" = "emerge" ]; then
+            echo "  No se instalan automáticamente en ${DISTRO_NAME}."
+            CAN_INSTALL=0
+        elif [ "$CAN_INSTALL" -eq 0 ]; then
+            echo "  No hay sudo ni doas: no se pueden instalar automáticamente."
+        fi
+
+        if [ "$CAN_INSTALL" -eq 1 ]; then
+            echo "Instalando dependencias automáticamente (puede pedirte la contraseña)…"
+            # sudo necesita la terminal para pedir la contraseña aunque el script
+            # llegue por una tubería (curl | bash).
+            TTY_IN="/dev/stdin"
+            if (exec </dev/tty) 2>/dev/null; then
+                TTY_IN="/dev/tty"
             fi
-            ;;
-        x11)
-            XWINWRAP_BIN=""
-            for candidate in "${BIN_DIR}/xwinwrap" "$(command -v xwinwrap 2>/dev/null || true)"; do
-                if [ -n "$candidate" ] && [ -x "$candidate" ]; then
-                    XWINWRAP_BIN="$candidate"
-                    break
-                fi
-            done
-            if [ -n "$XWINWRAP_BIN" ] && command -v mpv >/dev/null 2>&1; then
-                echo "  [OK] xwinwrap + mpv"
-            else
-                echo "  [FALTA] xwinwrap y/o mpv"
-                DEPS_MISSING=1
-                DEPS_NOTE="x11"
+            if [ "$PKG_MGR" = "apt" ]; then
+                $SUDO apt-get update -qq <"$TTY_IN" || true
             fi
-            ;;
-        static)
-            echo "  [INFO] Este escritorio usará fondos estáticos (sin vídeo en el escritorio)."
-            DEPS_NOTE="static"
-            case "$FAMILY" in
-                gnome|cinnamon|mate) command -v gsettings >/dev/null 2>&1 || { DEPS_MISSING=1; DEPS_NOTE="static"; } ;;
-                kde) command -v plasma-apply-wallpaperimage >/dev/null 2>&1 || { DEPS_MISSING=1; DEPS_NOTE="static"; } ;;
-                xfce) command -v xfconf-query >/dev/null 2>&1 || { DEPS_MISSING=1; DEPS_NOTE="static"; } ;;
-                lxqt) command -v pcmanfm-qt >/dev/null 2>&1 || { DEPS_MISSING=1; DEPS_NOTE="static"; } ;;
-                sway|hyprland|river|wayfire|labwc|niri|wlroots) command -v swaybg >/dev/null 2>&1 || { DEPS_MISSING=1; DEPS_NOTE="static"; } ;;
-                x11) command -v feh >/dev/null 2>&1 || command -v xwallpaper >/dev/null 2>&1 || command -v hsetroot >/dev/null 2>&1 || { DEPS_MISSING=1; DEPS_NOTE="static"; } ;;
-            esac
-            ;;
-    esac
-
-    if command -v ffmpeg >/dev/null 2>&1; then
-        echo "  [OK] ffmpeg (miniaturas y fotogramas)"
-    else
-        echo "  [FALTA] ffmpeg (miniaturas de la biblioteca)"
-        DEPS_MISSING=1
-    fi
-fi
-
-INSTALL_CMD="$(media_install_cmd)"
-STATIC_CMD="$(static_install_cmd)"
-
-# Ofrece instalar las dependencias automáticamente en una terminal interactiva.
-if [ "$CHECK_DEPS" -eq 1 ] && [ "$DEPS_MISSING" -eq 1 ] && [ -t 0 ] && [ -t 1 ]; then
-    echo ""
-    ATTEMPT_CMD=""
-    case "$DEPS_NOTE" in
-        x11) ATTEMPT_CMD="$INSTALL_CMD" ;;
-        static) ATTEMPT_CMD="$STATIC_CMD" ;;
-        mpvpaper)
-            # El binario viaja en el paquete oficial; si falta, solo instalamos libmpv/ffmpeg.
-            ATTEMPT_CMD="$INSTALL_CMD"
-            ;;
-    esac
-
-    if [ -n "$ATTEMPT_CMD" ]; then
-        read -r -p "¿Instalar ahora las dependencias con sudo? [S/n] " prompt_ans </dev/tty || prompt_ans="n"
-        case "$prompt_ans" in
-            [sS]|[yY]|"")
-                echo "Ejecutando: ${ATTEMPT_CMD}"
-                if eval "$ATTEMPT_CMD"; then
-                    echo "✅ Dependencias instaladas."
-                    DEPS_MISSING=0
+            AVAILABLE=""
+            for pkg in "$@"; do
+                if pkg_available "$pkg"; then
+                    AVAILABLE="$AVAILABLE $pkg"
                 else
-                    echo "⚠️  No se pudieron instalar automáticamente."
+                    echo "  [AVISO] '${pkg}' no está en los repositorios; se omite."
                 fi
-                ;;
-            *) echo "Instalación de dependencias omitida." ;;
-        esac
+            done
+            if [ -n "$AVAILABLE" ]; then
+                # shellcheck disable=SC2086
+                CMD="$(install_cmd_for $AVAILABLE)"
+                echo "Ejecutando: ${CMD}"
+                if eval "$CMD" <"$TTY_IN"; then
+                    echo "✅ Dependencias instaladas."
+                else
+                    echo "⚠️  No se pudieron instalar todas las dependencias."
+                fi
+            fi
+            collect_missing
+        fi
+    fi
+
+    # Resultado final.
+    if [ -z "$MISSING" ]; then
+        echo "  [OK] Todas las dependencias están instaladas."
+    else
+        DEPS_MISSING=1
+        PKGS=""
+        for dep in $MISSING; do
+            PKGS="$PKGS $(pkgs_for "$dep")"
+        done
+        # shellcheck disable=SC2086
+        MANUAL_CMD="$(install_cmd_for $PKGS)"
+    fi
+
+    # El motor Wayland incluido necesita libmpv.so.2 para arrancar.
+    if [ "$BACKEND" = "wayland" ] && [ -x "${BIN_DIR}/mpvpaper" ] && has_lib "libmpv.so.2"; then
+        echo "  [OK] Motor de vídeo Wayland (mpvpaper)"
     fi
 fi
 
@@ -393,38 +469,18 @@ echo "✅ Tori instalado en ${BIN_DIR}/tori"
 if [ "$DEPS_MISSING" -eq 1 ]; then
     echo ""
     echo "════════════════════════════════════════════════════════════════════════"
-    echo "⚠️   ACCIÓN RECOMENDADA (${DISTRO_NAME})"
+    echo "⚠️   FALTAN DEPENDENCIAS (${DISTRO_NAME})"
     echo "────────────────────────────────────────────────────────────────────────"
-    case "$DEPS_NOTE" in
-        mpvpaper)
-            echo "Tori no encontró un motor de vídeo Wayland funcional."
-            echo ""
-            echo "• Usa el paquete oficial de Tori (incluye mpvpaper) o compílalo:"
-            echo "    https://github.com/GhostNaN/mpvpaper"
-            echo "• Asegúrate de tener libmpv instalada:"
-            echo "    ${INSTALL_CMD}"
-            ;;
-        x11)
-            echo "Tori no encontró xwinwrap y/o mpv para fondos animados en X11."
-            echo ""
-            echo "• Dependencias multimedia:"
-            echo "    ${INSTALL_CMD}"
-            echo "• xwinwrap (compílalo desde el código fuente):"
-            echo "    https://github.com/ujjwal96/xwinwrap"
-            echo "• Mientras tanto se usarán fondos estáticos con:"
-            echo "    ${STATIC_CMD}"
-            ;;
-        static)
-            echo "Este escritorio no admite fondos animados nativos."
-            echo "Tori funcionará con imágenes estáticas. Para asegurarte de tener"
-            echo "el colocador de fondos adecuado:"
-            echo "    ${STATIC_CMD}"
-            ;;
-        *)
-            echo "Instala las dependencias multimedia:"
-            echo "    ${INSTALL_CMD}"
-            ;;
-    esac
+    echo "No se pudieron instalar:${MISSING}"
+    if [ -n "$MANUAL_CMD" ]; then
+        echo ""
+        echo "Instálalas a mano con:"
+        echo "    ${MANUAL_CMD}"
+    else
+        echo "Instálalas con el gestor de paquetes de tu distribución."
+    fi
+    echo ""
+    echo "Sin ellas Tori puede usar fondos estáticos en lugar de vídeo."
     echo "════════════════════════════════════════════════════════════════════════"
     # Marcador para el instalador web.
     touch "${SCRIPT_DIR}/.deps_missing" 2>/dev/null || true

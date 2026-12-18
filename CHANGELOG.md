@@ -5,6 +5,11 @@ Todos los cambios relevantes de Tori Wallpaper se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y el proyecto usa [Semantic Versioning](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Cambiado
+- **Instalador**: ahora instala automáticamente todas las dependencias que faltan (`mpv`/`libmpv`, `ffmpeg`, `xrandr`, `swaybg`, `feh`, `libxkbcommon`…) con el gestor de paquetes de la distribución, también con `curl … | bash`. Usa `--no-deps` para omitirlo.
+
 ## [2.1.0] - 2026-12-17
 
 Primera versión de **Tori Wallpaper**.
