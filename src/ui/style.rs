@@ -180,3 +180,32 @@ pub fn play_button() -> theme::Button {
         pressed: Box::new(move |_, t| make(0.75, t)),
     }
 }
+
+pub fn glass_bar() -> theme::Container<'static> {
+    theme::Container::custom(|t| {
+        let p = palette(t);
+        cosmic::widget::container::Style {
+            background: Some(Background::Color(with_alpha(p.surface, 0.82))),
+            text_color: Some(p.text),
+            border: Border { color: with_alpha(p.line, 0.65), width: 1.0, radius: CARD_RADIUS.into() },
+            ..Default::default()
+        }
+    })
+}
+
+pub fn mint_apply() -> theme::Button {
+    let make = |background: Color| {
+        button_style(
+            Some(background),
+            Color::from_rgb(0.055, 0.10, 0.085),
+            Color::TRANSPARENT,
+            PILL_RADIUS,
+        )
+    };
+    theme::Button::Custom {
+        active: Box::new(move |_, _| make(Color::from_rgb(0.58, 0.90, 0.69))),
+        disabled: Box::new(move |_| make(Color::from_rgb(0.46, 0.57, 0.50))),
+        hovered: Box::new(move |_, _| make(Color::from_rgb(0.71, 0.96, 0.80))),
+        pressed: Box::new(move |_, _| make(Color::from_rgb(0.48, 0.80, 0.59))),
+    }
+}

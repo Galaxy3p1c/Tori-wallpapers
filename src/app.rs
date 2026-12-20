@@ -43,6 +43,7 @@ pub enum LibrarySort {
 pub enum Message {
     SelectPage(nav_bar::Id),
     SelectLibraryFilter(LibraryFilter),
+    PreviewWallpaper(PathBuf),
     LoadMoreLibraryWallpapers,
     ToggleFavorite(PathBuf),
     ToggleLibrarySort,
@@ -222,6 +223,7 @@ pub struct ToriApp {
     pub(crate) library_filter: LibraryFilter,
     pub(crate) library_sort: LibrarySort,
     pub(crate) library_limit: usize,
+    pub(crate) library_preview: Option<PathBuf>,
     pub(crate) favorites_set: std::collections::HashSet<String>,
     pub(crate) category_counts: (usize, usize, usize, usize),
     pub(crate) switcher_is_layer_shell: bool,
@@ -631,6 +633,7 @@ impl cosmic::Application for ToriApp {
             library_filter: LibraryFilter::All,
             library_sort,
             library_limit: 48,
+            library_preview: None,
             favorites_set,
             category_counts: (0, 0, 0, 0),
             switcher_is_layer_shell: false,
@@ -2531,6 +2534,10 @@ impl cosmic::Application for ToriApp {
             Message::SelectLibraryFilter(filter) => {
                 self.library_filter = filter;
                 self.library_limit = 48;
+            }
+
+            Message::PreviewWallpaper(path) => {
+                self.library_preview = Some(path);
             }
 
             Message::LoadMoreLibraryWallpapers => {

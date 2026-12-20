@@ -9,18 +9,22 @@ use super::style;
 impl ToriApp {
     pub(crate) fn view_library(&self) -> Element<'_, Message> {
         let lang = self.language;
+        let label = |es, en| match lang {
+            crate::i18n::Language::Es => es,
+            crate::i18n::Language::En => en,
+        };
         let (count_all, count_live, count_static, count_favorites) = self.category_counts;
 
         // Section heading: title + one-line summary of the library.
         let heading = widget::column::with_capacity(2)
             .spacing(2)
             .width(Length::Fill)
-            .push(widget::text::title2(lang.nav_library()))
+            .push(widget::text::heading(label("Galería", "Gallery")))
             .push(widget::text::body(lang.library_summary(count_all, count_live, count_static)).class(style::muted_text()));
 
         let search_input = widget::text_input::search_input(lang.library_search_placeholder(), &self.search_query)
             .on_input(Message::SearchChanged)
-            .width(Length::Fixed(300.0));
+            .width(Length::Fixed(220.0));
 
         let (sort_icon, sort_label) = match self.library_sort {
             LibrarySort::Newest => ("view-sort-descending-symbolic", lang.library_sort_newest()),
@@ -62,14 +66,14 @@ impl ToriApp {
             .push(chip(lang.library_filter_all(), "view-grid-symbolic", count_all, LibraryFilter::All))
             .push(chip(lang.library_filter_live(), "video-x-generic-symbolic", count_live, LibraryFilter::Live))
             .push(chip(lang.library_filter_static(), "image-x-generic-symbolic", count_static, LibraryFilter::Static))
-            .push(chip(lang.library_filter_favorites(), "emblem-favorite-symbolic", count_favorites, LibraryFilter::Favorites))
+            .push(chip(label("Guardados", "Saved"), "emblem-favorite-symbolic", count_favorites, LibraryFilter::Favorites))
             .push(widget::space::horizontal())
             .push(open_folder_btn);
 
         let mut top_section = widget::column::with_capacity(4)
-            .spacing(16)
-            .push(heading_row)
-            .push(filter_bar);
+            .spacing(8)
+            .push(widget::container(widget::column::with_capacity(2)
+                .spacing(6).push(heading_row).push(filter_bar)).padding(8).class(style::glass_bar()));
 
         // Favorites quick-rotation banner when browsing Favorites filter tab
         if self.library_filter == LibraryFilter::Favorites && count_favorites > 0 {
@@ -273,195 +277,145 @@ impl ToriApp {
             );
         }
 
-        let mut active_paths = std::collections::HashSet::with_capacity(self.config.wallpapers.len() + 1);
-        for path in self.config.wallpapers.values() {
-            active_paths.insert(path.as_str());
+        let selected = filtered_videos
+            .iter()
+            .copied()
+            .find(|video| self.library_preview.as_ref() == Some(&video.path))
+            .or_else(|| {
+                self.config.wallpapers.get(&self.selected_output)
+                    .or(self.config.current.as_ref())
+                    .and_then(|current| filtered_videos.iter().copied().find(|video| {
+                        video.path.as_path() == std::path::Path::new(current)
+                    }))
+            })
+            .unwrap_or(filtered_videos[0]);
+
+        // Posters only: choosing a thumbnail neither starts playback nor
+        // changes the desktop. This also keeps the gallery motion-free.
+        let preview: Element<'_, Message> = match poster_path(selected) {
+            Some(path) => widget::image(path.clone())
+                .width(Length::Fill)
+                .height(Length::Fill)
+                .content_fit(cosmic::iced::ContentFit::Cover)
+                .border_radius(style::CARD_RADIUS)
+                .into(),
+            None => widget::container(widget::text::caption(lang.library_extracting_frame()))
+                .width(Length::Fill)
+                .height(Length::Fill)
+                .align_x(Horizontal::Center)
+                .align_y(Vertical::Center)
+                .class(style::panel())
+                .into(),
+        };
+        let is_favorite = self.favorites_set.contains(selected.path.to_string_lossy().as_ref());
+        let apply = widget::button::custom(widget::text::heading(label("Aplicar fondo", "Apply wallpaper")))
+            .padding([9, 15])
+            .class(style::mint_apply())
+            .on_press(Message::ApplyWallpaper {
+                video_path: selected.path.clone(),
+                output: self.selected_output.clone(),
+            });
+        let favorite = widget::button::icon(widget::icon::from_name("emblem-favorite-symbolic"))
+            .tooltip(if is_favorite { lang.library_fav_remove() } else { lang.library_fav_add() })
+            .class(style::overlay_button(is_favorite))
+            .on_press(Message::ToggleFavorite(selected.path.clone()));
+        let mut details = widget::column::with_capacity(6)
+            .spacing(8)
+            .push(widget::text::heading(label("Apariencia", "Appearance")))
+            .push(widget::text::body(short_name(&selected.name, 24)))
+            .push(widget::text::caption(if selected.is_video {
+                label("Fotograma de vista previa", "Preview frame")
+            } else {
+                lang.library_kind_image()
+            }).class(style::muted_text()))
+            .push(widget::button::standard(if self.config.auto_theme {
+                label("Tema del sistema: sí", "System theme: on")
+            } else {
+                label("Tema del sistema: no", "System theme: off")
+            }).on_press(Message::ToggleAutoTheme(!self.config.auto_theme)))
+            .push(widget::row::with_capacity(2).spacing(6).align_y(Alignment::Center)
+                .push(apply)
+                .push(favorite));
+
+        if self.config.custom_videos.iter().any(|path| path.as_str() == selected.path.to_string_lossy().as_ref()) {
+            details = details.push(
+                widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
+                    .tooltip(lang.library_remove_from_library())
+                    .on_press(Message::RemoveWallpaperFromLibrary(selected.path.clone())),
+            );
         }
-        if let Some(ref curr) = self.config.current {
-            active_paths.insert(curr.as_str());
+
+        let hero = widget::row::with_capacity(2)
+            .align_y(Alignment::Center)
+            .spacing(12)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .push(widget::container(preview).width(Length::Fill).height(Length::Fill))
+            .push(widget::container(details).padding(14).width(Length::Fixed(240.0)).class(style::panel()));
+
+        let mut thumbnails = widget::row::with_capacity(self.library_limit.min(filtered_videos.len()) + 1)
+            .align_y(Alignment::Center)
+            .spacing(10);
+        let has_more = filtered_videos.len() > self.library_limit;
+        for video in filtered_videos.iter().copied().take(self.library_limit) {
+            let thumb: Element<'_, Message> = match poster_path(video) {
+                Some(path) => widget::image(path.clone())
+                    .width(Length::Fixed(111.0))
+                    .height(Length::Fixed(63.0))
+                    .content_fit(cosmic::iced::ContentFit::Cover)
+                    .border_radius(style::THUMB_RADIUS)
+                    .into(),
+                None => widget::container(widget::icon::from_name("video-x-generic-symbolic").size(23))
+                    .width(Length::Fixed(111.0))
+                    .height(Length::Fixed(63.0))
+                    .align_x(Horizontal::Center)
+                    .align_y(Vertical::Center)
+                    .into(),
+            };
+            let tile = widget::column::with_capacity(2)
+                .spacing(3)
+                .align_x(Horizontal::Center)
+                .push(thumb)
+                .push(widget::text::caption(short_name(&video.name, 13)));
+            thumbnails = thumbnails.push(widget::button::custom(tile)
+                .padding(4)
+                .class(style::chip(video.path == selected.path))
+                .on_press(Message::PreviewWallpaper(video.path.clone())));
+        }
+        if has_more {
+            thumbnails = thumbnails.push(widget::button::standard(lang.library_btn_load_more())
+                .on_press(Message::LoadMoreLibraryWallpapers));
         }
 
-        let selected_output = self.selected_output.clone();
-        let custom_videos = self.config.custom_videos.clone();
-        let favorites_set = self.favorites_set.clone();
-        let total_count = filtered_videos.len();
-        let display_limit = self.library_limit.min(total_count);
-        let has_more = total_count > display_limit;
-        let displayed_videos: Vec<_> = filtered_videos.into_iter().take(display_limit).collect();
-        let load_more_label = self.language.library_btn_load_more();
-
-        let kind_video = lang.library_kind_video();
-        let kind_image = lang.library_kind_image();
-        let active_label = lang.library_active();
-        let apply_label = lang.library_apply();
-        let extracting_label = lang.library_extracting_frame();
-        let remove_tip = lang.library_remove_from_library();
-        let (fav_add_tip, fav_remove_tip) = (lang.library_fav_add(), lang.library_fav_remove());
-
-        let grid = widget::responsive(move |size| {
-            // Cards stretch to fill the row: as many columns of at least
-            // MIN_CARD_W as fit, then share the leftover width evenly.
-            const MIN_CARD_W: f32 = 250.0;
-            const GAP: f32 = 18.0;
-            const PAD: f32 = 8.0;
-            let available_w = (size.width - 14.0).max(MIN_CARD_W);
-            let cols = ((available_w + GAP) / (MIN_CARD_W + GAP)).floor().max(1.0) as usize;
-            let card_w = ((available_w - GAP * (cols as f32 - 1.0)) / cols as f32).floor();
-            let thumb_h = ((card_w - PAD * 2.0) * 9.0 / 16.0).round();
-
-            let mut cards_column = widget::column::with_capacity(displayed_videos.len() / cols + 2)
-                .spacing(GAP)
-                .width(Length::Fill);
-
-            for chunk in displayed_videos.chunks(cols) {
-                let mut card_row = widget::row::with_capacity(chunk.len()).spacing(GAP);
-
-                for video in chunk {
-                    let path_str = video.path.to_string_lossy().to_string();
-                    let is_active = active_paths.contains(path_str.as_str());
-                    let is_fav = favorites_set.contains(path_str.as_str());
-                    let apply_msg = Message::ApplyWallpaper {
-                        video_path: video.path.clone(),
-                        output: selected_output.clone(),
-                    };
-
-                    // Thumbnail, clickable to apply.
-                    let thumb: Element<'_, Message> = match &video.thumb_path {
-                        Some(thumb) => widget::image(thumb.clone())
-                            .width(Length::Fill)
-                            .height(Length::Fixed(thumb_h))
-                            .content_fit(cosmic::iced::ContentFit::Cover)
-                            .border_radius(style::THUMB_RADIUS)
-                            .into(),
-                        None => widget::container(widget::text::caption(extracting_label))
-                            .width(Length::Fill)
-                            .height(Length::Fixed(thumb_h))
-                            .align_x(Horizontal::Center)
-                            .align_y(Vertical::Center)
-                            .class(style::badge())
-                            .into(),
-                    };
-                    let mut thumb_area = widget::mouse_area(thumb);
-                    if !is_active {
-                        thumb_area = thumb_area.on_press(apply_msg.clone());
-                    }
-
-                    // Overlays: kind badge (left) and favourite / remove (right).
-                    let (kind_icon, kind_text) = if video.is_video {
-                        ("video-x-generic-symbolic", kind_video)
-                    } else {
-                        ("image-x-generic-symbolic", kind_image)
-                    };
-                    let kind_badge = widget::container(
-                        widget::row::with_capacity(2)
-                            .spacing(5)
-                            .align_y(Alignment::Center)
-                            .push(widget::icon::from_name(kind_icon).size(12))
-                            .push(widget::text::caption(kind_text)),
-                    )
-                    .padding([3, 9])
-                    .class(style::badge());
-
-                    let fav_btn = widget::button::icon(widget::icon::from_name("emblem-favorite-symbolic"))
-                        .extra_small()
-                        .class(style::overlay_button(is_fav))
-                        .tooltip(if is_fav { fav_remove_tip } else { fav_add_tip })
-                        .on_press(Message::ToggleFavorite(video.path.clone()));
-
-                    let mut overlay_row = widget::row::with_capacity(4)
-                        .spacing(6)
-                        .align_y(Alignment::Center)
-                        .push(kind_badge)
-                        .push(widget::space::horizontal());
-                    // Files added one by one can be removed (the file stays on disk).
-                    if custom_videos.contains(&path_str) {
-                        overlay_row = overlay_row.push(
-                            widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
-                                .extra_small()
-                                .class(style::overlay_button(false))
-                                .tooltip(remove_tip)
-                                .on_press(Message::RemoveWallpaperFromLibrary(video.path.clone())),
-                        );
-                    }
-                    overlay_row = overlay_row.push(fav_btn);
-
-                    let thumb_stack = cosmic::iced::widget::Stack::new()
-                        .width(Length::Fill)
-                        .push(thumb_area)
-                        .push(widget::container(overlay_row).padding(8).width(Length::Fill));
-
-                    // Footer: name + size, and the apply action or "active" tag.
-                    let name: String = if video.name.chars().count() > 26 {
-                        format!("{}…", video.name.chars().take(25).collect::<String>())
-                    } else {
-                        video.name.clone()
-                    };
-                    let info = widget::column::with_capacity(2)
-                        .spacing(2)
-                        .width(Length::Fill)
-                        .push(widget::text::heading(name))
-                        .push(widget::text::caption(video.size_formatted.clone()).class(style::muted_text()));
-
-                    let action: Element<'_, Message> = if is_active {
-                        widget::container(
-                            widget::row::with_capacity(2)
-                                .spacing(6)
-                                .align_y(Alignment::Center)
-                                .push(widget::icon::from_name("emblem-ok-symbolic").size(14))
-                                .push(widget::text::caption_heading(active_label)),
-                        )
-                        .padding([5, 12])
-                        .class(style::badge_accent(false))
-                        .into()
-                    } else {
-                        widget::button::custom(widget::text::caption_heading(apply_label))
-                            .padding([5, 14])
-                            .class(style::chip(false))
-                            .on_press(apply_msg)
-                            .into()
-                    };
-
-                    let footer = widget::row::with_capacity(2)
-                        .spacing(8)
-                        .align_y(Alignment::Center)
-                        .padding([10, 6, 4, 6])
-                        .push(info)
-                        .push(action);
-
-                    let card = widget::container(
-                        widget::column::with_capacity(2).push(thumb_stack).push(footer),
-                    )
-                    .padding(PAD)
-                    .width(Length::Fixed(card_w))
-                    .class(style::card(is_active));
-
-                    card_row = card_row.push(card);
-                }
-                cards_column = cards_column.push(card_row);
-            }
-
-            if has_more {
-                let load_more_btn = widget::button::suggested(load_more_label)
-                    .leading_icon(widget::icon::from_name("go-down-symbolic"))
-                    .on_press(Message::LoadMoreLibraryWallpapers);
-
-                cards_column = cards_column.push(
-                    widget::container(load_more_btn)
-                        .width(Length::Fill)
-                        .align_x(Horizontal::Center)
-                        .padding(16),
-                );
-            }
-
-            // Bottom padding so the last row's shadow is not clipped.
-            widget::container(cards_column).padding([4, 14, 18, 0]).into()
-        });
-
-        let main_layout = widget::column::with_capacity(2)
-            .spacing(20)
+        widget::column::with_capacity(3)
+            .spacing(10)
+            .height(Length::Fill)
             .push(top_section)
-            .push(widget::scrollable(grid).height(Length::Fill));
+            .push(hero)
+            .push(widget::scrollable::horizontal(thumbnails).width(Length::Fill))
+            .into()
+    }
+}
 
-        Element::from(main_layout)
+fn poster_path(video: &crate::scanner::VideoItem) -> Option<&std::path::PathBuf> {
+    video.thumb_path.as_ref().or_else(|| (!video.is_video).then_some(&video.path))
+}
+
+fn short_name(name: &str, max_chars: usize) -> String {
+    if name.chars().count() > max_chars {
+        format!("{}…", name.chars().take(max_chars.saturating_sub(1)).collect::<String>())
+    } else {
+        name.to_owned()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::short_name;
+
+    #[test]
+    fn labels_are_shortened_without_breaking_unicode() {
+        assert_eq!(short_name("luz", 3), "luz");
+        assert_eq!(short_name("🌙 atracción", 4), "🌙 a…");
     }
 }
