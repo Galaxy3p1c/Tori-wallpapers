@@ -1563,3 +1563,49 @@ mod tests {
         assert_eq!(Language::En.library_btn_load_more(), "Load more wallpapers");
     }
 }
+
+// --- Gallery redesign & Appearance panel ---
+impl Language {
+    fn pick(&self, es: &'static str, en: &'static str) -> &'static str {
+        match self {
+            Language::Es => es,
+            Language::En => en,
+        }
+    }
+
+    pub fn gallery_tab(&self) -> &'static str { self.pick("Galería", "Gallery") }
+    pub fn gallery_saved_tab(&self) -> &'static str { self.pick("Guardados", "Saved") }
+    pub fn gallery_apply(&self) -> &'static str { self.pick("Aplicar fondo", "Apply wallpaper") }
+    pub fn gallery_kind_live(&self) -> &'static str { self.pick("Fondo animado", "Live wallpaper") }
+    pub fn gallery_kind_live_frame(&self) -> &'static str {
+        self.pick("Fondo animado · vista previa fija", "Live wallpaper · still preview")
+    }
+    pub fn gallery_kind_image(&self) -> &'static str { self.pick("Imagen", "Image") }
+    pub fn gallery_pause_active(&self) -> &'static str { self.pick("Pausar el fondo activo", "Pause the active wallpaper") }
+    pub fn gallery_resume_active(&self) -> &'static str { self.pick("Reanudar el fondo activo", "Resume the active wallpaper") }
+
+    pub fn appearance_title(&self) -> &'static str { self.pick("Apariencia", "Appearance") }
+    pub fn appearance_theme(&self) -> &'static str { self.pick("Tema", "Theme") }
+    pub fn appearance_theme_light(&self) -> &'static str { self.pick("Claro", "Light") }
+    pub fn appearance_theme_dark(&self) -> &'static str { self.pick("Oscuro", "Dark") }
+    pub fn appearance_theme_system(&self) -> &'static str { self.pick("Sistema", "System") }
+    pub fn appearance_accent(&self) -> &'static str { self.pick("Acento", "Accent") }
+    pub fn appearance_gallery(&self) -> &'static str { self.pick("Galería", "Gallery") }
+    pub fn appearance_compact(&self) -> &'static str { self.pick("Compacta", "Compact") }
+    pub fn appearance_wide(&self) -> &'static str { self.pick("Amplia", "Wide") }
+    pub fn appearance_reduce_motion(&self) -> &'static str { self.pick("Reducir movimiento", "Reduce motion") }
+    pub fn appearance_auto_theme(&self) -> &'static str {
+        self.pick("Tema del escritorio según el fondo", "Desktop theme follows wallpaper")
+    }
+
+    pub fn accent_name(&self, accent: crate::config::UiAccent) -> &'static str {
+        use crate::config::UiAccent;
+        match accent {
+            UiAccent::Mint => self.pick("Menta", "Mint"),
+            UiAccent::Violet => self.pick("Violeta", "Violet"),
+            UiAccent::Rose => self.pick("Rosa", "Rose"),
+            UiAccent::Sand => self.pick("Arena", "Sand"),
+            UiAccent::Blue => self.pick("Azul", "Blue"),
+        }
+    }
+}

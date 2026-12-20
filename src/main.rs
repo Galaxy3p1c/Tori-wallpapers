@@ -80,10 +80,13 @@ fn main() -> cosmic::iced::Result {
     }
 
     let family = desktop::DesktopEnv::get().family;
-    if family != desktop::DesktopFamily::Cosmic {
-        settings = settings
-            .theme(theme::brand_theme())
-            .default_icon_theme(theme::system_icon_theme(family));
+    let is_cosmic = family == desktop::DesktopFamily::Cosmic;
+    let ui = config::Config::load();
+    if let Some(app_theme) = theme::app_theme(ui.ui_theme, ui.ui_accent, is_cosmic) {
+        settings = settings.theme(app_theme);
+    }
+    if !is_cosmic {
+        settings = settings.default_icon_theme(theme::system_icon_theme(family));
     }
 
     cosmic::app::run_single_instance::<app::ToriApp>(settings, flags)

@@ -3,7 +3,7 @@ pub mod palette;
 
 pub use palette::{apply_cosmic_mode, apply_cosmic_theme, extract_palette};
 
-use crate::config::ThemeMode;
+use crate::config::{ThemeMode, UiAccent, UiTheme};
 use crate::desktop::{theme as desktop_theme, DesktopEnv, DesktopFamily};
 use std::path::Path;
 
@@ -56,23 +56,51 @@ pub fn apply_system_mode(is_dark: bool) {
     }
 }
 
-/// Tori's own look: black `#0B0A0F` base with purple `#8B5CF6` accent.
+/// Theme of Tori's own window for the user's Appearance preferences.
 ///
-/// Used everywhere except COSMIC, where the app follows the system theme so
-/// wallpaper-driven auto-theming stays visible in Tori itself.
-pub fn brand_theme() -> cosmic::Theme {
+/// Returns `None` when Tori should simply follow the COSMIC system theme
+/// (COSMIC + "System"), so wallpaper-driven auto-theming stays visible there.
+pub fn app_theme(ui_theme: UiTheme, accent: UiAccent, is_cosmic: bool) -> Option<cosmic::Theme> {
+    let dark = match ui_theme {
+        UiTheme::Dark => true,
+        UiTheme::Light => false,
+        UiTheme::System if is_cosmic => return None,
+        UiTheme::System => system_prefers_dark(),
+    };
+    Some(themed(dark, accent))
+}
+
+fn themed(dark: bool, accent: UiAccent) -> cosmic::Theme {
     use cosmic::cosmic_theme::palette::{Srgb, Srgba};
     use cosmic::cosmic_theme::ThemeBuilder;
 
+    let (r, g, b) = accent.rgb();
     let c = |k: cosmic::iced::Color| Srgba::new(k.r, k.g, k.b, k.a);
-    let accent = colors::TORI_PRIMARY;
-    let theme = ThemeBuilder::dark()
-        .accent(Srgb::new(accent.r, accent.g, accent.b))
-        .bg_color(c(colors::TORI_BACKGROUND))
-        .primary_container_bg(c(colors::TORI_SURFACE))
-        .neutral_tint(Srgb::new(accent.r, accent.g, accent.b))
-        .build();
+    let theme = if dark {
+        ThemeBuilder::dark()
+            .accent(Srgb::new(r, g, b))
+            .bg_color(c(colors::TORI_BACKGROUND))
+            .primary_container_bg(c(colors::TORI_SURFACE))
+            .neutral_tint(Srgb::new(r, g, b))
+            .build()
+    } else {
+        ThemeBuilder::light().accent(Srgb::new(r, g, b)).build()
+    };
     cosmic::Theme::custom(std::sync::Arc::new(theme))
+}
+
+/// Light/dark preference of desktops other than COSMIC.
+///
+/// Only an explicit light preference switches Tori to light: most desktops
+/// outside GNOME never set the key, and Tori has always been dark there.
+fn system_prefers_dark() -> bool {
+    std::process::Command::new("gsettings")
+        .args(["get", "org.gnome.desktop.interface", "color-scheme"])
+        .output()
+        .ok()
+        .filter(|out| out.status.success())
+        .map(|out| !String::from_utf8_lossy(&out.stdout).contains("prefer-light"))
+        .unwrap_or(true)
 }
 
 /// Icon theme of the running desktop, for desktops other than COSMIC.

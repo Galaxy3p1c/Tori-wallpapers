@@ -44,6 +44,11 @@ pub enum Message {
     SelectPage(nav_bar::Id),
     SelectLibraryFilter(LibraryFilter),
     PreviewWallpaper(PathBuf),
+    ToggleAppearancePanel,
+    SelectUiTheme(crate::config::UiTheme),
+    SelectUiAccent(crate::config::UiAccent),
+    SelectUiDensity(crate::config::UiDensity),
+    ToggleReduceMotion(bool),
     LoadMoreLibraryWallpapers,
     ToggleFavorite(PathBuf),
     ToggleLibrarySort,
@@ -120,6 +125,10 @@ pub enum Message {
     SwitcherNoop,
     SwitcherTogglePause,
     SwitcherToggleFavorite,
+    SwitcherKeyPressedCaptured {
+        window: cosmic::iced::window::Id,
+        key: cosmic::iced::keyboard::Key,
+    },
     SwitcherKeyPressed { window: cosmic::iced::window::Id, key: cosmic::iced::keyboard::Key },
     SwitcherUnfocused(cosmic::iced::window::Id),
     SwitcherWheelScrolled { window: cosmic::iced::window::Id, delta: cosmic::iced::mouse::ScrollDelta },
@@ -171,7 +180,13 @@ fn handle_window_events(
             Some(Message::SwitcherWheelScrolled { window, delta })
         }
         cosmic::iced::Event::Keyboard(cosmic::iced::keyboard::Event::KeyPressed { key, .. }) => {
-            Some(Message::SwitcherKeyPressed { window, key })
+            if _status == cosmic::iced::event::Status::Ignored {
+                Some(Message::SwitcherKeyPressed { window, key })
+            } else {
+                // A focused widget (e.g. the search box) used the key: only
+                // the switcher, which has no such widgets, still gets it.
+                Some(Message::SwitcherKeyPressedCaptured { window, key })
+            }
         }
         cosmic::iced::Event::Window(cosmic::iced::window::Event::Resized(size)) => {
             Some(Message::SwitcherResized { window, size })
@@ -224,6 +239,7 @@ pub struct ToriApp {
     pub(crate) library_sort: LibrarySort,
     pub(crate) library_limit: usize,
     pub(crate) library_preview: Option<PathBuf>,
+    pub(crate) appearance_open: bool,
     pub(crate) favorites_set: std::collections::HashSet<String>,
     pub(crate) category_counts: (usize, usize, usize, usize),
     pub(crate) switcher_is_layer_shell: bool,
@@ -527,6 +543,9 @@ impl cosmic::Application for ToriApp {
         if flags.hidden {
             core.set_main_window_id(None);
         }
+        // The gallery is designed full-bleed: the sidebar starts closed and
+        // stays one click away behind the header's menu button.
+        core.nav_bar_set_toggled(false);
 
         for item in &videos {
             if item.thumb_path.is_none() {
@@ -634,6 +653,7 @@ impl cosmic::Application for ToriApp {
             library_sort,
             library_limit: 48,
             library_preview: None,
+            appearance_open: false,
             favorites_set,
             category_counts: (0, 0, 0, 0),
             switcher_is_layer_shell: false,
@@ -1417,7 +1437,19 @@ impl cosmic::Application for ToriApp {
                 }
             }
 
+            Message::SwitcherKeyPressedCaptured { window, key } => {
+                if self.switcher_window_id == Some(window) {
+                    return self.update(Message::SwitcherKeyPressed { window, key });
+                }
+            }
+
             Message::SwitcherKeyPressed { window, key } => {
+                if self.switcher_window_id != Some(window)
+                    && self.core().main_window_id() == Some(window)
+                    && self.active_page == Page::Library
+                {
+                    return self.library_key(key);
+                }
                 if self.switcher_window_id == Some(window) {
                     let is_honeycomb = self.config.switcher_style == crate::config::SwitcherStyle::Honeycomb;
                     match key {
@@ -1706,6 +1738,12 @@ impl cosmic::Application for ToriApp {
 
             Message::SwitcherAnimTick => {
                 if self.switcher_window_id.is_some() {
+                    // "Reduce motion": no momentum slides, the HUD jumps
+                    // straight to its new position.
+                    if self.config.reduce_motion {
+                        self.switcher_cinematic_slide = 0.0;
+                        self.switcher_classic_slide = 0.0;
+                    }
                     if self.config.switcher_style == crate::config::SwitcherStyle::Cinematic {
                         let mut any_animating = false;
 
@@ -1768,7 +1806,7 @@ impl cosmic::Application for ToriApp {
                             let current_cam_x = self.switcher_honeycomb_cam_x.unwrap_or(target_cam_x);
 
                             let diff = target_cam_x - current_cam_x;
-                            if diff.abs() > 0.5 {
+                            if diff.abs() > 0.5 && !self.config.reduce_motion {
                                 self.switcher_honeycomb_cam_x = Some(current_cam_x + diff * 0.22);
                                 self.switcher_honeycomb_animating = true;
                             } else {
@@ -2540,6 +2578,32 @@ impl cosmic::Application for ToriApp {
                 self.library_preview = Some(path);
             }
 
+            Message::ToggleAppearancePanel => {
+                self.appearance_open = !self.appearance_open;
+            }
+
+            Message::SelectUiTheme(ui_theme) => {
+                self.config.ui_theme = ui_theme;
+                let _ = self.config.save();
+                return self.apply_app_theme();
+            }
+
+            Message::SelectUiAccent(accent) => {
+                self.config.ui_accent = accent;
+                let _ = self.config.save();
+                return self.apply_app_theme();
+            }
+
+            Message::SelectUiDensity(density) => {
+                self.config.ui_density = density;
+                let _ = self.config.save();
+            }
+
+            Message::ToggleReduceMotion(on) => {
+                self.config.reduce_motion = on;
+                let _ = self.config.save();
+            }
+
             Message::LoadMoreLibraryWallpapers => {
                 self.library_limit += 48;
             }
@@ -2640,19 +2704,58 @@ impl cosmic::Application for ToriApp {
                 .height(Length::Fill),
         );
 
-        // Fixed Global "Now Playing" Bottom Bar
-        main_col = main_col.push(self.view_now_playing_bar());
+        // The gallery is a full-window preview with its own controls; the
+        // global "Now Playing" bar stays on the other pages.
+        let full_bleed = self.active_page == Page::Library && !self.videos.is_empty();
+        if !full_bleed {
+            main_col = main_col.push(self.view_now_playing_bar());
+        }
 
         let main_container = widget::container(main_col)
             .width(Length::Fill)
             .height(Length::Fill)
-            .padding(14);
+            .padding(if full_bleed { 6 } else { 14 });
 
         Element::from(widget::toaster(&self.toasts, main_container))
     }
 }
 
 impl ToriApp {
+    /// Gallery keyboard: ←/→ move the preview, Esc closes Appearance.
+    /// Nothing here changes the desktop: applying stays on the button.
+    fn library_key(&mut self, key: cosmic::iced::keyboard::Key) -> Task<cosmic::Action<Message>> {
+        use cosmic::iced::keyboard::{key::Named, Key};
+        let step: isize = match key {
+            Key::Named(Named::Escape) => {
+                self.appearance_open = false;
+                return Task::none();
+            }
+            Key::Named(Named::ArrowLeft) => -1,
+            Key::Named(Named::ArrowRight) => 1,
+            _ => return Task::none(),
+        };
+        let items = self.library_items();
+        let Some(current) = self.library_selected(&items) else { return Task::none() };
+        let index = items.iter().position(|v| v.path == current.path).unwrap_or(0);
+        let visible = items.len().min(self.library_limit);
+        let next = (index as isize + step).clamp(0, visible.saturating_sub(1) as isize) as usize;
+        let path = items[next].path.clone();
+        self.library_preview = Some(path);
+        let x = crate::ui::library::carousel_offset(self.config.ui_density, next);
+        cosmic::iced::widget::scrollable::scroll_to(
+            crate::ui::library::CAROUSEL_ID.into(),
+            cosmic::iced::widget::scrollable::AbsoluteOffset { x: Some(x), y: None },
+        )
+    }
+
+    /// Re-themes Tori's window after an Appearance change.
+    fn apply_app_theme(&self) -> Task<cosmic::Action<Message>> {
+        let is_cosmic = crate::desktop::DesktopEnv::get().family == crate::desktop::DesktopFamily::Cosmic;
+        let theme = crate::theme::app_theme(self.config.ui_theme, self.config.ui_accent, is_cosmic)
+            .unwrap_or_else(cosmic::theme::system_preference);
+        cosmic::command::set_theme(theme)
+    }
+
     pub fn build_nav(lang: crate::i18n::Language, active_page: Page) -> nav_bar::Model {
         let mut nav = nav_bar::Model::default();
 

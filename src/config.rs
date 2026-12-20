@@ -11,6 +11,52 @@ pub enum ThemeMode {
     Manual,
 }
 
+/// Light/dark look of Tori's own window (not the desktop's).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum UiTheme {
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
+/// Accent colour of Tori's own controls.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum UiAccent {
+    #[default]
+    Mint,
+    Violet,
+    Rose,
+    Sand,
+    Blue,
+}
+
+impl UiAccent {
+    pub const ALL: [UiAccent; 5] = [UiAccent::Mint, UiAccent::Violet, UiAccent::Rose, UiAccent::Sand, UiAccent::Blue];
+
+    /// sRGB components in 0..=1.
+    pub fn rgb(self) -> (f32, f32, f32) {
+        match self {
+            UiAccent::Mint => (0.584, 0.902, 0.690),   // #95E6B0
+            UiAccent::Violet => (0.545, 0.361, 0.965), // #8B5CF6, the logo's purple
+            UiAccent::Rose => (0.851, 0.612, 0.773),   // #D99CC5
+            UiAccent::Sand => (0.788, 0.761, 0.580),   // #C9C294
+            UiAccent::Blue => (0.494, 0.651, 0.851),   // #7EA6D9
+        }
+    }
+}
+
+/// Thumbnail size in the gallery carousel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum UiDensity {
+    Compact,
+    #[default]
+    Wide,
+}
+
 impl Default for ThemeMode {
     fn default() -> Self {
         ThemeMode::Auto
@@ -84,6 +130,14 @@ pub struct Config {
     pub switcher_position: String,
     #[serde(default)]
     pub switcher_style: SwitcherStyle,
+    #[serde(default)]
+    pub ui_theme: UiTheme,
+    #[serde(default)]
+    pub ui_accent: UiAccent,
+    #[serde(default)]
+    pub ui_density: UiDensity,
+    #[serde(default)]
+    pub reduce_motion: bool,
 }
 
 fn default_switcher_position() -> String {
@@ -234,6 +288,10 @@ impl Default for Config {
             switcher_only_favorites: false,
             switcher_position: default_switcher_position(),
             switcher_style: SwitcherStyle::Honeycomb,
+            ui_theme: UiTheme::System,
+            ui_accent: UiAccent::Mint,
+            ui_density: UiDensity::Wide,
+            reduce_motion: false,
         }
     }
 }
@@ -435,6 +493,27 @@ mod tests {
         assert!(cfg.auto_pause);
         assert_eq!(cfg.theme_mode, ThemeMode::Auto);
         assert_eq!(cfg.gpu_preference, "auto");
+        // Appearance preferences added in the gallery redesign default safely.
+        assert_eq!(cfg.ui_theme, UiTheme::System);
+        assert_eq!(cfg.ui_accent, UiAccent::Mint);
+        assert_eq!(cfg.ui_density, UiDensity::Wide);
+        assert!(!cfg.reduce_motion);
+    }
+
+    #[test]
+    fn test_appearance_preferences_roundtrip() {
+        let mut cfg = Config::default();
+        cfg.ui_theme = UiTheme::Light;
+        cfg.ui_accent = UiAccent::Rose;
+        cfg.ui_density = UiDensity::Compact;
+        cfg.reduce_motion = true;
+        let json = serde_json::to_string(&cfg).expect("serialize config");
+        assert!(json.contains("\"ui_theme\":\"light\""));
+        let back: Config = serde_json::from_str(&json).expect("deserialize config");
+        assert_eq!(back.ui_theme, UiTheme::Light);
+        assert_eq!(back.ui_accent, UiAccent::Rose);
+        assert_eq!(back.ui_density, UiDensity::Compact);
+        assert!(back.reduce_motion);
     }
 
     #[test]

@@ -7,7 +7,14 @@ y el proyecto usa [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+- **Nueva Galería**: el fondo seleccionado ocupa casi toda la ventana, con el nombre en grande, carrusel de miniaturas abajo y controles flotantes de cristal sobrio (sin desenfoque, con capas opacas donde hace falta leer). Elegir una miniatura solo cambia la vista previa; el escritorio no cambia hasta pulsar **Aplicar fondo**, en el monitor seleccionado.
+- **Apariencia**: panel propio con tema Claro / Oscuro / Sistema, cinco acentos (menta por defecto, violeta del logo, rosa, arena y azul), galería Compacta o Amplia y **Reducir movimiento** (el HUD salta sin deslizamientos). Las preferencias se guardan en `config.json` con valores por defecto, sin migraciones.
+- Teclado en la Galería: `←` / `→` cambian la vista previa y desplazan el carrusel; `Esc` cierra Apariencia.
+
 ### Cambiado
+- La barra lateral empieza cerrada (botón de menú en la cabecera) y la barra de reproducción global se oculta en la Galería, que ya tiene sus propios controles.
+- La barra superior de la Galería se adapta al ancho: sin contadores y, en la ventana mínima con la barra lateral abierta, con un desplegable para el tipo de fondo.
 - **Instalador**: ahora instala automáticamente todas las dependencias que faltan (`mpv`/`libmpv`, `ffmpeg`, `xrandr`, `swaybg`, `feh`, `libxkbcommon`…) con el gestor de paquetes de la distribución, también con `curl … | bash`. Usa `--no-deps` para omitirlo.
 
 ## [2.1.0] - 2026-12-17

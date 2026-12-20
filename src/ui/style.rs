@@ -17,7 +17,6 @@ pub const PILL_RADIUS: f32 = 999.0;
 
 struct Palette {
     surface: Color,
-    surface_hi: Color,
     line: Color,
     text: Color,
     accent: Color,
@@ -28,7 +27,6 @@ fn palette(t: &cosmic::Theme) -> Palette {
     let c = t.cosmic();
     Palette {
         surface: c.primary_container_color().into(),
-        surface_hi: c.primary_component_color().into(),
         line: c.primary_container_divider().into(),
         text: c.on_primary_container_color().into(),
         accent: c.accent_color().into(),
@@ -47,28 +45,6 @@ pub fn muted_text() -> theme::Text {
     theme::Text::Color(with_alpha(c, 0.62))
 }
 
-/// Wallpaper card. The active wallpaper gets a purple border and glow.
-pub fn card(active: bool) -> theme::Container<'static> {
-    theme::Container::custom(move |t| {
-        let p = palette(t);
-        cosmic::widget::container::Style {
-            background: Some(Background::Color(p.surface)),
-            text_color: Some(p.text),
-            border: Border {
-                color: if active { p.accent } else { p.line },
-                width: if active { 2.0 } else { 1.0 },
-                radius: CARD_RADIUS.into(),
-            },
-            shadow: if active {
-                Shadow { color: with_alpha(p.accent, 0.35), offset: Vector::new(0.0, 6.0), blur_radius: 22.0 }
-            } else {
-                Shadow { color: Color::from_rgba(0.0, 0.0, 0.0, 0.25), offset: Vector::new(0.0, 4.0), blur_radius: 14.0 }
-            },
-            ..Default::default()
-        }
-    })
-}
-
 /// Floating panel used by the playback bar and banners.
 pub fn panel() -> theme::Container<'static> {
     theme::Container::custom(|t| {
@@ -83,14 +59,16 @@ pub fn panel() -> theme::Container<'static> {
     })
 }
 
-/// Small label over a thumbnail ("Vídeo", "Imagen").
-pub fn badge() -> theme::Container<'static> {
-    theme::Container::custom(|_| cosmic::widget::container::Style {
-        background: Some(Background::Color(Color::from_rgba(0.043, 0.039, 0.059, 0.78))),
-        text_color: Some(Color::WHITE),
-        icon_color: Some(Color::WHITE),
-        border: Border { radius: PILL_RADIUS.into(), ..Default::default() },
-        ..Default::default()
+/// Opaque pill behind text fields that float over the preview.
+pub fn field() -> theme::Container<'static> {
+    theme::Container::custom(|t| {
+        let p = palette(t);
+        cosmic::widget::container::Style {
+            background: Some(Background::Color(p.surface)),
+            text_color: Some(p.text),
+            border: Border { color: p.line, width: 1.0, radius: PILL_RADIUS.into() },
+            ..Default::default()
+        }
     })
 }
 
@@ -120,53 +98,6 @@ fn button_style(bg: Option<Color>, fg: Color, border: Color, radius: f32) -> but
     s
 }
 
-/// Filter chip. Selected chips are solid purple; the rest are quiet.
-pub fn chip(selected: bool) -> theme::Button {
-    theme::Button::Custom {
-        active: Box::new(move |_, t| {
-            let p = palette(t);
-            if selected {
-                button_style(Some(p.accent), p.on_accent, Color::TRANSPARENT, PILL_RADIUS)
-            } else {
-                button_style(Some(p.surface), with_alpha(p.text, 0.8), p.line, PILL_RADIUS)
-            }
-        }),
-        disabled: Box::new(|t| {
-            let p = palette(t);
-            button_style(Some(p.surface), with_alpha(p.text, 0.4), p.line, PILL_RADIUS)
-        }),
-        hovered: Box::new(move |_, t| {
-            let p = palette(t);
-            if selected {
-                button_style(Some(p.accent), p.on_accent, Color::TRANSPARENT, PILL_RADIUS)
-            } else {
-                button_style(Some(p.surface_hi), p.text, p.accent, PILL_RADIUS)
-            }
-        }),
-        pressed: Box::new(|_, t| {
-            let p = palette(t);
-            button_style(Some(with_alpha(p.accent, 0.8)), p.on_accent, Color::TRANSPARENT, PILL_RADIUS)
-        }),
-    }
-}
-
-/// Round translucent button laid over a thumbnail (favourite, remove).
-/// `on` tints the icon purple, e.g. for a wallpaper already in favourites.
-pub fn overlay_button(on: bool) -> theme::Button {
-    let make = move |hover: bool, t: &cosmic::Theme| {
-        let p = palette(t);
-        let bg = if hover { Color::from_rgba(0.043, 0.039, 0.059, 0.92) } else { Color::from_rgba(0.043, 0.039, 0.059, 0.66) };
-        let fg = if on { p.accent } else { Color::WHITE };
-        button_style(Some(bg), fg, Color::TRANSPARENT, PILL_RADIUS)
-    };
-    theme::Button::Custom {
-        active: Box::new(move |_, t| make(false, t)),
-        disabled: Box::new(move |t| make(false, t)),
-        hovered: Box::new(move |_, t| make(true, t)),
-        pressed: Box::new(move |_, t| make(true, t)),
-    }
-}
-
 /// Big circular purple play/pause button of the playback bar.
 pub fn play_button() -> theme::Button {
     let make = |alpha: f32, t: &cosmic::Theme| {
@@ -181,31 +112,156 @@ pub fn play_button() -> theme::Button {
     }
 }
 
-pub fn glass_bar() -> theme::Container<'static> {
-    theme::Container::custom(|t| {
-        let p = palette(t);
-        cosmic::widget::container::Style {
-            background: Some(Background::Color(with_alpha(p.surface, 0.82))),
-            text_color: Some(p.text),
-            border: Border { color: with_alpha(p.line, 0.65), width: 1.0, radius: CARD_RADIUS.into() },
-            ..Default::default()
-        }
+/// Colour of the user's chosen accent (Appearance → Accent).
+pub fn accent(accent: crate::config::UiAccent) -> Color {
+    let (r, g, b) = accent.rgb();
+    Color::from_rgb(r, g, b)
+}
+
+/// Dark text that stays readable on every accent swatch.
+const ON_ACCENT: Color = Color { r: 0.055, g: 0.10, b: 0.085, a: 1.0 };
+/// Text over the wallpaper preview.
+pub const ON_GLASS: Color = Color::WHITE;
+
+/// Text colour for labels drawn over the wallpaper preview.
+pub fn on_glass_text(alpha: f32) -> theme::Text {
+    theme::Text::Color(with_alpha(ON_GLASS, alpha))
+}
+
+fn mix(a: Color, b: Color, t: f32) -> Color {
+    Color::from_rgba(
+        a.r + (b.r - a.r) * t,
+        a.g + (b.g - a.g) * t,
+        a.b + (b.b - a.b) * t,
+        a.a + (b.a - a.a) * t,
+    )
+}
+
+/// Sober "glass": a dark translucent surface with a hairline border.
+///
+/// No blur, so it costs nothing to draw. `opacity` goes up for panels that
+/// hold several lines of text, which keeps them readable over bright images.
+pub fn glass(opacity: f32, radius: f32) -> theme::Container<'static> {
+    theme::Container::custom(move |_| cosmic::widget::container::Style {
+        background: Some(Background::Color(Color::from_rgba(0.035, 0.045, 0.05, opacity))),
+        text_color: Some(ON_GLASS),
+        icon_color: Some(ON_GLASS),
+        border: Border { color: Color::from_rgba(1.0, 1.0, 1.0, 0.12), width: 1.0, radius: radius.into() },
+        shadow: Shadow { color: Color::from_rgba(0.0, 0.0, 0.0, 0.30), offset: Vector::new(0.0, 6.0), blur_radius: 18.0 },
+        ..Default::default()
     })
 }
 
-pub fn mint_apply() -> theme::Button {
-    let make = |background: Color| {
-        button_style(
-            Some(background),
-            Color::from_rgb(0.055, 0.10, 0.085),
-            Color::TRANSPARENT,
-            PILL_RADIUS,
-        )
+/// Darkens the top and bottom of the preview so the floating controls and
+/// the title stay legible on any wallpaper.
+pub fn preview_scrim() -> theme::Container<'static> {
+    use cosmic::iced::gradient::Linear;
+    use cosmic::iced::{Gradient, Radians};
+    theme::Container::custom(|_| cosmic::widget::container::Style {
+        background: Some(Background::Gradient(Gradient::Linear(
+            Linear::new(Radians(std::f32::consts::PI))
+                .add_stop(0.0, Color::from_rgba(0.0, 0.0, 0.0, 0.45))
+                .add_stop(0.22, Color::from_rgba(0.0, 0.0, 0.0, 0.0))
+                .add_stop(0.50, Color::from_rgba(0.0, 0.0, 0.0, 0.0))
+                .add_stop(1.0, Color::from_rgba(0.0, 0.0, 0.0, 0.78)),
+        ))),
+        border: Border { radius: CARD_RADIUS.into(), ..Default::default() },
+        ..Default::default()
+    })
+}
+
+/// Opaque backdrop behind the preview (seen while a frame is extracted).
+pub fn preview_backdrop() -> theme::Container<'static> {
+    theme::Container::custom(|_| cosmic::widget::container::Style {
+        background: Some(Background::Color(Color::from_rgb(0.043, 0.047, 0.055))),
+        text_color: Some(ON_GLASS),
+        icon_color: Some(ON_GLASS),
+        border: Border { radius: CARD_RADIUS.into(), ..Default::default() },
+        ..Default::default()
+    })
+}
+
+/// Segment of a glass segmented control: accent pill when selected.
+pub fn glass_segment(selected: bool, accent: Color) -> theme::Button {
+    let make = move |hover: f32| {
+        if selected {
+            button_style(Some(mix(accent, Color::WHITE, hover * 0.5)), ON_ACCENT, Color::TRANSPARENT, PILL_RADIUS)
+        } else {
+            let bg = Color::from_rgba(1.0, 1.0, 1.0, hover * 0.12);
+            button_style(Some(bg), with_alpha(ON_GLASS, 0.88), Color::TRANSPARENT, PILL_RADIUS)
+        }
     };
     theme::Button::Custom {
-        active: Box::new(move |_, _| make(Color::from_rgb(0.58, 0.90, 0.69))),
-        disabled: Box::new(move |_| make(Color::from_rgb(0.46, 0.57, 0.50))),
-        hovered: Box::new(move |_, _| make(Color::from_rgb(0.71, 0.96, 0.80))),
-        pressed: Box::new(move |_, _| make(Color::from_rgb(0.48, 0.80, 0.59))),
+        active: Box::new(move |_, _| make(0.0)),
+        disabled: Box::new(move |_| make(0.0)),
+        hovered: Box::new(move |_, _| make(0.6)),
+        pressed: Box::new(move |_, _| make(1.0)),
+    }
+}
+
+/// Round glass icon button (pause, favourite, folder…).
+pub fn glass_icon(active: bool, accent: Color) -> theme::Button {
+    let make = move |hover: f32| {
+        let bg = Color::from_rgba(0.035, 0.045, 0.05, 0.62 + hover * 0.2);
+        let fg = if active { accent } else { ON_GLASS };
+        button_style(Some(bg), fg, Color::from_rgba(1.0, 1.0, 1.0, 0.14 + hover * 0.1), PILL_RADIUS)
+    };
+    theme::Button::Custom {
+        active: Box::new(move |_, _| make(0.0)),
+        disabled: Box::new(move |_| {
+            let mut s = make(0.0);
+            s.text_color = Some(with_alpha(ON_GLASS, 0.35));
+            s.icon_color = Some(with_alpha(ON_GLASS, 0.35));
+            s
+        }),
+        hovered: Box::new(move |_, _| make(0.6)),
+        pressed: Box::new(move |_, _| make(1.0)),
+    }
+}
+
+/// Carousel thumbnail: accent ring around the one being previewed.
+pub fn thumb_frame(selected: bool, accent: Color) -> theme::Button {
+    let make = move |hover: f32| {
+        let border = if selected { accent } else { Color::from_rgba(1.0, 1.0, 1.0, 0.10 + hover * 0.25) };
+        let mut s = button_style(None, ON_GLASS, border, THUMB_RADIUS + 3.0);
+        s.border_width = if selected { 2.5 } else { 1.0 };
+        s
+    };
+    theme::Button::Custom {
+        active: Box::new(move |_, _| make(0.0)),
+        disabled: Box::new(move |_| make(0.0)),
+        hovered: Box::new(move |_, _| make(1.0)),
+        pressed: Box::new(move |_, _| make(1.0)),
+    }
+}
+
+/// Accent colour swatch in the Appearance panel.
+pub fn swatch(color: Color, selected: bool) -> theme::Button {
+    let make = move |hover: f32| {
+        let mut s = button_style(
+            Some(mix(color, Color::WHITE, hover * 0.15)),
+            ON_ACCENT,
+            if selected { Color::WHITE } else { Color::from_rgba(1.0, 1.0, 1.0, 0.18) },
+            PILL_RADIUS,
+        );
+        s.border_width = if selected { 2.5 } else { 1.0 };
+        s
+    };
+    theme::Button::Custom {
+        active: Box::new(move |_, _| make(0.0)),
+        disabled: Box::new(move |_| make(0.0)),
+        hovered: Box::new(move |_, _| make(1.0)),
+        pressed: Box::new(move |_, _| make(1.0)),
+    }
+}
+
+/// The main "Apply wallpaper" call to action, in the user's accent.
+pub fn apply_button(accent: Color) -> theme::Button {
+    let make = move |background: Color| button_style(Some(background), ON_ACCENT, Color::TRANSPARENT, PILL_RADIUS);
+    theme::Button::Custom {
+        active: Box::new(move |_, _| make(accent)),
+        disabled: Box::new(move |_| make(with_alpha(accent, 0.45))),
+        hovered: Box::new(move |_, _| make(mix(accent, Color::WHITE, 0.22))),
+        pressed: Box::new(move |_, _| make(mix(accent, Color::BLACK, 0.15))),
     }
 }
